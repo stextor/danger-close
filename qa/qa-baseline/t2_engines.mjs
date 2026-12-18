@@ -130,6 +130,12 @@ if (MODE === "compare") {
     // $1,320,272.13, the schedule's change alone). Engine A's four fingerprints must NOT: they are hand-built Ps that pass no draw series,
     // and D-70 touches only a single plan's rows stored under spouse B, which no fingerprint holds. `ssTable`, `stateTax`, `inflation`: no.
     "v642→v643": ["mc", "extMC", "stress"],
+    // v6.49 (the 2027 tax figures — docs/SCOPE_TY2027_REFRESH_V633_V634.md): every year from 2027 reads 2027's published tables (Rev. Proc.
+    // 2026-35, CMS's 2027 IRMAA tiers and surcharges, SSA's wage base, Rev. Proc. 2026-26's ACA percentages), so every engine's rows from 2027
+    // move: Engine A's four fingerprints (their households run from 2027) and the three Monte Carlo keys (both engines pay Engine B's tax).
+    // MEASURED at the build (the first run): exactly these seven moved — `ssTable`, `stateTax` and `inflation` did not (a claim-age lookup, a
+    // fixed state call and the scenario table, none of which reads a federal table).
+    "v648→v649": ["mc", "extMC", "stress", "roth", "rothCurrentEstate", "rothAca", "rothOther"],
   };
   const expectDiff = new Set(INTENDED_DIFFS[`${PRIOR}→${CUR}`] || []);
   for (const key of Object.keys(a)) {
