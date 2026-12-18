@@ -866,8 +866,9 @@ console.log("\nI. Scope status lines \u2014 candidates for retirement (reports, 
     //   Removed at v5.57.1 after re-verifying every premise by content against v5.57.
     const OPEN = new Set([
       "SCOPE_STANDING_AUDIT.md",                  // not a build scope at all (OPERATIONS §K)
-      "SCOPE_F37_D56_D79.md",                     // added 2026-11-16 (rides the next package): F-37 (the Roth ladder's header and
-      //    rules box), D-56's 5-year lines, D-79 (Backtest's pension at face). DECIDED, NOT BUILT: DN-1 to DN-5 all (a), Steve 2026-11-16. EXPIRES WHEN BUILT OR DECLINED.
+      // ── REMOVED at the v6.51 ship (2026-12-18): "SCOPE_F37_D56_D79.md" — added 2026-11-16 as OPEN-because-UNBUILT (DN-1 to DN-5
+      //    decided). v6.51 built it, marked the scope FULFILLED with its §8 build record, and removed this entry in the same package, as its
+      //    own entry required.
       // ── REMOVED at the v6.50 ship (2026-12-18): "SCOPE_D78_CLAIM_AT_62.md" — added in the ops package of 2026-11-16 as OPEN-because-UNBUILT
       //    (DM-1 to DM-3 decided). v6.50 built it, marked the scope FULFILLED with its §8 build record, and removed this entry in the same
       //    package, as its own entry required.
