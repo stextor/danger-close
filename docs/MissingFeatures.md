@@ -33,7 +33,7 @@ items now carry their status; IDs are unchanged.
 | D-15 | **OPEN** (Low, pessimistic) | Maine's note still reads "Applied from 65, although Maine law has no age-65 test" *(parser)* |
 | D-16 | **OPEN** (Low–Med) | no head-of-household or qualifying-surviving-spouse status — no such string in the source *(parser)* |
 | D-17 | **CLOSED v6.14** *(row updated 2026-10-15)* | modelled: the 0.9% on household wages above $200,000 / $250,000, unindexed, in the one payroll helper (`payrollTax`) Engines A and B call — with C-14, the per-earner wage cap, found by the same scope (`docs/SCOPE_D17_PAYROLL_TAX_V614.md`; `t77`) |
-| D-18 | **FIXED v5.86**; the refresh **recurs** | next known: Montana's TY2026 subtraction (by 1 Nov 2026), Rhode Island's TY2026 thresholds (Nov 2026), Maine's TY2026 thresholds, Louisiana's TY2027 amount, Georgia's $70,000 at 65+ from TY2027 — the entry's list |
+| D-18 | **FIXED v5.86**; the refresh **recurs** | next known: Montana's TY2026 subtraction, Rhode Island's and Maine's TY2026 thresholds, the final Nebraska and Vermont TY2026 schedules (the five TY2026 corrections deferred from v6.49, DT-5), Louisiana's TY2027 amount, Georgia's $70,000 at 65+ from TY2027 — the entry's list |
 | D-19 | **FIXED v5.85** | — |
 | D-20 | **CLOSED v6.04** | v6.02 takes the federal standard deduction (and its 65+ additions) Montana starts from; v6.04 the senior deduction — `MT.deduct` *(parser)* |
 | D-21 | **FIXED v5.89** | — |
@@ -818,6 +818,12 @@ product boundary. **Low–medium**: a widow(er) with a dependent is uncommon but
 Maine's $48,216 and both phaseout thresholds, and Montana's $5,660, are TY2025 figures, disclosed as such (v5.73 D-2);
 both states index them. Several other rows carry dated figures of their own. A small, recurring populate release, akin to
 the federal `TAX_CONSTANTS_YEAR` cycle but with no staleness banner of its own. **Low**, recurring.
+
+> **2026-12-07, at the v6.49 build (the 2027 federal figures):** the TY2027 scope's DT-5 (a) would have carried five TY2026 state corrections
+> with the federal release — Montana's subtraction, Rhode Island's and Maine's thresholds, and the final Nebraska and Vermont schedules
+> (ARCHITECTUREIssues E-31 (b)). **Deferred** (Steve, 2026-12-07: *"Defer them (Recommended)"*): they move to the 2027 state refresh, this
+> entry's next release, with the TY2027 figures (Louisiana's amount, Georgia's $70,000). v6.49 is federal only; every state row stays on its
+> dated tax year, as before.
 
 ## D-32 · State credits that need a measure the calculator lacks are not taken — opened at v6.03
 

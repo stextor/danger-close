@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Status | **OPEN — awaiting decisions DM-1 to DM-3 (Steve). Not built.** |
+| Status | **OPEN — decided, not built.** DM-1 to DM-3 all (a) (Steve, 2026-11-16: *"D-78 as recommended"*). Builds as its own release after v6.49. |
 | Item | `MissingFeatures.md` **D-78** (filed at v6.47 by its build review) |
 | Written against | **v6.48** · source `src/DangerClose.jsx` md5 `9d4df8545dc2ea58a04559b71fa91ee2` · built `index.html` `936186ee3cdee636a4f1c101fa35f8ba` · repo `4e025b4` |
 | Build against | the release after v6.49 (the 2027 tax figures), re-measured on that build |
@@ -177,6 +177,8 @@ A new suite (`t113`, both legs; the prior leg pins the defect as a dated `[KNOWN
 ---
 
 ## §7 · Record
+
+- 2026-11-16: decided — DM-1 (a) the month only, DM-2 (a) a birthday on the 1st at 63–70 left in the birth month, DM-3 (a) its own release after v6.49 (Steve: *"D-78 as recommended"*).
 
 - 2026-11-16: written (ops package of that date). Sources read that day: POMS RS 00201.001, RS 00202.010, 20 CFR 404.311, SSR 83-42a. Census by
   `qa/tools/census.cjs` and two acorn walks (claim-age year differences; claim months built from a birth month). No engine run.

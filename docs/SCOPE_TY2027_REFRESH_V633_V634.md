@@ -1,9 +1,18 @@
 # SCOPE — the 2027 tax-figure refresh: tables index from their own year (v6.33), then the 2027 figures (v6.49 — was v6.48, v6.47, v6.46, v6.45, v6.44, v6.43, v6.42, v6.41, v6.40, v6.39, v6.38, v6.37, v6.36, v6.35, and v6.34 before that) · F-27 closed by decision
 
+☑ **RETIRED — FULFILLED AT v6.49 (2026-12-07).** v6.33 built the year-keyed tables (§7); v6.49 adds 2027's tables, every figure read at its
+primary source on 2026-12-07 (§9, the build record). DT-5's state ride-alongs are **deferred** to the 2027 state refresh (MissingFeatures D-18;
+Steve, 2026-12-07: *"Defer them (Recommended)"*). Repo-only (`docs/`).
+
 > **STATUS 2026-11-16 (ops package of that date) — the IRS half is published; v6.49 waits on CMS alone.** The IRS's 2027 retirement-plan
 > notice, **Notice 2026-66**, came out on 12 November 2026 (news release IR-2026-136: the 401(k) limit $25,500 for 2027). §8 records that the QCD
-> limit comes from this notice with §402(g). **Not yet read at the notice itself** — the v6.49 build reads both figures there and stages them as §8 did
-> the rest. **CMS's 2027 IRMAA figures were not found published** (a cms.gov search on 2026-11-16 returned the 2026 fact sheet as the newest).
+> limit comes from this notice with §402(g). **Read at the notice itself later the same day** (Notice 2026-66, *2027 Amounts Relating to Retirement
+> Plans and IRAs, as Adjusted for Changes in Cost-of-Living*): **§402(g)(1) $24,500 → $25,500** (p. 2) and **§408(d)(8)(A), the QCD limit, $111,000 →
+> $114,000** (p. 5); the 2026 column equals the app's `LIMIT_402G` (24,500) and `QCD_LIMIT` (111,000), the cross-check that this is the right table. Staged
+> for `FED_TABLES[2027]` (`LIMIT_402G: 25500`, `QCD_LIMIT: 114000`), replacing §8's carried 2026 values; the Verify tab's two checks gain their 2027 rows
+> with Notice 2026-66 as the source. Not modelled, noted only: §408(d)(8)(F)'s one-time split-interest election, $55,000 → $57,000. **CMS's 2027 IRMAA
+> figures were not found published** (cms.gov searches on 2026-11-16, morning and 08:36 ET). Steve, the same day: *"D-78 as recommended"* — D-78 is a
+> separate release after v6.49 and changes nothing here.
 >
 > **RENUMBERED 2026-10-27, at the v6.34 build** (decision DC-4 (a) of `docs/SCOPE_D58_CONTRIB_SAVE_V634.md`; Steve: *"Let's go with your
 > recommendations"*). v6.34 is the D-58 release, built while the 2027 figures were unpublished. **The 2027 figures ship as v6.35** (tag `v635`), and
@@ -124,7 +133,7 @@
 | Freshness (§A) | Pool source = manifest Current = clone = `fe8188a5…`, checked 2026-10-26 after the v6.32 upload: the 16 pool files byte-identical to the package or the clone; `package_check` post-upload 54 passed, 0 failed, 0 skipped; Pages serves `2cdbfc54…` |
 | Register items | OPERATIONS §I *Annual data refreshes* (the yearly federal cycle, which the app promises "by January"). Files **MissingFeatures D-67** (§0.3: every engine indexes the published tables from the plan's as-of year; never registered). Closes **UsabilityFlaws F-27** by decision (§0.7). Touches **D-18** (state figures, recurring) and **ARCHITECTUREIssues E-31 (b)** (Nebraska's and Vermont's TY2026 schedules, read from a draft and preliminary rates) only through DT-5 |
 | Versions | **v6.33** (`v633`) and **v6.34** (`v634`). Both tags are free: `vercensus.cjs` reports 0 ladder and 0 keyed entries for each; no `.py` suite names either; no `dom_entry_v633.jsx` or `dom_entry_v634.jsx` in the history |
-| Status | **v6.33 BUILT** (§7, the build record). Decisions answered 2026-10-27 — DT-1 to DT-8 all as recommended; **DT-2 revised at the build** (§7.2: the build review found its premise false; Steve, 2026-10-27, *"Deflate before 2026"*). F-27 decided 2026-10-26 (*"take the 'close by decision' route and fold it into the tax-refresh scope"*) and closed in the v6.33 package. **v6.34 (the 2027 figures) OPEN** — waits on the IRS TY2027 Rev. Proc., the §402(g) notice and CMS's 2027 IRMAA figures (DT-7: ship by 15 December). Reviewed once before Steve saw it (§6) and the build once (§7.3) |
+| Status | **FULFILLED — v6.33 built (§7) and v6.49 built (§9).** v6.33: (§7, the build record). Decisions answered 2026-10-27 — DT-1 to DT-8 all as recommended; **DT-2 revised at the build** (§7.2: the build review found its premise false; Steve, 2026-10-27, *"Deflate before 2026"*). F-27 decided 2026-10-26 (*"take the 'close by decision' route and fold it into the tax-refresh scope"*) and closed in the v6.33 package. **v6.34 (the 2027 figures) OPEN** — waits on the IRS TY2027 Rev. Proc., the §402(g) notice and CMS's 2027 IRMAA figures (DT-7: ship by 15 December). Reviewed once before Steve saw it (§6) and the build once (§7.3) |
 | Measurements | Session-only, never shipped: `base_probe.mjs` (`projectBracketsAt` at three as-of years); `measure.mjs` (Engines B and C, v6.32 against the prototype); the prototype `v632p.jsx` (md5 `882544fefbb9939f7f400ef8266922fa`: v6.33's change at the **21** sites of §2 and nothing else); a full `runsuite.sh v631 v632` on a copy of the packaged v6.32 run folder with the prototype as the current leg. The review's own probes (Engine A) are in the session's `review/` folder |
 
 Steve, 2026-10-26: *"Yes take the 'close by decision' route and fold it into the tax-refresh scope."*
@@ -667,3 +676,75 @@ note (*"official 2026 brackets per Rev. Proc. 2025-32"*), the QCD panel (*"2026 
 5. ~~Fold in the manifest row the v6.47 package left stale~~ — done at v6.48 (`MissingFeatures.md`'s hash row read v6.46's md5 after the v6.47
    upload, `package_check` K-8, post-upload, 2026-11-06; the row roll named three of the four rowed files that package changed).
 6. If one source is still unpublished on 15 December, DT-7 (a): ship the rest, the late table indexed forward, and the Events notice names it.
+
+## 9 · Build record — v6.49 (2026-12-07)
+
+Steve, 2026-12-07: *"yes"* to the build. Built on v6.48 (source `9d4df854…`, repo `784e3e5`).
+
+### 9.1 The figures, re-read at the build
+
+Every figure in §8.1 was re-read at its document on 2026-12-07 and is unchanged. The two sources still unpublished at §8 are now in:
+- **IRS Notice 2026-66** (12 Nov 2026): §402(g) $25,500; QCD $114,000.
+- **CMS's 2027 fact sheet** (17 Nov 2026), the same figures as SSA's POMS HI 01101.020 §B:
+  - tiers $112,000 / $141,000 / $177,000 / $212,000 / $500,000 single, and twice that joint except the top ($750,000);
+  - Part B totals $293.10 to $711.80 on a $209.40 standard premium;
+  - Part D add-ons $15.40 to $96.40.
+
+The surcharges are (B add-on + D) × 12, to $10: $1,190 / $2,990 / $4,790 / $6,590 / $7,190. The same rule gives 2026's row from CMS's 2026 monthlies. DT-7's fallback was not needed.
+
+### 9.2 What §1 promised, and what was built
+
+As promised:
+- **Tables.** The 2027 entry of each table (`FED_TABLES`, `WAGE_BASE_TABLES`, `IRMAA_TABLES`, ACA by coverage year).
+- **DT-4: copy from the tables.**
+  - New helpers: `FED_TABLE_SOURCES`, `QCD_LIMIT_NEWEST`, `IRMAA_TABLE_YEAR`, `FED_YEARS_LABEL`.
+  - Read from them: the Roth rules box, the Taxes method note, the QCD panel and slider, the IRMAA tab, and My Data's 402(g) line. The line reads the plan's as-of year's table.
+- **DT-6: the Verify tab.** 38 rows labelled *(2027)*, 116 in all.
+- **The Field Manual:**
+  - the Verify sentence;
+  - the blind / 65+ extra;
+  - *Data vintages*, with an ACA row;
+  - the glossary's QCD cap;
+  - §13;
+  - the byline;
+  - the *Verify trust* and ACA passages.
+- **The version sites** read v6.49.
+- **METHODOLOGY** gains *The 2027 tax figures (v6.49)*.
+
+Differences from §1:
+- **DT-5's state ride-alongs are deferred.** Steve, 2026-12-07: *"Defer them (Recommended)"*. They are Montana, Rhode Island, Maine, Nebraska and Vermont's TY2026 corrections, and they go to D-18's 2027 state refresh.
+- **One layout defect, found by `t45` and fixed.** The Verify tab scrolled sideways at 390 px because of the unspaced 2027 tier values.
+
+### 9.3 The suites that moved
+
+The first full run, against the built source, ran 12,066 checks: 11,797 passed and **269 failed, 0 DIED**. The failures were in 30 app suites (with their attribution runs), MC parity and `domdiff`.
+- **§8.2 predicted 17 of these suites.** §8.2's eighteenth, `t111`, skips its §D in a v6.48 → v6.49 folder. Nine of the other thirteen read IRMAA: `t10`, `t13`, `t17`, `t25`, `t43`, `t44`, `t94`, `t98`, `t108`.
+- **Why §8.2 missed them.** §8.2's prototype held no 2027 IRMAA table, so it could not show them. `t4`, `t92` (the Verify count and its sentence) and `t45` (the layout defect above) were not in §8.2 either.
+- **The re-gating.** Every failure was re-gated per §3, and the review (§9.4) added `t16` and `t112`, 32 suites in all:
+  - The v6.48 leg keeps its assertion.
+  - The v6.49 leg is re-derived from the 2027 tables typed in `qa/tables_v649.mjs`, `fed_oracle_v630.mjs`'s 2027 table, or `sim_ledger.mjs`'s `v649` mode.
+  - Where the household is outside every independent model, the figure was re-measured and is disclosed as measured (CHANGELOG v6.49).
+- **The second full run, on the re-gated suites, was green:** 12,187 passed, 0 failed.
+
+### 9.4 The build review
+
+An agent that had not seen the build reviewed the source diff, the suites and the documents. It was read-only.
+- **The figures and the engines are clean.** It found no transcription error and no engine site still reading the 2026 table, and it recomputed every surcharge and METHODOLOGY figure.
+- **Found and taken:**
+  - three sentences of copy that described the 2026 table alone;
+  - two mistyped 2026 monthlies in `t99`'s rule check;
+  - `t112` C-3 and `t16` (could not tell the tables apart);
+  - an untested 402(g) branch;
+  - no 2027 checks in `validation/check_constants.mjs`;
+  - `t13`'s bundle-path argument.
+- **Noted, and disclosed in the CHANGELOG:**
+  - the 402(g) line's year;
+  - three Verify rows under *(2026)* that test the newest table;
+  - the QCD slider's top;
+  - four stale state checks in `check_constants.mjs`, failing on v6.48 too.
+
+### 9.5 Counts and controls
+
+**Suite, from the packaged copies** (2026-12-07): **12,075 app checks across 111 app suites, 0 failed, 0 DIED** — 6,609 current-leg, 4,983 prior-leg (v6.48), 235 and 238 in the two attribution runs, MC parity 10/10; tooling `t21` 64, `domdiff` 35, `sets` 12 + 12; GRAND **12,198**. `t99` 84 on v6.49 and 46 on v6.48. `domdiff` failed one check in the packaged run (the footer's years label inside its Withdrawal capture); the label is set aside for this pair only, with an exactly-once check, and the re-run on the same folder read 35 passed, 0 failed (CHANGELOG v6.49). `smoke_built` 22 of 22 on the packaged page. Source `f9d223cbd36b67272c417bba4fb8170e`, built `55c4513bf0eb58827b01af5bbcabdb9f`.
+
+**Controls.** `qa/tools/controls_v649_ty2027.py` on a copy of the run folder: **13 of 13 as expected** — C0 unmutated (`t99` 84 passed, 0 failed); K1–K12 each fire their named `t99` checks (a 2027 table not held, each kind of figure mistyped or left at 2026's, the copy reading the 2026 table, the §13 note removed, the Verify intro and the 402(g) line put back); every file restored and hash-checked. ⚠ The first pass found **K1 and K3 killing the suite instead of failing it by name** — `t99` read a missing 2027 table directly and threw. `t99` now reads a missing table as empty, so each check on it fails by name; the second pass, recorded here, is on that `t99`.
