@@ -694,6 +694,19 @@ export function census(G) {
       "either spouse's benefit at 67 below half the other's", on,
       on ? "DEGENERATE — no spousal top-up is owed here, so every projection's top-up path (D-77, v6.47) is unexercised"
          : "reachable — every projection must pay the top-up from the later filing, reduced for months before 67"); }
+  // 34. A CLAIM AT 62 AFTER THE 2ND OF THE MONTH (v6.50, D-78). SSA pays a claim at 62 only for a month the claimant is 62 throughout —
+  //    the birth month for a birthday on the 1st or 2nd, the month after for any other (POMS RS 00201.001 §C). ON (degenerate) when no spouse
+  //    claims at 62 on a birthday after the 2nd, or on one whose day the plan never stored — the example (A 67, B 63) and every fixture, which
+  //    is why D-78 was invisible to every suite through v6.49. Read from the plan's fields alone, so both legs agree.
+  { const P = G.PORTFOLIO() || {}, isrc = P.incomeSources || {};
+    const one = who => { const blk = isrc[who === "A" ? "ssA" : "ssB"] || {}, age = blk.plannedAge || (who === "A" ? 67 : 63);
+      const m = /^\s*\d{4}-\d{1,2}-(\d{1,2})/.exec(String(P[who === "A" ? "dobA" : "dobB"] || "")), day = m ? +m[1] : null;
+      return { s: `${who} ${age}${age === 62 ? (day == null ? " (no day)" : ` (day ${day})`) : ""}`, hit: age === 62 && !(day != null && day <= 2) }; };
+    const a = one("A"), b = P.single ? null : one("B"), on = !(a.hit || (b && b.hit));
+    row("ss_claim_62_day", "a claim at 62 on a birthday after the 2nd (or with no day stored)", b ? `${a.s}, ${b.s}` : a.s,
+      "a spouse claiming at 62 on a birthday after the 2nd — paid from the month after the birth month", on,
+      on ? "DEGENERATE — no claim at 62 on a birthday after the 2nd, so the month-after rule (D-78, v6.50) is unexercised"
+         : "reachable — every projection must pay that claim from the month after the birth month"); }
 
   return rows;
 }

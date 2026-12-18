@@ -868,9 +868,9 @@ console.log("\nI. Scope status lines \u2014 candidates for retirement (reports, 
       "SCOPE_STANDING_AUDIT.md",                  // not a build scope at all (OPERATIONS §K)
       "SCOPE_F37_D56_D79.md",                     // added 2026-11-16 (rides the next package): F-37 (the Roth ladder's header and
       //    rules box), D-56's 5-year lines, D-79 (Backtest's pension at face). DECIDED, NOT BUILT: DN-1 to DN-5 all (a), Steve 2026-11-16. EXPIRES WHEN BUILT OR DECLINED.
-      "SCOPE_D78_CLAIM_AT_62.md",                 // added in the ops package of 2026-11-16: D-78 (a claim at 62 is paid from the birth month; SSA pays from
-      //    the month after for a birthday on the 3rd or later). DECIDED, NOT BUILT: DM-1 to DM-3 all (a), Steve 2026-11-16. EXPIRES WHEN
-      //    THE SCOPE IS BUILT (the build marks it FULFILLED and removes this entry in the same package) OR DECLINED (marked so, same rule).
+      // ── REMOVED at the v6.50 ship (2026-12-18): "SCOPE_D78_CLAIM_AT_62.md" — added in the ops package of 2026-11-16 as OPEN-because-UNBUILT
+      //    (DM-1 to DM-3 decided). v6.50 built it, marked the scope FULFILLED with its §8 build record, and removed this entry in the same
+      //    package, as its own entry required.
       // ── REMOVED at the v6.49 ship (2026-12-07): "SCOPE_TY2027_REFRESH_V633_V634.md" — added at the v6.33 ship as OPEN-because-HALF-BUILT
       //    (v6.33 built the year-keyed tables; the 2027 figures waited on the IRS and CMS, renumbered fifteen times). v6.49 built the second
       //    half, marked the scope FULFILLED with its §9 build record, and removed this entry in the same package, as its own entry required.
