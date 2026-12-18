@@ -42,13 +42,13 @@ console.error = () => {}; console.warn = () => {};
 const HERE = dirname(fileURLToPath(import.meta.url));
 const VER = process.argv[2] || "v632";
 const DUMP = process.argv.includes("--roth-dump");
-const KNOWN_VERSIONS = ["v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648"];
+const KNOWN_VERSIONS = ["v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649"];
 if (!KNOWN_VERSIONS.includes(VER)) {
   console.log(`\n  ✗ FATAL: version tag "${VER}" is not registered in this suite.`);
   console.log("    Registered: " + KNOWN_VERSIONS.join(", "));
   process.exit(1);
 }
-const POST = ["v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648"].includes(VER);   // an array, so the next registration widens it
+const POST = ["v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649"].includes(VER);   // an array, so the next registration widens it
 const KQ = "[KNOWN DEFECT 2026-10-25, D-61 — flips at v6.32]";
 const KF = "[KNOWN DEFECT 2026-10-25, F-26 — flips at v6.32]";
 dom.reconfigure({ url: "https://stextor.github.io/danger-close/" }); globalThis.location = window.location;   // the self-hosted branch
@@ -125,7 +125,11 @@ let REF = null;   // v6.31's module, for "unchanged" on the v6.32 leg
 if (POST && existsSync(join(HERE, "app_v631.mjs"))) { const R = await import(pathToFileURL(join(HERE, "app_v631.mjs")).href); REF = { g: { ...R.__test, ...R.__g }, E: R.__engines }; }
 const planRef = (P, q, roth = 0) => { REF.g.applyLoadedData({ portfolio: clone(P), expenses: clone(EX) }); const tl = REF.g.PLAN_TIMELINE(); const A = { retireYear: tl.targetRetireYear, rothAmount: roth, qcdAnnual: q, taxYield: 2 };
   return { tl, B: REF.E.computeTaxPlan(A), C: REF.E.computeIrmaaPlan(A) }; };
-const capAt = (tl, yr) => g.inflateTaxConst(g.TAX_CONSTS().QCD_LIMIT, yr, tl.asOfYear);
+// v6.49 (the 2027 tax figures): a leg holding the 2027 tables (by tag) caps a year from 2027 at Notice 2026-66's $114,000 indexed from 2027 at
+// C-CPI-U — the typed table and rule of tables_v649.mjs, at the plan's inflation read from the scenario table; earlier legs, as before.
+const { holds2027: _h27_95, fedModel: _fm95 } = await import(pathToFileURL(join(HERE, "tables_v649.mjs")).href);
+const H27 = _h27_95(VER), FM95 = _fm95(VER, Object.values(g.SCENARIOS()).reduce((s, sc) => s + sc.prob * sc.inflation, 0));
+const capAt = (tl, yr) => H27 ? FM95.qcd(yr) : g.inflateTaxConst(g.TAX_CONSTS().QCD_LIMIT, yr, tl.asOfYear);
 const near = (a, b) => Math.abs(a - b) <= 1e-6;
 for (const [lab, P, q] of QH) {
   const p = plan(P, q), tl = p.tl;
@@ -171,6 +175,8 @@ for (const [lab, P, q] of QH) {
 {
   const L = [["A 1958 dies at 76", QH[1][1], 20000, 174260, 182314], ["A 1955 dies at 75", QH[2][1], 30000, 151628, 166734],
              ["A 1955 dies at 72", QH[3][1], 20000, 206430, 231658], ["B 1954 dies at 74", QH[4][1], 25000, 179772, 206024]];
+  // v6.49: every year from 2027 reads 2027's tables — MEASURED at the v6.49 build (the engine's own totals, as above): 181,380, 166,009, 230,503, 205,014
+  if (H27) { const NEW = [181380, 166009, 230503, 205014]; L.forEach((r, k) => { r[4] = NEW[k]; }); }
   for (const [lab, P, q, before, after] of L) {
     const t = Math.round(plan(P, q, 70000).B.today.totAll);
     T(`A-8 ${lab}: lifetime tax in today's dollars at a $70K conversion is $${(POST ? after : before).toLocaleString()} (the scope's measured figure)${POST ? "" : " " + KQ}`, t === (POST ? after : before), `$${t}`);
@@ -290,7 +296,9 @@ console.log("  G — the copy");
     T("G-8 Taxes tab (AST): the QCD line says only the survivor may give, and the old approximation note is gone",
       anyStr("only the survivor may give, from the year the survivor turns 71, with one person's cap") && !anyStr("survivor years are approximated"));
     T("G-9 IRMAA tab (AST): from the first projected death only the survivor, with one cap", anyStr("from the first projected death only the survivor, from the year the survivor turns 71, with one cap"));
-    T("G-10 Taxes tab (AST): the cap note says two caps only while both spouses live", anyStr(" while both spouses live; $111K for the survivor"));
+    // v6.49: the cap figures are read from the newest table (QCD_LIMIT_NEWEST), so the note is a template around them
+    if (H27) T("G-10 Taxes tab (AST): the cap note says two caps only while both spouses live (the figures from the newest table)", anyStr("K here") && anyStr(" while both spouses live; $") && anyStr("K for the survivor"));
+    else T("G-10 Taxes tab (AST): the cap note says two caps only while both spouses live", anyStr(" while both spouses live; $111K for the survivor"));
     const MDP = join(HERE, "..", "METHODOLOGY.md");
     const MD = existsSync(MDP) ? readFileSync(MDP, "utf8") : "";
     T("G-11 METHODOLOGY has the section \"QCDs after a death (v6.32)\"", /^## QCDs after a death \(v6\.32\)$/m.test(MD));
@@ -467,9 +475,10 @@ if (POST) {
   for (const [lab, P] of [["the example", EXP], ["the example made single", mkP({ single: true })]]) {
     const tl = await seedPlan(P); await D.go("taxes"); await D.flush(300);
     const t = D.txt(), d1 = Math.min(tl.dobA.year + tl.lifeExpA, tl.dobB.year + tl.lifeExpB);
-    if (tl.single) T(`G-14 ${lab}: the QCD line names no survivor, and one cap`, !/only the survivor may give/.test(t) && t.includes("per eligible person ($111K here)"));
+    const C1 = H27 ? "114" : "111", C2 = H27 ? "228" : "222";   // v6.49: Notice 2026-66's $114,000 (the newest table's cap)
+    if (tl.single) T(`G-14 ${lab}: the QCD line names no survivor, and one cap`, !/only the survivor may give/.test(t) && t.includes(`per eligible person ($${C1}K here)`));
     else T(`G-14 ${lab}: the QCD line says from ${d1} only the survivor may give, and two caps only while both live`,
-      t.includes(`from the year of the first projected death (${d1}) only the survivor may give, from the year the survivor turns 71, with one person's cap`) && t.includes("($222K here while both spouses live; $111K for the survivor)"));
+      t.includes(`from the year of the first projected death (${d1}) only the survivor may give, from the year the survivor turns 71, with one person's cap`) && t.includes(`($${C2}K here while both spouses live; $${C1}K for the survivor)`));
   }
 }
 

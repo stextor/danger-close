@@ -57,16 +57,21 @@ console.error = () => {}; console.warn = () => {};
 const HERE = dirname(fileURLToPath(import.meta.url));
 const VER = process.argv[2] || "v633";
 const MODULE = process.argv.includes("--module"), DUMP = process.argv.includes("--roth-dump");
-const KNOWN_VERSIONS = ["v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648"];
+const KNOWN_VERSIONS = ["v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649"];
 if (!KNOWN_VERSIONS.includes(VER)) {
   console.log(`\n  ✗ FATAL: version tag "${VER}" is not registered in this suite.`);
   console.log("    Registered: " + KNOWN_VERSIONS.join(", "));
   process.exit(1);
 }
-const POST = ["v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648"].includes(VER);   // an array, so the next registration widens it
+const POST = ["v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649"].includes(VER);   // an array, so the next registration widens it
 const KD = "[KNOWN DEFECT 2026-10-26, D-67 — flips at v6.33]";
 const KP = "[KNOWN DEFECT 2026-10-27, F-28 — flips at v6.33]";
-const PRIOR_TAG = "v632";   // §C's reference build: the last one that indexed from the as-of year
+const PRIOR_TAG = "v632";
+// v6.49 (the 2027 tax figures): a leg that holds the 2027 tables — by tag (tables_v649.mjs), never read from the app. On it the newest table is
+// 2027's, so the checks below that named the newest table (2026's) name 2027's: the wage base, TAX_CONSTANTS_YEAR, taxFactsFor's table, a
+// surcharge in 2030, the Roth tab's thresholds from premium year 2027, §D's oracle and the Taxes and Events sentences.
+const { holds2027: _h27_96 } = await import(pathToFileURL(join(HERE, "tables_v649.mjs")).href);
+const H27 = _h27_96(VER), Y0 = H27 ? 2027 : 2026;   // §C's reference build: the last one that indexed from the as-of year
 const clone = o => JSON.parse(JSON.stringify(o));
 const sq = s => String(s || "").replace(/\s+/g, " ");
 const require = createRequire(import.meta.url);
@@ -142,9 +147,9 @@ if (MODULE) {
     out.H = { held: [2020, 2026, 2027, 2030].map(y => g.heldTableYear(tb, y)), ty: g.TAX_CONSTANTS_YEAR(), fty2025: g.fedTableYear(2025), fty2040: g.fedTableYear(2040),
       itc2025: g.inflateTaxConst(100000, 2025), itc2025x: 100000 / (1 + i - 0.0025), itc2026: g.inflateTaxConst(100000, 2026), wb2026: g.wageBaseFor(2026),
       wb2025: g.wageBaseFor(2025), wb2025x: 184500 / (1 + i), thr2025: g.irmaaThresholdFor(109000, false, 2025), thr2025x: 109000 / (1 + i),
-      wb2030: g.wageBaseFor(2030), wb2030x: 184500 * Math.pow(1 + i, 4), throwsSE, throwsACA,
+      wb2030: g.wageBaseFor(2030), wb2030x: H27 ? 192300 * Math.pow(1 + i, 3) : 184500 * Math.pow(1 + i, 4), throwsSE, throwsACA,
       yearless: { std: yl.std, br: yl.br, niit: yl.niit, ssThr1: yl.ssThr1 }, withYr: { tableYear: yy.tableYear, std: yy.std, amt28: yy.amt28 },
-      sur: [g.irmaaSurchargeFor(2, 1, 2026), g.irmaaSurchargeFor(2, 2, 2030), 2880 * 2 * Math.pow(1 + i, 4), g.irmaaSurchargeFor(9, 1, 2026)],
+      sur: [g.irmaaSurchargeFor(2, 1, 2026), g.irmaaSurchargeFor(2, 2, 2030), H27 ? 2990 * 2 * Math.pow(1 + i, 3) : 2880 * 2 * Math.pow(1 + i, 4), g.irmaaSurchargeFor(9, 1, 2026)],
       topFrozen: [g.irmaaThresholdFor(g.irmaaTableFor(2027).SGL[4], true, 2027), g.irmaaThresholdFor(g.irmaaTableFor(2025).SGL[4], true, 2025)] };
   }
   // §D — the statute oracle on a household dated 2027, and the v6.32 base for the pin
@@ -153,7 +158,7 @@ if (MODULE) {
     const { makeFedOracle } = await import(_o.href);
     const tl = load(neutral(BASE, "2027-01-15"));
     const B = E.computeTaxPlan({ retireYear: 2029, rothAmount: 100000, qcdAnnual: 0, taxYield: 0, gainByYr: GAINS, ordDrawByYr: {} });
-    const o26 = makeFedOracle(i, tl, 2026), o27 = makeFedOracle(i, tl, 2027);   // the table's year (typed), and v6.32's as-of base
+    const o26 = makeFedOracle(i, tl, 2026, H27 ? 2027 : 2026), o27 = makeFedOracle(i, tl, 2027);   // v6.49: o26 holds 2027's table too on a leg that has it   // the table's year (typed), and v6.32's as-of base
     out.D = { asOf: tl.asOfYear, rows: B.rows.filter(r => r.yr === 2030 || r.yr === 2032 || r.yr === 2036).map(r => ({ yr: r.yr, fed: r.fedTax, cg: r.capGainsTax,
       ded: r.stdDed + r.seniorExtra, o26: o26(r), o27: o27(r) })) };
   }
@@ -162,7 +167,8 @@ if (MODULE) {
     load(BASE); const d = new Date("2026-11-15T12:00:00");
     const tax = () => (g.computePlanEvents(d) || []).find(e => e.key === "tax");
     out.E = { title: tax().title, ins: tax().instructions.slice(0, 160) };
-    if (POST) { const WB = g.WAGE_BASE_TABLES(); WB[2027] = 192300; out.E.differ = tax().instructions.slice(0, 220); out.E.differTitle = tax().title; delete WB[2027];
+    const XY = Y0 + 1;   // a wage-base table one year past the federal one (v6.49: 2028 — 2027's is held)
+    if (POST) { const WB = g.WAGE_BASE_TABLES(); WB[XY] = 200000; out.E.differ = tax().instructions.slice(0, 220); out.E.differTitle = tax().title; delete WB[XY];
       out.E.restored = tax().instructions.slice(0, 160); }
   }
   // the panel's inputs (§F): the example's selected year (the retirement year) from Engine B
@@ -307,7 +313,10 @@ if (POST) {
       ((n.object.name === "TAX_CONSTS" && INDEXED.test(n.property.name)) || (n.object.name === "IRMAA_CONSTS" && /^(SGL|MFJ|SUR)$/.test(n.property.name))))) comp.push(`${n0(x.n)}`); }
   const want = ["TAX_CONSTS.SGL_STD", "TAX_CONSTS.MFJ_STD", "IRMAA_CONSTS.SGL", "IRMAA_CONSTS.MFJ", "TAX_CONSTS.QCD_LIMIT",
     "TAX_CONSTS.LIMIT_402G", "TAX_CONSTS.LIMIT_402G", "TAX_CONSTS.LIMIT_402G"].sort();
-  T("A-6 the component reads the 2026 table directly only for its labels (the Roth tab's rules note, its IRMAA headline, the QCD slider, My Data's §402(g) note)",
+  // v6.49 (DT-4 (a)): those labels now read the newest table (FED_TABLES[TAX_CONSTANTS_YEAR], IRMAA_TABLES[IRMAA_TABLE_YEAR], QCD_LIMIT_NEWEST,
+  // FED_TABLES[fedTableYear(…)]), so the component reads nothing indexed from the 2026 table directly — the extinction form of this check.
+  if (H27) T("A-6 the component reads no indexed figure from the 2026 table directly — every label reads the tables (DT-4, v6.49)", comp.length === 0, comp.join(", "));
+  else T("A-6 the component reads the 2026 table directly only for its labels (the Roth tab's rules note, its IRMAA headline, the QCD slider, My Data's §402(g) note)",
     JSON.stringify(comp.sort()) === JSON.stringify(want), comp.join(", "));
 }
 // A-7 TAX_CONSTANTS_YEAR is read from the table (DT-8 (a))
@@ -381,13 +390,15 @@ console.log("  B — one household dated 2025, 2026, 2027 and 2028: every publis
     T("B-8 a year before every table reads the oldest, deflated from its year (DT-2 revised): 2025 = 2026's ÷ (1 + rate) — the bracket family at i − 0.25, the wage base and an IRMAA tier at i",
       H.fty2025 === 2026 && Math.abs(H.itc2025 - H.itc2025x) < 1e-9 && H.itc2026 === 100000 && Math.abs(H.wb2025 - H.wb2025x) < 1e-9 && H.wb2026 === 184500
       && Math.abs(H.thr2025 - H.thr2025x) < 1e-9, `${H.itc2025} / ${H.wb2025} / ${H.thr2025}`);
-    T("B-9 the wage base in 2030 is $184,500 × (1+i)^4 — from the table's year, at CPI-U (typed here)", Math.abs(H.wb2030 - H.wb2030x) < 1e-6, `${H.wb2030} vs ${H.wb2030x}`);
-    T("B-10 TAX_CONSTANTS_YEAR is 2026, the newest federal table; a 2040 row reads the 2026 table", H.ty === 2026 && H.fty2040 === 2026);
+    T(H27 ? "B-9 the wage base in 2030 is $192,300 × (1+i)^3 — from the 2027 table's year, at CPI-U (typed here)" : "B-9 the wage base in 2030 is $184,500 × (1+i)^4 — from the table's year, at CPI-U (typed here)", Math.abs(H.wb2030 - H.wb2030x) < 1e-6, `${H.wb2030} vs ${H.wb2030x}`);
+    T(`B-10 TAX_CONSTANTS_YEAR is ${Y0}, the newest federal table; a 2040 row reads the ${Y0} table`, H.ty === Y0 && H.fty2040 === Y0);
     T("B-11 taxFactsFor without a year gives the statutory facts only — no deduction, no brackets", H.yearless.std === undefined && H.yearless.br === undefined && H.yearless.niit === 250000 && H.yearless.ssThr1 === 32000);
-    T("B-12 taxFactsFor with a year gives that year's table and its year", H.withYr.tableYear === 2026 && H.withYr.std === 32200 && H.withYr.amt28 === 244500);
+    T(`B-12 taxFactsFor with a year gives that year's table and its year (2030: the ${Y0} table)`, H27 ? H.withYr.tableYear === 2027 && H.withYr.std === 33200 && H.withYr.amt28 === 252500
+      : H.withYr.tableYear === 2026 && H.withYr.std === 32200 && H.withYr.amt28 === 244500, JSON.stringify(H.withYr));
     T("B-13 a stale six-argument seniorExtraFor call throws on a single return (its base year lands in `filerIsA`)", H.throwsSE);
     T("B-14 acaApplicablePct without a coverage year throws", H.throwsACA);
-    T("B-15 irmaaSurchargeFor: tier 2, one person, 2026 = $2,880; two people in 2030 = $5,760 × (1+i)^4; a tier past the table clamps to the top", H.sur[0] === 2880 && Math.abs(H.sur[1] - H.sur[2]) < 1e-9 && H.sur[3] === 6940, H.sur.join());
+    T(H27 ? "B-15 irmaaSurchargeFor: tier 2, one person, 2026 = $2,880; two people in 2030 = $5,980 × (1+i)^3 (2027's table); a tier past the table clamps to the top"
+          : "B-15 irmaaSurchargeFor: tier 2, one person, 2026 = $2,880; two people in 2030 = $5,760 × (1+i)^4; a tier past the table clamps to the top", H.sur[0] === 2880 && Math.abs(H.sur[1] - H.sur[2]) < 1e-9 && H.sur[3] === 6940, H.sur.join());
     T("B-16 the top tier is $500,000 in premium years 2025 and 2027 (frozen through 2027 — BBA-2018 §53114)", H.topFrozen.join() === "500000,500000", H.topFrozen.join());
   }
 }
@@ -399,7 +410,7 @@ console.log("  D — a household dated 2027 against the federal oracle (base yea
   T("D-0 SETUP the household is dated 2027", D.asOf === 2027);
   for (const r of D.rows) {
     if (POST) {
-      T(`D-1 ${r.yr}: ordinary tax equals the oracle on the 2026 table indexed from 2026, to the cent ($${r.fed.toFixed(2)})`, Math.abs(r.fed - r.o26.fed) < 0.005, `engine ${r.fed}, oracle ${r.o26.fed}`);
+      T(`D-1 ${r.yr}: ordinary tax equals the oracle on ${H27 ? "the 2027 table indexed from 2027 (v6.49)" : "the 2026 table indexed from 2026"}, to the cent ($${r.fed.toFixed(2)})`, Math.abs(r.fed - r.o26.fed) < 0.005, `engine ${r.fed}, oracle ${r.o26.fed}`);
       T(`D-2 ${r.yr}: the deduction equals the oracle's`, r.ded === r.o26.ded, `${r.ded} vs ${r.o26.ded}`);
       if (r.yr === 2032) T(`D-3 ${r.yr}: LTCG tax equals the oracle's, to the cent`, Math.abs(r.cg - r.o26.cg) < 0.005, `engine ${r.cg}, oracle ${r.o26.cg}`);
     } else {
@@ -437,11 +448,11 @@ if (POST) {
 console.log("  E — copy");
 {
   const E = MD.E;
-  T("E-1 the Events tab's tax notice, all families in one year: unchanged lead sentence and title", E.title === "Tax figures in this copy (2026)" && E.ins.startsWith("This copy's federal tax and Medicare (IRMAA) figures are for 2026. Each year's"), E.ins);
+  T(`E-1 the Events tab's tax notice, all families in one year (${Y0}): the lead sentence and title name it`, E.title === `Tax figures in this copy (${Y0})` && E.ins.startsWith(`This copy's federal tax and Medicare (IRMAA) figures are for ${Y0}. Each year's`), E.ins);
   if (POST) {
     T("E-2 a wage-base table one year ahead (the SSA publishes before the IRS) is named, and the strip still keys on the federal year",
-      E.differ.startsWith("This copy's federal tax figures are for 2026; its Medicare (IRMAA) figures for 2026, Social Security wage base for 2027, ACA applicable percentages for 2026.")
-      && E.differTitle === "Tax figures in this copy (2026)", E.differ);
+      E.differ.startsWith(`This copy's federal tax figures are for ${Y0}; its Medicare (IRMAA) figures for ${Y0}, Social Security wage base for ${Y0 + 1}, ACA applicable percentages for ${Y0}.`)
+      && E.differTitle === `Tax figures in this copy (${Y0})`, E.differ);
     T("E-3 …and removed again, the sentence is restored", E.restored === E.ins);
   }
 }
@@ -476,8 +487,9 @@ console.log("  B2 — the Roth tab's IRMAA calendar, dated 2026 and 2027");
   const joint = a.cells.filter(c => c.yr <= d1);
   if (POST) {
     T("B2-1 dated 2027, every column's threshold is the one dated 2026", JSON.stringify(a.cells) === JSON.stringify(b.cells), JSON.stringify(b.cells.slice(0, 3)));
-    T("B2-2 each joint year's threshold is $218,000 × (1+i)^(premium year − 2026), to the $K shown (typed: CMS 2026, MFJ tier 1)",
-      joint.length > 0 && joint.every(c => Math.abs(c.thr - Math.round(Math.round(218000 * Math.pow(1 + i, c.prem - 2026)) / 1000)) <= 1), JSON.stringify(joint.slice(0, 3)));
+    T(H27 ? "B2-2 each joint year's threshold is $224,000 × (1+i)^(premium year − 2027) from premium year 2027, to the $K shown (typed: CMS 2027, MFJ tier 1)"
+          : "B2-2 each joint year's threshold is $218,000 × (1+i)^(premium year − 2026), to the $K shown (typed: CMS 2026, MFJ tier 1)",
+      joint.length > 0 && joint.every(c => Math.abs(c.thr - Math.round(Math.round(H27 && c.prem >= 2027 ? 224000 * Math.pow(1 + i, c.prem - 2027) : 218000 * Math.pow(1 + i, c.prem - 2026)) / 1000)) <= 1), JSON.stringify(joint.slice(0, 3)));
   } else {
     T(`B2-1 ${KD}: dated 2027, every column's threshold is lower than dated 2026 (one year of indexing short)`, a.cells.length > 0 && a.cells.every((c, k) => b.cells[k] && b.cells[k].thr < c.thr),
       `${JSON.stringify(a.cells.slice(0, 2))} vs ${JSON.stringify(b.cells.slice(0, 2))}`);
@@ -488,7 +500,9 @@ console.log("  B2 — the Roth tab's IRMAA calendar, dated 2026 and 2027");
 {
   await seedPlan({ ...clone(EXP), asOf: "2027-01-15" }); await D.go("taxes"); await D.flush(300);
   const t = D.txt();
-  if (POST) T("E-8 the Taxes tab, dated 2027: the indexed figures are the published ones (2026) and grow from the 2026 figures — never \"from 2027\"",
+  if (POST && H27) T("E-8 the Taxes tab, dated 2027: the indexed figures are the published ones (2026, 2027) and, after 2027, grow from the 2027 figures (v6.49)",
+    t.includes("are the IRS's published figures for each year it has published (2026, 2027) and, after 2027, grow from the 2027 figures (a row before 2026 deflates them) — from the year they were published for, whatever date the plan carries — at the chained-CPI rate"));
+  else if (POST) T("E-8 the Taxes tab, dated 2027: the indexed figures are the published ones (2026) and grow from the 2026 figures — never \"from 2027\"",
     t.includes("are the IRS's published figures for each year it has published (2026) and, after 2026, grow from the 2026 figures (a row before 2026 deflates them) — from the year they were published for, whatever date the plan carries — at the chained-CPI rate")
     && !/grow from 2027/.test(t));
   else T(`E-8 ${KD}: the Taxes tab, dated 2027, says the figures "grow from 2027"`, /indexed figures grow from 2027 at the chained-CPI rate/.test(t));
@@ -515,8 +529,11 @@ console.log("  F — the Taxes tab's bracket-by-bracket panel");
   const hd = [...D.body().querySelectorAll("div")].find(x => /^BRACKET UTILIZATION — \d{4}$/.test((x.textContent || "").trim()));
   const yr = hd ? +hd.textContent.trim().slice(-4) : null, bar = hd && hd.nextElementSibling;
   const w = bar ? [...bar.children].slice(0, 4).map(c => parseFloat(c.firstElementChild && c.firstElementChild.style.width)) : [];
-  const ii = planI(D.DG.SCENARIOS()), f = Math.pow(1 + ii - 0.0025, (yr || 0) - 2026);
-  const tops = (k) => [24800, 100800, 211400, 403550].map(u => Math.round(u * k));
+  // v6.49: a leg holding Rev. Proc. 2026-35's table draws a year from 2027 from the 2027 joint tops ($25,600 / $104,050 / $218,250 / $416,650,
+  // §3.01 Table 1, typed), indexed from 2027
+  const B27 = H27 && yr >= 2027;
+  const ii = planI(D.DG.SCENARIOS()), f = Math.pow(1 + ii - 0.0025, (yr || 0) - (B27 ? 2027 : 2026));
+  const tops = (k) => (B27 ? [25600, 104050, 218250, 416650] : [24800, 100800, 211400, 403550]).map(u => Math.round(u * k));
   const px = T4 => [T4[0], T4[1] - T4[0], T4[2] - T4[1], T4[3] - T4[2]].map(m => Math.max(2, (m / 300000) * 500));
   const near = (a, b) => a.length === 4 && a.every((x, k) => Math.abs(x - b[k]) < 0.01);
   T("F-3 SETUP the Roth tab's bracket bar renders, for a joint year after 2026", !!hd && w.length === 4 && yr > 2026, hd ? hd.textContent : "no heading");

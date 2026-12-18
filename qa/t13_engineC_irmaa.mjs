@@ -221,8 +221,14 @@ try {
   const INFd = planInflation(g.SCENARIOS()), ASOF = g.PLAN_TIMELINE().asOfYear;
   const kY = y => factor(INFd, y, ASOF);
   const expectedMagiDropK = d => (smallerAnnual * 0.85 * kY(d)) / 1000;
-  const surOne = (t, premYr) => SUR[t] * kY(premYr);                // one person's surcharge, billed in the premium year's dollars
-  const mfjFloor = premYr => MFJ[0] * Math.pow(1 + INFd, premYr - 2026);   // the MFJ tier-1 floor of the premium year (tiers 1–4 unfrozen)
+  // v6.49 (the 2027 tax figures): a build holding CMS's 2027 table bills premium years from 2027 from it, indexed from 2027 — the typed table
+  // and rule of tables_v649.mjs (the example is dated 2026, so its as-of year is the 2026 table's year and the v6.48 leg is unchanged).
+  const { holds2027, irmaaModel } = await import("./tables_v649.mjs");
+  // the build is the bundle loaded: the current one by default (no tag), or the tag in a bundle path given on the command line (dom_v648.cjs → v648)
+  const _TAG13 = ((process.argv[2] || "").match(/v\d{3}/) || [null])[0];
+  const IM13 = irmaaModel(_TAG13, INFd), H27 = holds2027(_TAG13);
+  const surOne = (t, premYr) => H27 ? IM13.sur(t, premYr) : SUR[t] * kY(premYr);   // one person's surcharge, billed in the premium year's dollars
+  const mfjFloor = premYr => H27 ? IM13.thr(false, 0, premYr) : MFJ[0] * Math.pow(1 + INFd, premYr - 2026);   // the MFJ tier-1 floor of the premium year (tiers 1–4 unfrozen)
   ck("setup: the example household's two SS checks differ (a survivor rule needs two sizes)",
     ssA !== ssB && smallerAnnual > 0, `A $${ssA}/mo, B $${ssB}/mo`);
 

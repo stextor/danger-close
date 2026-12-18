@@ -31,13 +31,13 @@ console.error = () => {}; console.warn = () => {};
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const VER = process.argv[2] || "v616";
-const KNOWN_VERSIONS = ["v615", "v616", "v617", "v618", "v619", "v620", "v621", "v622", "v623", "v624", "v625", "v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648"];
+const KNOWN_VERSIONS = ["v615", "v616", "v617", "v618", "v619", "v620", "v621", "v622", "v623", "v624", "v625", "v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649"];
 if (!KNOWN_VERSIONS.includes(VER)) {
   console.log(`\n  ✗ FATAL: version tag "${VER}" is not registered in this suite.`);
   console.log("    Registered: " + KNOWN_VERSIONS.join(", "));
   process.exit(1);
 }
-const POST = ["v616", "v617", "v618", "v619", "v620", "v621", "v622", "v623", "v624", "v625", "v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648"].includes(VER);   // an array, so the next registration widens it
+const POST = ["v616", "v617", "v618", "v619", "v620", "v621", "v622", "v623", "v624", "v625", "v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649"].includes(VER);   // an array, so the next registration widens it
 // The differential's pair — two constants, NOT `VER === "v616"`, so the registrar cannot widen it (t76 records why).
 const D_PRIOR = "v615", D_CUR = "v616";
 const require = createRequire(import.meta.url);
@@ -47,7 +47,7 @@ const { __g: g } = M;
 // wage index; the model now projects it at the plan's inflation (CPI-U as the proxy — DU-3 (a), disclosed as slightly optimistic, since wages
 // historically outrun prices), not a flat 2%. WBR is that rate: Σ prob × inflation over this module's SCENARIOS table (units_v630.mjs) on the
 // v6.30 leg, 2% on every earlier one. The §3101(b)(2) 0.9% thresholds are statutory and unindexed on every leg.
-const WBR = ["v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648"].includes(VER) ? Object.values(g.SCENARIOS()).reduce((t, sc) => t + sc.prob * sc.inflation, 0) : 0.02;   // an array, so register_tag2 widens it
+const WBR = ["v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649"].includes(VER) ? Object.values(g.SCENARIOS()).reduce((t, sc) => t + sc.prob * sc.inflation, 0) : 0.02;   // an array, so register_tag2 widens it
 const SRC = readFileSync(join(HERE, "..", `${VER}.jsx`), "utf8");
 const { Parser } = require("acorn"); const jsx = require("acorn-jsx"); const walk = require("acorn-walk");
 const JP = Parser.extend(jsx());
@@ -70,6 +70,10 @@ console.log(`t79 — SELF-EMPLOYMENT TAX (${VER})\n`);
 
 // ── the law, typed from the sources ──────────────────────────────────────────────────────────────────────────────────────
 const SS = 0.062, MED = 0.0145, ADDL = 0.009, THR_SGL = 200000, THR_MFJ = 250000, BASE26 = 184500;   // §3101(a),(b)(1),(b)(2); SSA 2026
+// v6.49 (the 2027 tax figures): a leg holding SSA's 2027 base ($192,300) reads it for every year from 2027, indexed from 2027 — the typed
+// table and its rule in tables_v649.mjs; a year before 2027, and every year on an earlier leg, 2026's base from the as-of year as before.
+const { holds2027: _h27WB } = await import("./tables_v649.mjs");
+const WBy = (y, asOf) => _h27WB(VER) && y >= 2027 ? 192300 * Math.pow(1 + WBR, y - 2027) : BASE26 * Math.pow(1 + WBR, y - asOf);
 const SE_SS = 0.124, SE_MED = 0.029, NET = 0.9235, FLOOR = 400;                                         // §1401(a),(b)(1); §1402(a)(12),(b)(2)
 // One entry per person: { w: paycheck wages, p: self-employment profit }.
 const lawTax = (people, base, single) => {
@@ -137,7 +141,7 @@ for (const [lbl, p, se] of H) {
     if (Math.abs(Wh - (r.work_y || 0)) > 0.5) wagesOk = false;
     if (!(Wh > 0)) continue;
     n++; r.filingSingle ? single++ : joint++;
-    const base = BASE26 * Math.pow(1 + WBR, r.yr - tl.asOfYear);
+    const base = WBy(r.yr, tl.asOfYear);
     const law = lawTax(ppl, base, r.filingSingle), old = oldTax(ppl, base, r.filingSingle);
     const want = POST ? law : old, other = POST ? old : law;
     if (Math.abs(r.fica - want) >= 0.005) ownMiss.push(`${r.yr}: ${usd(r.fica)} vs ${usd(want)}`);
@@ -159,10 +163,10 @@ for (const [lbl, p, se] of H) {
     j.some(r => !r.filingSingle) && j.some(r => r.filingSingle), j.map(r => `${r.yr}${r.filingSingle ? "S" : "J"}`).join(" "));
   // net 230,000 × 0.9235 = 212,405: under $250,000 while joint, over $200,000 once Single — the 0.9% appears at the crossing, on net earnings.
   const jr = j.find(r => !r.filingSingle), sr = j.find(r => r.filingSingle);
-  const add = r => r.fica - (Math.min(212405, BASE26 * Math.pow(1 + WBR, r.yr - tl.asOfYear)) * SE_SS + 212405 * SE_MED);
+  const add = r => r.fica - (Math.min(212405, WBy(r.yr, tl.asOfYear)) * SE_SS + 212405 * SE_MED);
   T(POST ? "A-4: and the 0.9% on net earnings appears exactly at the crossing — $0 while joint, 0.9% × $12,405 = $111.65 once Single"
          : `A-4 ${KD}: the survivor's 0.9% is charged on the full $230,000 as wages once Single`,
-    POST ? !!jr && !!sr && Math.abs(add(jr)) < 0.006 && Math.abs(add(sr) - 111.645) < 0.006 : !!sr && Math.abs(sr.fica - oldTax([{ w: 0, p: 230000 }], BASE26 * Math.pow(1 + WBR, sr.yr - tl.asOfYear), true)) < 0.006,
+    POST ? !!jr && !!sr && Math.abs(add(jr)) < 0.006 && Math.abs(add(sr) - 111.645) < 0.006 : !!sr && Math.abs(sr.fica - oldTax([{ w: 0, p: 230000 }], WBy(sr.yr, tl.asOfYear), true)) < 0.006,
     jr && sr ? `${usd(add(jr))} / ${usd(add(sr))}` : "no rows");
 }
 
@@ -258,7 +262,7 @@ console.log("  D — the hand pins");
   // Wages 150,000 × 7.65% = 11,475.00; SS room 195,792.876 − 150,000 = 45,792.876 × 12.4% = 5,678.32; 55,410 × 2.9% = 1,606.89; 205,410 < 250,000.
   // = 18,760.21. v6.15: 195,792.876 × 6.2% + 210,000 × 1.45% = 12,139.16 + 3,045 = 15,184.16.
   // v6.30: the same hand arithmetic on the 2029 base at the plan's rate, WB = 184,500 × (1 + WBR)³ (the three pins below that read the base).
-  const WB = BASE26 * Math.pow(1 + WBR, RY - 2026), U30 = WBR !== 0.02;
+  const WB = WBy(RY, 2026), U30 = WBR !== 0.02;
   const d2 = 150000 * 0.0765 + Math.min(55410, WB - 150000) * 0.124 + 55410 * 0.029;
   // D-3 at v6.30's rate: the 2029 base (≈ $200,085) now sits just ABOVE the $200,000 of wages, so a few dollars of Social Security room
   // are left for the profit — the general form, not the 2% one's "no room left" (a first draft here kept that shortcut and was $5.29 short).

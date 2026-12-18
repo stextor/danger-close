@@ -31,12 +31,12 @@ const require = createRequire(import.meta.url);
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const VER = process.argv[2];
-const KNOWN_VERSIONS = ["v577", "v578", "v579", "v580", "v581", "v582", "v583", "v584", "v585", "v586", "v587", "v588", "v589", "v590", "v591", "v593", "v594", "v595", "v596", "v597", "v598", "v599", "v600", "v601", "v602", "v603", "v604", "v605", "v606", "v607", "v608", "v609", "v610", "v611", "v612", "v613", "v614", "v615", "v616", "v617", "v618", "v619", "v620", "v621", "v622", "v623", "v624", "v625", "v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648"];
+const KNOWN_VERSIONS = ["v577", "v578", "v579", "v580", "v581", "v582", "v583", "v584", "v585", "v586", "v587", "v588", "v589", "v590", "v591", "v593", "v594", "v595", "v596", "v597", "v598", "v599", "v600", "v601", "v602", "v603", "v604", "v605", "v606", "v607", "v608", "v609", "v610", "v611", "v612", "v613", "v614", "v615", "v616", "v617", "v618", "v619", "v620", "v621", "v622", "v623", "v624", "v625", "v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649"];
 if (!KNOWN_VERSIONS.includes(VER)) {
   console.log(`\n  \u2717 FATAL: version tag "${VER}" is not registered in this suite.\n    Registered: ${KNOWN_VERSIONS.join(", ")}`);
   process.exit(1);
 }
-const POST = VER === "v578" || VER === "v579" || VER === "v580" || VER === "v581" || VER === "v582" || VER === "v583" || VER === "v584" || VER === "v585" || VER === "v586" || VER === "v587" || VER === "v588" || VER === "v589" || VER === "v590" || VER === "v591" || VER === "v593" || VER === "v594" || VER === "v595" || VER === "v596" || VER === "v597" || VER === "v598" || VER === "v599" || VER === "v600" || VER === "v601" || VER === "v602" || VER === "v603" || VER === "v604" || VER === "v605" || VER === "v606" || VER === "v607" || VER === "v608" || VER === "v609" || (VER === "v610" || (VER === "v611" || (VER === "v612" || (VER === "v613" || (VER === "v614" || (VER === "v615" || (VER === "v616" || (VER === "v617" || (VER === "v618" || (VER === "v619" || (VER === "v620" || (VER === "v621" || (VER === "v622" || (VER === "v623" || (VER === "v624" || (VER === "v625" || VER === "v626" || VER === "v627" || (VER === "v628" || (VER === "v629" || VER === "v630" || (VER === "v631" || VER === "v632" || VER === "v633" || VER === "v634" || VER === "v635" || VER === "v636" || VER === "v637" || VER === "v638" || VER === "v639" || VER === "v640" || VER === "v641" || VER === "v642" || VER === "v643" || VER === "v644" || VER === "v645" || VER === "v646" || VER === "v647" || VER === "v648"))))))))))))))))))) || VER === "v604" || VER === "v605" || VER === "v606" || VER === "v607" || VER === "v608" || VER === "v609" || (VER === "v610" || (VER === "v611" || (VER === "v612" || (VER === "v613" || (VER === "v614" || (VER === "v615" || (VER === "v616" || (VER === "v617" || (VER === "v618" || (VER === "v619" || (VER === "v620" || (VER === "v621" || (VER === "v622" || (VER === "v623" || (VER === "v624" || (VER === "v625" || VER === "v626" || VER === "v627" || (VER === "v628" || (VER === "v629" || VER === "v630" || (VER === "v631" || VER === "v632" || VER === "v633" || VER === "v634" || VER === "v635" || VER === "v636" || VER === "v637" || VER === "v638" || VER === "v639" || VER === "v640" || VER === "v641" || VER === "v642" || VER === "v643" || VER === "v644" || VER === "v645" || VER === "v646" || VER === "v647" || VER === "v648")))))))))))))))))));
+const POST = VER === "v578" || VER === "v579" || VER === "v580" || VER === "v581" || VER === "v582" || VER === "v583" || VER === "v584" || VER === "v585" || VER === "v586" || VER === "v587" || VER === "v588" || VER === "v589" || VER === "v590" || VER === "v591" || VER === "v593" || VER === "v594" || VER === "v595" || VER === "v596" || VER === "v597" || VER === "v598" || VER === "v599" || VER === "v600" || VER === "v601" || VER === "v602" || VER === "v603" || VER === "v604" || VER === "v605" || VER === "v606" || VER === "v607" || VER === "v608" || VER === "v609" || (VER === "v610" || (VER === "v611" || (VER === "v612" || (VER === "v613" || (VER === "v614" || (VER === "v615" || (VER === "v616" || (VER === "v617" || (VER === "v618" || (VER === "v619" || (VER === "v620" || (VER === "v621" || (VER === "v622" || (VER === "v623" || (VER === "v624" || (VER === "v625" || VER === "v626" || VER === "v627" || (VER === "v628" || (VER === "v629" || VER === "v630" || (VER === "v631" || VER === "v632" || VER === "v633" || VER === "v634" || VER === "v635" || VER === "v636" || VER === "v637" || VER === "v638" || VER === "v639" || VER === "v640" || VER === "v641" || VER === "v642" || VER === "v643" || VER === "v644" || VER === "v645" || VER === "v646" || VER === "v647" || (VER === "v648" || VER === "v649")))))))))))))))))))) || VER === "v604" || VER === "v605" || VER === "v606" || VER === "v607" || VER === "v608" || VER === "v609" || (VER === "v610" || (VER === "v611" || (VER === "v612" || (VER === "v613" || (VER === "v614" || (VER === "v615" || (VER === "v616" || (VER === "v617" || (VER === "v618" || (VER === "v619" || (VER === "v620" || (VER === "v621" || (VER === "v622" || (VER === "v623" || (VER === "v624" || (VER === "v625" || VER === "v626" || VER === "v627" || (VER === "v628" || (VER === "v629" || VER === "v630" || (VER === "v631" || VER === "v632" || VER === "v633" || VER === "v634" || VER === "v635" || VER === "v636" || VER === "v637" || VER === "v638" || VER === "v639" || VER === "v640" || VER === "v641" || VER === "v642" || VER === "v643" || VER === "v644" || VER === "v645" || VER === "v646" || VER === "v647" || (VER === "v648" || VER === "v649"))))))))))))))))))));
 const MODPATH = process.argv[3] || `./app_${VER}.mjs`;
 const mod = await import(MODPATH);
 const G = mod.__g, E = mod.__engines;
@@ -53,10 +53,17 @@ const SUR = [0, 1150, 2880, 4620, 6360, 6940];
 // v6.30 (D-60; docs/SCOPE_D60_DOLLAR_UNITS_V630.md): the tiers index at CPI-U, modelled as the plan's inflation (Σ prob × inflation over this
 // module's SCENARIOS table), and a surcharge is billed in its premium year's dollars, × (1+i)^(PY − 2026). Through v6.29 a flat 2% and
 // 2026-dollar surcharges; every earlier leg keeps exactly that. The statute's rule under test ("not more than" / "at least") is unchanged.
-const U630 = ["v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648"].includes(VER);   // an array, so register_tag2 widens it each release
+const U630 = ["v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649"].includes(VER);   // an array, so register_tag2 widens it each release
 const RATE = U630 ? Object.values(G.SCENARIOS()).reduce((t, sc) => t + sc.prob * sc.inflation, 0) : 0.02;
 const SF = PY => U630 ? Math.pow(1 + RATE, PY - 2026) : 1;
-const thrOf = (uppers, i, PY) => uppers[i] * Math.pow(1 + RATE, i === 4 ? Math.max(0, PY - 2027) : PY - 2026);
+// v6.49 (the 2027 tax figures): on a leg holding CMS's 2027 table, a premium year from 2027 reads it — thresholds indexed from 2027 (the top
+// tier frozen through 2027 either way), surcharges grown from 2027 — the typed tables and their rule in tables_v649.mjs. `uppers` names a
+// filing status (the 2026 rows above); rowY gives the row of the table the premium year reads, which is what the app's helper is handed.
+const { holds2027, irmaaModel, IRMAA_T } = await import("./tables_v649.mjs");
+const H27 = holds2027(VER), IM44 = irmaaModel(VER, RATE);
+const rowY = (ups, PY) => !H27 ? ups : IRMAA_T[IM44.ty(PY)][ups === SGL ? "SGL" : "MFJ"];
+const thrOf = (uppers, i, PY) => H27 ? IM44.thr(uppers === SGL, i, PY) : uppers[i] * Math.pow(1 + RATE, i === 4 ? Math.max(0, PY - 2027) : PY - 2026);
+const surOf = (k, PY) => H27 ? IM44.sur(k, PY) : SUR[k] * SF(PY);
 const tierLaw = (magi, uppers, PY) => {                 // "not more than" for tiers 1–4, "at least" for the top
   for (let i = 0; i < 5; i++) { const t = thrOf(uppers, i, PY); if (i === 4 ? magi < t : magi <= t) return i; }
   return 5;
@@ -78,11 +85,11 @@ if (POST) {
   for (const [lab, ups] of [["SGL", SGL], ["MFJ", MFJ]]) for (const PY of [2026, 2027, 2028, 2029, 2033, 2046])
     for (let i = 0; i < 5; i++) { const t = thrOf(ups, i, PY);
       for (const m of [t - 1, t - 0.01, t, t + 0.01, t + 1]) { cells++;
-        const got = H(m, ups, PY, 2026), exp = tierLaw(m, ups, PY);
+        const got = H(m, rowY(ups, PY), PY, 2026), exp = tierLaw(m, ups, PY);
         if (got !== exp) { bad++; if (!ex) ex = `${lab} PY${PY} tier${i} magi ${m}: ${got} vs ${exp}`; } } }
   T(`A-1 the helper = the statute at ±$1, ±1¢ and EXACTLY at every threshold (${cells} cells, single and joint, frozen and indexed years)`, bad, 0);
-  T("A-2 at exactly the frozen top threshold (single, premium year 2027, $500,000): TOP tier", H(500000, SGL, 2027, 2026), 5);
-  T("A-3 …and $1 under: tier 4", H(499999, SGL, 2027, 2026), 4);
+  T("A-2 at exactly the frozen top threshold (single, premium year 2027, $500,000): TOP tier", H(500000, rowY(SGL, 2027), 2027, 2026), 5);
+  T("A-3 …and $1 under: tier 4", H(499999, rowY(SGL, 2027), 2027, 2026), 4);
   T("A-4 at exactly a lower threshold (single tier 1, premium year 2026, $109,000): stays STANDARD", H(109000, SGL, 2026, 2026), 0);
   }
 } else {
@@ -107,10 +114,10 @@ if (U630) {
   OK(`B-0 (v6.30) each top threshold can be reached bit for bit by a monthly pension in some premium year (single ${ps && ps.PY} $${ps && ps.t}, joint ${pj && pj.PY} $${pj && pj.t})`, !!ps && !!pj);
   const irmAt = (magi, joint, PY) => G.runRothStrategies(baseA({ single: !joint, retireYr: PY - 2, horizonYr: PY, pen: exactMonthly(magi) ?? magi / 12 })).find(r => r.key === "none").totIrmaa;
   if (ps && pj) {
-    T(`B-1 Engine A, single, MAGI exactly the top threshold: top tier, $6,940 in ${ps.PY}'s dollars`, irmAt(ps.t, false, ps.PY), Math.round(6940 * SF(ps.PY)));
-    T(`B-2 Engine A, joint, MAGI exactly the top threshold: top tier, 2 × $6,940 in ${pj.PY}'s dollars`, irmAt(pj.t, true, pj.PY), Math.round(2 * 6940 * SF(pj.PY)));
-    T("B-3 control: single, $1 under → tier 4 on every leg", irmAt(Math.floor(ps.t) - 1, false, ps.PY), Math.round(6360 * SF(ps.PY)));
-    T("B-4 control: single, $1 over → top tier on every leg", irmAt(Math.ceil(ps.t) + 1, false, ps.PY), Math.round(6940 * SF(ps.PY)));
+    T(`B-1 Engine A, single, MAGI exactly the top threshold: top tier, $${H27 ? "7,190 (2027's table)" : "6,940"} in ${ps.PY}'s dollars`, irmAt(ps.t, false, ps.PY), Math.round(surOf(5, ps.PY)));
+    T(`B-2 Engine A, joint, MAGI exactly the top threshold: top tier, 2 × $${H27 ? "7,190 (2027's table)" : "6,940"} in ${pj.PY}'s dollars`, irmAt(pj.t, true, pj.PY), Math.round(2 * surOf(5, pj.PY)));
+    T("B-3 control: single, $1 under → tier 4 on every leg", irmAt(Math.floor(ps.t) - 1, false, ps.PY), Math.round(surOf(4, ps.PY)));
+    T("B-4 control: single, $1 over → top tier on every leg", irmAt(Math.ceil(ps.t) + 1, false, ps.PY), Math.round(surOf(5, ps.PY)));
   }
 } else {
 T("B-0 the 2028 top thresholds are exact in floating point (500,000 × 1.02, 750,000 × 1.02)", `${thrOf(SGL, 4, 2028)}/${thrOf(MFJ, 4, 2028)}`, "510000/765000");
@@ -139,7 +146,7 @@ for (const [lab, ups, single, persons] of [["single", SGL, true, 1], ["joint", M
   OK(`B-5 Engine C ${lab}: a MAGI bit-for-bit equal to the top threshold can be placed (search from ${from})`, !!c);
   if (c) {
     T(`B-6 Engine C ${lab} ${c.Y} at exactly the top threshold ${c.THR}: tier${POST ? "" : " [KNOWN DEFECT C-1]"}`, c.r.tier, POST ? 5 : 4);
-    T(`B-7 Engine C ${lab} ${c.Y}: surcharge${U630 ? " (premium year " + c.r.irmaaYr + "'s dollars)" : ""}`, c.r.surchargeAnnual, (POST ? SUR[5] : SUR[4]) * persons * SF(c.r.irmaaYr));
+    T(`B-7 Engine C ${lab} ${c.Y}: surcharge${U630 ? " (premium year " + c.r.irmaaYr + "'s dollars)" : ""}`, c.r.surchargeAnnual, surOf(POST ? 5 : 4, c.r.irmaaYr) * persons);
   }
 }
 

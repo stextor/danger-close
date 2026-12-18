@@ -42,13 +42,13 @@ console.error = () => {}; console.warn = () => {};
 const HERE = dirname(fileURLToPath(import.meta.url));
 const VER = process.argv[2] || "v648";
 const DUMP = process.argv[3] === "--dumpdom";
-const KNOWN_VERSIONS = ["v647", "v648"];
+const KNOWN_VERSIONS = ["v647", "v648", "v649"];
 if (!KNOWN_VERSIONS.includes(VER)) {
   console.log(`\n  ✗ FATAL: version tag "${VER}" is not registered in this suite.`);
   console.log("    Registered: " + KNOWN_VERSIONS.join(", "));
   process.exit(1);
 }
-const POST = ["v648"].includes(VER);   // an array, so the next registration widens it
+const POST = ["v648", "v649"].includes(VER);   // an array, so the next registration widens it
 const D_PRIOR = "v647";                // §D's prior bundle — a constant, so the registrar cannot widen it
 const KD34 = "[KNOWN DEFECT 2026-11-06, F-34 — flips at v6.48]";
 const KD35 = "[KNOWN DEFECT 2026-11-06, F-35 — flips at v6.48]";
@@ -286,8 +286,13 @@ T(`C-2 the example at $70,000 has taxable income every year, so no year reads 0%
 if (POST) {
   const TOPS = { joint: [[0.10, 24800], [0.12, 100800], [0.22, 211400], [0.24, 403550], [0.32, 512450], [0.35, 768700], [0.37, Infinity]],
                  single: [[0.10, 12400], [0.12, 50400], [0.22, 105700], [0.24, 201775], [0.32, 256225], [0.35, 640600], [0.37, Infinity]] };
+  // v6.49 (the 2027 tax figures, found by the build review): a leg holding Rev. Proc. 2026-35's table reads it for every year from 2027, indexed
+  // from 2027 — the typed table of tables_v649.mjs (its tops sit about 0.7% above 2026's projection, so the 0.5% band alone could not tell).
+  const { holds2027: _h27_112, FED_T: _FT112 } = await import("./tables_v649.mjs");
+  const TOPS27 = { joint: _FT112[2027].BR.M, single: _FT112[2027].BR.S };
   const i = planInflation(SCEN());
-  const rateOf = (tx, yr, st) => { const k = chained(i, yr, 2026); for (const [r, top] of TOPS[st]) if (tx <= top * k) return { r, near: TOPS[st].some(([, t]) => Math.abs(tx - t * k) < 0.005 * t * k) }; };
+  const rateOf = (tx, yr, st) => { const y27 = _h27_112(VER) && yr >= 2027, TT = y27 ? TOPS27 : TOPS, k = chained(i, yr, y27 ? 2027 : 2026);
+    for (const [r, top] of TT[st]) if (tx <= top * k) return { r, near: TT[st].some(([, t]) => Math.abs(tx - t * k) < 0.005 * t * k) }; };
   const plans = [["example $70K", E70, "joint"], ["no-income $0 (RMD years)", Z, "joint"], ["single", R.single, "single"]];
   let checked = 0; const bad = [];
   for (const [nm, g, st] of plans) for (const r of g.rows) { if (!(r.tx > 0)) continue; const x = rateOf(r.tx, r.year, st); if (x.near) continue; checked++;

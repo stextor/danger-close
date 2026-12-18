@@ -29,14 +29,14 @@ console.error = () => {}; console.warn = () => {};
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const VER = process.argv[2] || "v620";
-const KNOWN_VERSIONS = ["v619", "v620", "v621", "v622", "v623", "v624", "v625", "v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648"];
+const KNOWN_VERSIONS = ["v619", "v620", "v621", "v622", "v623", "v624", "v625", "v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649"];
 if (!KNOWN_VERSIONS.includes(VER)) {
   console.log(`\n  ✗ FATAL: version tag "${VER}" is not registered in this suite.`);
   console.log("    Registered: " + KNOWN_VERSIONS.join(", "));
   process.exit(1);
 }
-const POST = ["v620", "v621", "v622", "v623", "v624", "v625", "v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648"].includes(VER);   // an array, so the next registration widens it
-const POST_D49 = ["v623", "v624", "v625", "v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648"].includes(VER);   // v6.23 (D-49): the Field Manual's Monte Carlo sentence on the built-in work (I-8). An array, so the registrar widens it
+const POST = ["v620", "v621", "v622", "v623", "v624", "v625", "v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649"].includes(VER);   // an array, so the next registration widens it
+const POST_D49 = ["v623", "v624", "v625", "v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649"].includes(VER);   // v6.23 (D-49): the Field Manual's Monte Carlo sentence on the built-in work (I-8). An array, so the registrar widens it
 // The differential's pair — constants, NOT `VER === "v620"`, so the registrar cannot widen them (t76 records why).
 const D_PRIOR = "v619", D_CUR = "v620";
 const require = createRequire(import.meta.url);
@@ -63,13 +63,13 @@ const KD = "[KNOWN DEFECT 2026-10-18, D-40/D-44/D-45 — flips at v6.20]";
 // own-year tax ÷ (1+i)^(yr − as-of)), which each path then grows with its own inflation; through v6.29 it took `totalTax`, whose units were
 // mixed. A-1 asserts the restatement against the row's own-year tax and the active preset's inflation (read from the SCENARIOS table), and
 // the B hand chain is the same arithmetic on the restated 2029 row. An array, so the registrar widens it.
-const U630 = ["v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648"].includes(VER);
+const U630 = ["v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649"].includes(VER);
 // v6.31 (D-51; docs/SCOPE_D51_AI6_V631.md): the schedule adds the IRMAA tab's surcharges in their premium years. A-1 compares the Taxes tab's
 // rows with the schedule's TAX part (`taxByYr`) — t94 §A holds the total and the surcharge part — and the copy checks read the new sentences.
 // An array, so the registrar widens it.
-const U631 = ["v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648"].includes(VER);
-const U636 = ["v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648"].includes(VER);   // v6.36 (D-66): What Breaks reads the Monte Carlo's schedule (t100 holds the new copy); an array, so the registrar widens it
-const U635 = ["v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648"].includes(VER);   // v6.35 (D-65): the first two years' premiums are charged when My Data states the working years — the blank-field wording says so; an array, so the registrar widens it
+const U631 = ["v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649"].includes(VER);
+const U636 = ["v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649"].includes(VER);   // v6.36 (D-66): What Breaks reads the Monte Carlo's schedule (t100 holds the new copy); an array, so the registrar widens it
+const U635 = ["v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649"].includes(VER);   // v6.35 (D-65): the first two years' premiums are charged when My Data states the working years — the blank-field wording says so; an array, so the registrar widens it
 console.log(`t83 — THE MONTE CARLO PAYS THE TAXES TAB'S TAX (${VER})\n`);
 
 // BEFORE anything applies a preset: what SCENARIOS holds when the module loads (the schedule's default preset must match it, §A)
@@ -185,6 +185,9 @@ if (POST) {
   // Hand-computed at the v6.20 build in exact decimal arithmetic, independently of the engine: BASE's expected inflation is
   // Σ prob × inflation over SCENARIOS = .45×.028 + .20×.02 + .15×.035 + .10×.01 + .07×.065 + .03×0 = 2.74%, so one quarter's step is
   // 1.00685 and twelve full quarters (April 2026 – March 2029) give 1.0853687; growth is 1 + 4.5% / 4 = 1.01125.
+  // v6.49 (the 2027 tax figures): the 2029 row reads 2027's tables indexed from 2027, so its value moves $20,464.80 → $20,345.36 — MEASURED at
+  // the v6.49 build (the example's row carries Georgia's tax, outside the federal oracle's scope); the chain below is unchanged. By tag.
+  const { holds2027: _h27_83 } = await import("./tables_v649.mjs"); const H27_83 = _h27_83(VER);
   if (U630) {
     // v6.30: the 2029 row is Engine B's own-year 2029 tax restated in today's dollars: totalTax(2029) ÷ 1.0274³ (as-of 2026). The chain below
     // is the v6.20 hand arithmetic on that figure: 1.00685 per quarter, twelve quarters to 2029 Q1, 1.01125 growth. The v6.29 figures were
@@ -192,7 +195,7 @@ if (POST) {
     const rowB = E.computeTaxPlan({ retireYear: RY, rothAmount: 70000, qcdAnnual: 0, taxYield: 2.0, ...g.withdrawalPlanSeries({ retireYear: RY, rothAmount: 70000, scenarioPreset: "base" }) }).rows.find(r => r.yr === 2029);
     const r29 = rowB.totalTax / Math.pow(1.0274, 2029 - t.asOfYear), d12 = r29 / 4 * Math.pow(1.00685, 12) * 1.01125, d13 = (d12 + r29 / 4 * Math.pow(1.00685, 13)) * 1.01125;
     T(`B-3 HAND PIN: the example's 2029 row is Engine B's 2029 tax ($${rowB.totalTax.toFixed(2)}) ÷ 1.0274³ = $${r29.toFixed(2)} (BASE, $70K slider), and BASE's expected inflation is 2.74%`,
-      Math.abs(S.byYr[2029] - r29) < 0.005 && Math.abs(r29 - 20464.80) < 0.005 && Math.abs(ei - 0.0274) < 1e-12, `${S.byYr[2029]} / ${ei}`);
+      Math.abs(S.byYr[2029] - r29) < 0.005 && Math.abs(r29 - (H27_83 ? 20345.36 : 20464.80)) < 0.005 && Math.abs(ei - 0.0274) < 1e-12, `${S.byYr[2029]} / ${ei}`);
     T(`B-4 HAND PIN: after 2029 Q1 the planned path is $${d12.toFixed(2)} lower — $${r29.toFixed(2)} / 4 × 1.00685^12 × 1.01125`,
       Math.abs(HAND.d12 - d12) < 0.005, HAND.d12.toFixed(4));
     T(`B-5 HAND PIN: after 2029 Q2, $${d13.toFixed(2)} lower — ($${d12.toFixed(2)} + $${r29.toFixed(2)} / 4 × 1.00685^13) × 1.01125`,
@@ -319,7 +322,7 @@ const callsIn = (node, name) => { let c = 0; walk.simple(node, { CallExpression(
     T(`E-4 every one of the ${subs.length} subtractions from planned, _planned or portfolio in the two engines is a named outflow`, unknown.length === 0 && subs.length > 0,
       unknown.map(s => `${s.fn} L${s.line}: ${s.rhs}`).join(" | "));
     // v6.21 (D-42): the fixed car is gone — a car is a one-time row, charged as "the one-time rows". An array, so the registrar widens it.
-    const CAR_N = ["v621", "v622", "v623", "v624", "v625", "v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648"].includes(VER) ? 0 : 1;
+    const CAR_N = ["v621", "v622", "v623", "v624", "v625", "v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649"].includes(VER) ? 0 : 1;
     T(`E-5 …in the counts the scope names: draw 4, tax 4, one-time 4, mortgage 2, LTC shock 2, care 2, car ${CAR_N}${CAR_N ? "" : " (v6.21: a car is an expense row)"}`,
       count("the spending draw") === 4 && count("the tax") === 4 && count("the one-time rows") === 4 && count("the mortgage payment") === 2
       && count("the LTC shock") === 2 && count("the sustained-care term") === 2 && count("the car") === CAR_N, KINDS.map(([k]) => `${k} ${count(k)}`).join(", "));

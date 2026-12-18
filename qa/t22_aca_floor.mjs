@@ -251,25 +251,31 @@ console.log(`\n\u2500\u2500 F \u00b7 A2 moved no figure \u2014 byte identity vs 
     // reference ledger instead (qa/tools/sim_ledger.mjs, v630 mode; validate_v630.mjs proves it to the dollar on six households): the
     // no-conversion row's whole subsidy map, its floor years and its totals are the ledger's, and the structure is unchanged.
     const _crossesUnits = U630 && !PRIOR_UNITS;
-    if (_crossesUnits) {
+    // v6.49 (the 2027 tax figures): a DECLARED boundary, by capability — the current build holds a 2027 federal table and the prior does not.
+    // Every year from 2027 reads 2027's brackets, deductions, IRMAA tiers and ACA percentages, so the bridge years' subsidies, tax and
+    // estate move by design. The claim is the ledger's again, in its v649 mode (the 2027 tables typed from their documents).
+    const _has27 = G => typeof G.FED_TABLES === "function" && Object.keys(G.FED_TABLES() || {}).includes("2027");
+    const _crosses27 = _has27(g) && !_has27(PRIOR_G);
+    if (_crossesUnits || _crosses27) {
+      const _LM = _crosses27 ? "v649" : "v630", _LT = _crosses27 ? "v6.49" : "v6.30";
       const { existsSync } = await import("fs");
       const _sim = [new URL("./tools/sim_ledger.mjs", import.meta.url), new URL("./sim_ledger.mjs", import.meta.url)].find(u => existsSync(u));
       const { ledger } = await import(_sim.href);
-      const L = ledger(BRIDGE, 0, null, "v630"), n0 = now.find(r => r.key === "none");
-      CK("F[v6.30]: strategy set unchanged across the units boundary", JSON.stringify(now.map(r => r.key)) === JSON.stringify(was.map(r => r.key)));
-      CK("F[v6.30]: every row computes the SAME bridge years (subsidy-map keys) as the prior build",
+      const L = ledger(BRIDGE, 0, null, _LM), n0 = now.find(r => r.key === "none");
+      CK(`F[${_LT}]: strategy set unchanged across the units boundary`, JSON.stringify(now.map(r => r.key)) === JSON.stringify(was.map(r => r.key)));
+      CK(`F[${_LT}]: every row computes the SAME bridge years (subsidy-map keys) as the prior build`,
         now.every((r, i) => JSON.stringify(Object.keys(r.acaSubByYr || {})) === JSON.stringify(Object.keys(was[i].acaSubByYr || {}))));
-      CK("F[v6.30]: the no-conversion row's subsidy map is the reference ledger's, to the cent, every year",
+      CK(`F[${_LT}]: the no-conversion row's subsidy map is the reference ledger's, to the cent, every year`,
         Object.keys(L.acaSubByYr).length > 0 && Object.keys(n0.acaSubByYr).every(y => Math.abs(n0.acaSubByYr[y] - L.acaSubByYr[y]) < 0.01),
         `${JSON.stringify(n0.acaSubByYr)} vs ${JSON.stringify(L.acaSubByYr)}`);
-      CK("F[v6.30]: ...and its floor years (keys and ratios) are the ledger's",
+      CK(`F[${_LT}]: ...and its floor years (keys and ratios) are the ledger's`,
         JSON.stringify(Object.keys(n0.acaFloorYrs)) === JSON.stringify(Object.keys(L.acaFloorYrs))
         && Object.keys(L.acaFloorYrs).every(y => Math.abs(n0.acaFloorYrs[y] - L.acaFloorYrs[y]) < 1e-9),
         `${JSON.stringify(n0.acaFloorYrs)} vs ${JSON.stringify(L.acaFloorYrs)}`);
-      CK("F[v6.30]: ...and its tax, IRMAA and estate are the ledger's (±$1)",
+      CK(`F[${_LT}]: ...and its tax, IRMAA and estate are the ledger's (±$1)`,
         Math.abs(n0.totTax - L.totTax) <= 1 && Math.abs(n0.totIrmaa - L.totIrmaa) <= 1 && Math.abs(n0.estate - L.estate) <= 1,
         `tax ${n0.totTax}/${L.totTax} irmaa ${n0.totIrmaa}/${L.totIrmaa} estate ${n0.estate}/${L.estate}`);
-      CK("F[v6.30]: every subsidy figure is finite and non-negative; totAcaLoss and estate stay finite on every row",
+      CK(`F[${_LT}]: every subsidy figure is finite and non-negative; totAcaLoss and estate stay finite on every row`,
         now.every(r => Object.values(r.acaSubByYr || {}).every(v => Number.isFinite(v) && v >= 0) && Number.isFinite(r.totAcaLoss) && Number.isFinite(r.estate) && r.estate > 0));
     } else if (_crossesGainTax) {
       // ── The v5.38 statement (mirrors the v5.34 inversion below). Byte identity expires BY
@@ -353,9 +359,9 @@ console.log(`\n\u2500\u2500 F \u00b7 A2 moved no figure \u2014 byte identity vs 
     } else {
       // Same gate, same reason: the flag is keyed to ACA MAGI, so a release that moves ACA MAGI
       // moves it too. Present-and-populated survives the boundary; byte identity does not.
-      CK(`F: acaFloorYrs is present on BOTH builds${_crossesTracker || _crossesGainTax || _crossesUnits ? " (value identity waived across a declared boundary; asserted above)" : " and byte-identical"} (prior=${PRIOR})`,
+      CK(`F: acaFloorYrs is present on BOTH builds${_crossesTracker || _crossesGainTax || _crossesUnits || _crosses27 ? " (value identity waived across a declared boundary; asserted above)" : " and byte-identical"} (prior=${PRIOR})`,
         was.every(r => r.acaFloorYrs !== undefined) && now.every(r => r.acaFloorYrs !== undefined)
-        && (_crossesTracker || _crossesGainTax || _crossesUnits || now.every((r, i) => JSON.stringify(r.acaFloorYrs) === JSON.stringify(was[i].acaFloorYrs))),
+        && (_crossesTracker || _crossesGainTax || _crossesUnits || _crosses27 || now.every((r, i) => JSON.stringify(r.acaFloorYrs) === JSON.stringify(was[i].acaFloorYrs))),
         now.map((r, i) => `${r.key}:${JSON.stringify(r.acaFloorYrs)}/${JSON.stringify(was[i].acaFloorYrs)}`).join(" "));
     }
   }
@@ -422,10 +428,14 @@ console.log("\n\u2500\u2500 H \u00b7 v5.34 the ACA cliff solver under a tracked 
   // benchmark (the premium grown at plan inflation + 2 points, per covered head) less 9.96% (Rev. Proc. 2025-25's top band) of the
   // target MAGI, 4 × FPL − the $500 solver margin. At the 2% FPL proxy that is $39,454 to the dollar — the v5.33 figure, reproduced;
   // at the plan's CPI-U (v6.30) the FPL grows faster and the anchor is lower. A solver that crossed the cliff or stopped short fails.
+  // v6.49: the top band is Rev. Proc. 2026-26's 10.22% for coverage from 2027 on a build holding the 2027 table (this suite runs the current
+  // build: tables_v649.mjs's convention, no tag = current), Rev. Proc. 2025-25's 9.96% otherwise.
+  const { holds2027: _h27 } = await import("./tables_v649.mjs");
+  const topPct22 = y => _h27(null) && y >= 2027 ? 0.1022 : 0.0996;
   const ANCHOR = Math.round([2027, 2028, 2029, 2030].reduce((t, y) => {
     const heads = (y - BRIDGE.dobAYr < 65 ? 1 : 0) + (y - BRIDGE.dobBYr < 65 ? 1 : 0);
     const bench = BRIDGE.acaPremium * 12 * Math.pow(1 + PLAN_INF + 0.02, y - BRIDGE.asOfYr) * heads / 2;
-    return t + bench - 0.0996 * (4 * fplRef(y) - 500); }, 0)), TOL = 60;
+    return t + bench - topPct22(y) * (4 * fplRef(y) - 500); }, 0)), TOL = 60;
   CK(`H: PRECONDITION — the derived anchor ($${ANCHOR}) is the v5.33 figure ($39,454) at the 2% proxy${U630 ? "; the plan's CPI-U moves it" : ""}`,
     U630 ? ANCHOR !== 39454 : ANCHOR === 39454, String(ANCHOR));
   const near = (x, target = ANCHOR) => Math.abs(x - target) <= TOL;
@@ -522,19 +532,41 @@ console.log(`\n\u2500\u2500 I \u00b7 v5.38 \u00b7 taxed premium-sale gain \u2014
       const O1 = runHousehold(CASE1, 186000, "v538").strat;
       CK("I: the ledger's v538 mode still reproduces the v5.38 pins (the instrument has not drifted)",
         O1.totTax === 314708 && O1.totIrmaa === 1150 && O1.estate === 8908031, `${O1.totTax} / ${O1.totIrmaa} / ${O1.estate}`);
+      const b60 = g.runRothStrategies(BR60, _menu(60000))[1];
+      const noAca = g.runRothStrategies({ ...CASE1, acaPremium: 0, acaSize: 0 }, _menu(186000))[1];
+      // v6.49 (the 2027 tax figures): this suite runs the current build, which from v6.49 holds the 2027 tables (tables_v649.mjs: no tag =
+      // the current leg). Every year from 2027 reads them, so the pins move; the ledger's v649 mode (the 2027 tables typed from their
+      // documents) gives each, and its v630 mode still gives the v6.30–v6.48 pins exactly — the instrument has not drifted.
+      const { holds2027: _h27I } = await import("./tables_v649.mjs");
+      if (_h27I(null)) {
+        CK("I: the ledger's v630 mode still reproduces the v6.30–v6.48 pins (376,579 / 1,281 / 9,076,103 / 166,084 / 5,170,923 / 377,028)",
+          S1.totTax === 376579 && S1.totIrmaa === 1281 && S1.estate === 9076103 && S0.totTax === 166084 && S0.estate === 5170923 && SN.totTax === 377028,
+          `${S1.totTax} / ${S1.totIrmaa} / ${S1.estate} / ${S0.totTax} / ${S0.estate} / ${SN.totTax}`);
+        const T1 = runHousehold(CASE1, 186000, "v649").strat, T0 = runHousehold(BR60, 60000, "v649").strat, TN = runHousehold({ ...CASE1, acaPremium: 0, acaSize: 0 }, 186000, "v649").strat;
+        CK("I: CASE1 totTax $374,382 (the 2027 tables; $376,579 v6.30–v6.48) — the ledger's, the taxed-gain pin (C14's discriminator)",
+          c1.totTax === T1.totTax && T1.totTax === 374382, `engine $${c1.totTax} ledger $${T1.totTax}`);
+        CK("I: CASE1 totIrmaa $1,291 — the 2028 gain crosses tier 1 in the 2030 lookback, billed in 2030's dollars from CMS's 2027 table ($1,190 × (1+i)^3; C15's discriminator)",
+          c1.totIrmaa === T1.totIrmaa && T1.totIrmaa === 1291 && Math.round(1190 * Math.pow(1 + PLAN_INF, 3)) === 1291, `engine $${c1.totIrmaa} ledger $${T1.totIrmaa}`);
+        CK("I: CASE1 estate $9,082,538 (the 2027 tables; $9,076,103 v6.30–v6.48) — the ledger's", c1.estate === T1.estate && T1.estate === 9082538, `engine $${c1.estate} ledger $${T1.estate}`);
+        const gainB = T0.trace.reduce((t, r) => t + r.acaGain, 0), gTaxB = T0.trace.reduce((t, r) => t + r.acaGainTax, 0);
+        CK("I: 0%-band household — the premium sale realizes gain and the LTCG on it is $0 (the 0% band), so its totTax $164,803 is the ledger's",
+          gainB > 0 && gTaxB === 0 && b60.totTax === T0.totTax && T0.totTax === 164803, `gain $${gainB}, its tax $${gTaxB}; engine $${b60.totTax} ledger $${T0.totTax}`);
+        CK("I: 0%-band household — estate $5,172,156, the ledger's", b60.estate === T0.estate && T0.estate === 5172156, `engine $${b60.estate} ledger $${T0.estate}`);
+        CK("I: acaPremium-0 household — totTax $374,826, totIrmaa $0, the ledger's",
+          noAca.totTax === TN.totTax && TN.totTax === 374826 && noAca.totIrmaa === 0 && TN.totIrmaa === 0, `$${noAca.totTax} / $${noAca.totIrmaa}`);
+      } else {
       CK("I: CASE1 totTax $376,579 (v6.30 units; $314,708 through v6.29) — the ledger's, the taxed-gain pin (C14's discriminator)",
         c1.totTax === S1.totTax && S1.totTax === 376579, `engine $${c1.totTax} ledger $${S1.totTax}`);
       CK("I: CASE1 totIrmaa $1,281 — the 2028 gain crosses tier 1 in the 2030 lookback, billed in 2030's dollars ($1,150 × (1+i)^4; C15's discriminator)",
         c1.totIrmaa === S1.totIrmaa && S1.totIrmaa === 1281 && Math.round(1150 * Math.pow(1 + PLAN_INF, 4)) === 1281, `engine $${c1.totIrmaa} ledger $${S1.totIrmaa}`);
       CK("I: CASE1 estate $9,076,103 (v6.30 units; $8,908,031 through v6.29) — the ledger's", c1.estate === S1.estate && S1.estate === 9076103, `engine $${c1.estate} ledger $${S1.estate}`);
-      const b60 = g.runRothStrategies(BR60, _menu(60000))[1];
       const gainB = S0.trace.reduce((t, r) => t + r.acaGain, 0), gTaxB = S0.trace.reduce((t, r) => t + r.acaGainTax, 0);
       CK("I: 0%-band household — the premium sale realizes gain and the LTCG on it is $0 (the 0% band), so its totTax $166,084 is the ledger's",
         gainB > 0 && gTaxB === 0 && b60.totTax === S0.totTax && S0.totTax === 166084, `gain $${gainB}, its tax $${gTaxB}; engine $${b60.totTax} ledger $${S0.totTax}`);
       CK("I: 0%-band household — estate $5,170,923, the ledger's", b60.estate === S0.estate && S0.estate === 5170923, `engine $${b60.estate} ledger $${S0.estate}`);
-      const noAca = g.runRothStrategies({ ...CASE1, acaPremium: 0, acaSize: 0 }, _menu(186000))[1];
       CK("I: acaPremium-0 household — totTax $377,028, totIrmaa $0, the ledger's",
         noAca.totTax === SN.totTax && SN.totTax === 377028 && noAca.totIrmaa === 0 && SN.totIrmaa === 0, `$${noAca.totTax} / $${noAca.totIrmaa}`);
+      }
     } else {
     // Cases 1 + 1a — hand-derived: 2027 gain $12,887 \u2192 LTCG $1,933; 2028 gain $13,969 \u2192 $2,095
     // (flat 15%: stack\u2082 $195,439 already past the indexed 0% top $102,896). The aggregate \u0394 is

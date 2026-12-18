@@ -36,17 +36,17 @@ console.error = () => {}; console.warn = () => {};
 const HERE = dirname(fileURLToPath(import.meta.url));
 const VER = process.argv[2] || "v631";
 const CLAUDE = process.argv.includes("--claude");
-const KNOWN_VERSIONS = ["v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648"];
+const KNOWN_VERSIONS = ["v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649"];
 if (!KNOWN_VERSIONS.includes(VER)) {
   console.log(`\n  ✗ FATAL: version tag "${VER}" is not registered in this suite.`);
   console.log("    Registered: " + KNOWN_VERSIONS.join(", "));
   process.exit(1);
 }
-const POST = ["v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648"].includes(VER);   // an array, so the next registration widens it
-const U636 = ["v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648"].includes(VER);   // v6.36 (D-66): What Breaks reads the Monte Carlo's schedule, not Engine A (t100); an array, so the registrar widens it
+const POST = ["v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649"].includes(VER);   // an array, so the next registration widens it
+const U636 = ["v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649"].includes(VER);   // v6.36 (D-66): What Breaks reads the Monte Carlo's schedule, not Engine A (t100); an array, so the registrar widens it
 // v6.43 (D-64): Engine D opens with the planned contributions, so withdrawalPlanSeries's draws move and Engine A (fed them) moves with it.
-const U643 = ["v643", "v644", "v645", "v646", "v647", "v648"].includes(VER);   // an array, so the next registration widens it
-const U635 = ["v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648"].includes(VER);   // v6.35 (D-65): the copy names the My Data field — the blank-field wording; an array, so the registrar widens it
+const U643 = ["v643", "v644", "v645", "v646", "v647", "v648", "v649"].includes(VER);   // an array, so the next registration widens it
+const U635 = ["v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649"].includes(VER);   // v6.35 (D-65): the copy names the My Data field — the blank-field wording; an array, so the registrar widens it
 const KD = "[KNOWN DEFECT 2026-10-24, D-51 — flips at v6.31]";
 const KA = "[KNOWN DEFECT 2026-10-24, AI-6 — flips at v6.31]";
 // Typed here from Anthropic's pricing page (platform.claude.com, read 2026-10-24), NOT read from the app: Claude Opus 4.8, $ per million tokens.
@@ -146,7 +146,14 @@ T("A-6 SETUP: the New York ×3 household has a surcharge in its horizon year (20
   (ny.irm[2053] || 0) > 0 && ny.after.length >= 1, `${ny.irm[2053]} / ${ny.after.length}`);
 T("A-7 SETUP: the example at $250K, the single example and New York ×3 have surcharges in the schedule's years; the example at $70K and at $0 have none",
   Object.keys(ex250.irm).length > 0 && Object.keys(sgl.irm).length > 0 && Object.keys(ny.irm).length > 0 && !Object.keys(F[0].irm).length && !Object.keys(F[4].irm).length);
-if (POST) {
+// v6.49 (the 2027 tax figures): a leg holding CMS's 2027 table (by tag — tables_v649.mjs) bills premium years from 2027 from it, grown from 2027;
+// the plan is dated 2026, so in today's dollars a surcharge is the 2027 figure ÷ (1 + i) — BASE's i, 2.74% (typed, as the B pins below).
+const { holds2027: _h27_94 } = await import("./tables_v649.mjs"); const H27 = _h27_94(VER);
+if (POST && H27) {
+  T("A-8 the example's $250K schedule: $5,820.52 in 2031–2033 (tier 2 × 2 people) and $2,316.53 in 2034–2036 (tier 1 × 2) — CMS's 2027 table ($2,990, $1,190) ÷ 1.0274, in today's dollars",
+    [2031, 2032, 2033].every(y => same(ex250.S.irmaaByYr[y], 2990 * 2 / 1.0274)) && [2034, 2035, 2036].every(y => same(ex250.S.irmaaByYr[y], 1190 * 2 / 1.0274)) && Object.keys(ex250.S.irmaaByYr).length === 6,
+    JSON.stringify(ex250.S.irmaaByYr));
+} else if (POST) {
   T("A-8 the example's $250K schedule: $5,760 in 2031–2033 (tier 2 × 2 people) and $2,300 in 2034–2036 (tier 1 × 2), the 2026 table in today's dollars",
     [2031, 2032, 2033].every(y => same(ex250.S.irmaaByYr[y], 2880 * 2)) && [2034, 2035, 2036].every(y => same(ex250.S.irmaaByYr[y], 1150 * 2)) && Object.keys(ex250.S.irmaaByYr).length === 6,
     JSON.stringify(ex250.S.irmaaByYr));
@@ -186,8 +193,15 @@ if (POST) {
       // 1 + 4.5% / 4 = 1.01125 over the quarter:  1,440 × 1.00685^20 × 1.01125 = 1,669.23128…;  Q2: (1,669.23128… + 1,440 × 1.00685^21) × 1.01125 = 3,368.67565….
       const a = run6(ST), b = run6(S);
       T("B-3 SETUP: the 2026 tier-2 surcharge is $2,880 a person and BASE's expected inflation 2.74% (the hand pin's inputs)", g.IRMAA_CONSTS().SUR[2] === 2880 && Math.abs(ei - 0.0274) < 1e-12, `${g.IRMAA_CONSTS().SUR[2]} / ${ei}`);
+      // v6.49: on a leg holding the 2027 table the year's charge is $5,980 ÷ 1.0274 = $5,820.517811… in today's dollars (python Decimal, 40 digits, at
+      // the v6.49 build): Q1 1,455.129452… × 1.00685^20 × 1.01125 = 1,686.76917…; Q2 (1,686.76917… + 1,455.129452… × 1.00685^21) × 1.01125 = 3,404.06886….
+      if (H27) {
+        T("B-4 HAND PIN: after 2031 Q1 the planned path is $1,686.77 lower — $5,980 ÷ 1.0274 / 4 × 1.00685^20 × 1.01125 (CMS's 2027 tier 2)", Math.abs((a[rq + 9] - b[rq + 9]) - 1686.77) < 0.005, (a[rq + 9] - b[rq + 9]).toFixed(4));
+        T("B-5 HAND PIN: after 2031 Q2, $3,404.07 lower — ($1,686.77 + $5,980 ÷ 1.0274 / 4 × 1.00685^21) × 1.01125", Math.abs((a[rq + 10] - b[rq + 10]) - 3404.07) < 0.005, (a[rq + 10] - b[rq + 10]).toFixed(4));
+      } else {
       T("B-4 HAND PIN: after 2031 Q1 the planned path is $1,669.23 lower — $5,760 / 4 × 1.00685^20 × 1.01125", Math.abs((a[rq + 9] - b[rq + 9]) - 1669.23) < 0.005, (a[rq + 9] - b[rq + 9]).toFixed(4));
       T("B-5 HAND PIN: after 2031 Q2, $3,368.68 lower — ($1,669.23 + $5,760 / 4 × 1.00685^21) × 1.01125", Math.abs((a[rq + 10] - b[rq + 10]) - 3368.68) < 0.005, (a[rq + 10] - b[rq + 10]).toFixed(4));
+      }
     }
   }
 } else {
@@ -201,11 +215,13 @@ if (POST) {
 // ── §C · the extinction invariant ────────────────────────────────────────────────────────────────────────────────────────────────────
 console.log("  C — with the surcharge table at zero the schedule is the income tax alone; restored, it differs exactly where surcharges fall");
 {
-  const SUR = g.IRMAA_CONSTS().SUR, saved = SUR.slice();
-  for (let i = 0; i < SUR.length; i++) SUR[i] = 0;
+  // v6.49: every held table's surcharges go to zero (2027's has its own SUR array), then each is restored
+  const SURS = [...new Set(Object.values(typeof g.IRMAA_TABLES === "function" && g.IRMAA_TABLES() ? g.IRMAA_TABLES() : { 2026: g.IRMAA_CONSTS() }).map(t => t.SUR))];
+  const SUR = g.IRMAA_CONSTS().SUR, saves = SURS.map(a => a.slice());
+  for (const a of SURS) for (let i = 0; i < a.length; i++) a[i] = 0;
   const Z = HH.map(([lab, P, roth, pre]) => ({ lab, ...facts(P, roth, pre) }));
-  for (let i = 0; i < saved.length; i++) SUR[i] = saved[i];
-  T("C-0 SETUP: the table is restored (the seam leaves nothing behind)", SUR.every((v, i) => v === saved[i]) && SUR[1] === 1150);
+  SURS.forEach((a, k) => { for (let i = 0; i < a.length; i++) a[i] = saves[k][i]; });
+  T("C-0 SETUP: the tables are restored (the seam leaves nothing behind)", SURS.every((a, k) => a.every((v, i) => v === saves[k][i])) && SUR[1] === 1150 && SURS.length === (H27 ? 2 : 1), `${SURS.length} tables`);
   for (let k = 0; k < HH.length; k++) {
     const z = Z[k], f = F[k], ys = Object.keys(f.tax).map(Number);
     T(`C-1 ${z.lab}: with no surcharge the schedule is the Taxes tab's tax alone, to the cent — v6.30's schedule`, ys.every(y => z.S.byYr[y] === z.tax[y]) && Object.keys(z.irm).length === 0);
@@ -231,7 +247,10 @@ const engineA = (roth, pre) => { const tl = g.PLAN_TIMELINE(), P = g.PORTFOLIO()
 const AvsC = HH.map(([lab, P, roth, pre], k) => { load(P); preset(pre); const a = engineA(roth, pre); const f = F[k];
   const cIn = Object.values(f.irm).reduce((s, v) => s + v, 0); return { lab, a: a.irmaa, cAll: f.C.totalIrmaaToday, cIn }; });
 for (const r of [AvsC[0], AvsC[1]])
-  T(`D-1${U636 ? " (the Roth tab's engine)" : ""} ${r.lab}: Engine A's lifetime IRMAA in today's dollars equals Engine C's ($${r.a.toFixed(2)})`, Math.abs(r.a - r.cAll) < 0.005 && Math.abs(r.cAll - r.cIn) < 0.005, `${r.a} / ${r.cAll} / ${r.cIn}`);
+  // v6.49: Engine A reports its total rounded to the dollar; on 2026's table in today's dollars Engine C's total was a whole number too, so they
+  // were equal to the cent — from 2027's table (÷ 1 + i) they agree to the dollar
+  T(`D-1${U636 ? " (the Roth tab's engine)" : ""} ${r.lab}: Engine A's lifetime IRMAA in today's dollars equals Engine C's ($${r.a.toFixed(2)})${H27 ? ", to the dollar Engine A rounds to" : ""}`,
+    (H27 ? r.a === Math.round(r.cAll) : Math.abs(r.a - r.cAll) < 0.005) && Math.abs(r.cAll - r.cIn) < 0.005, `${r.a} / ${r.cAll} / ${r.cIn}`);
 // DISCLOSED (CHANGELOG v6.31, METHODOLOGY, scope §7): on the other three households the two engines project different incomes, so What Breaks
 // (Engine A's IRMAA) and the Monte Carlo (Engine C's, inside the horizon) carry different surcharges — on the example at $0 under BULL, Engine
 // A charges a surcharge Engine C never reaches. Pinned to the dollar so a change in either engine is seen; MEASURED at the build (engine output),
@@ -240,10 +259,13 @@ for (const r of [AvsC[0], AvsC[1]])
 // MissingFeatures D-68. Engine A is untouched at v6.36, so the figures stand.
 // v6.43 (D-64): on the single example Engine A now charges $12,080 — the same as Engine C (MEASURED at the v6.43 build; $10,930 at v6.31–v6.42).
 // The other two are unchanged. The row stays pinned, so a move either way is seen; its label says it agrees now.
-const DISC = [[2, U643 ? 12080 : 10930, 12080, 12080], [3, 50270, 41580, 32340], [4, 8050, 0, 0]];
+// v6.49 (the 2027 tax figures): every surcharge from premium year 2027 comes from CMS's 2027 table, so all three move — MEASURED at the v6.49 build
+// (engine output, as before): the single example $12,176 / $12,176.37 / $12,176.37; New York ×3 $50,691 / $41,960.29 / $32,635.78; the example at $0
+// under BULL $6,963 / $0 / $0 (its Engine A surcharge falls under 2027's higher thresholds).
+const DISC = H27 ? [[2, 12176, 12176, 12176], [3, 50691, 41960, 32636], [4, 6963, 0, 0]] : [[2, U643 ? 12080 : 10930, 12080, 12080], [3, 50270, 41580, 32340], [4, 8050, 0, 0]];
 for (const [k, a, cAll, cIn] of DISC) { const r = AvsC[k];
   console.log(`     ${r.lab}: Engine A $${r.a.toFixed(2)} · Engine C $${r.cAll.toFixed(2)} in all, $${r.cIn.toFixed(2)} inside the horizon`);
-  T(`D-2 DISCLOSED${U636 ? " (the Roth tab's engine, D-68)" : ""} ${r.lab}: Engine A's lifetime IRMAA ($${a.toLocaleString()}) ${a === cAll ? "equals (v6.43, D-64; $10,930 at v6.31–v6.42) " : "is not "}Engine C's ($${cIn.toLocaleString()} inside the horizon, $${cAll.toLocaleString()} in all) — measured`,
+  T(`D-2 DISCLOSED${U636 ? " (the Roth tab's engine, D-68)" : ""} ${r.lab}: Engine A's lifetime IRMAA ($${a.toLocaleString()}) ${a === cAll ? (H27 ? "equals (v6.49, the 2027 tables; $12,080 at v6.43–v6.48) " : "equals (v6.43, D-64; $10,930 at v6.31–v6.42) ") : "is not "}Engine C's ($${cIn.toLocaleString()} inside the horizon, $${cAll.toLocaleString()} in all) — measured`,
     Math.abs(r.a - a) < 0.5 && Math.abs(r.cAll - cAll) < 0.5 && Math.abs(r.cIn - cIn) < 0.5, `${r.a} / ${r.cAll} / ${r.cIn}`); }
 load(BASE); preset("base");
 

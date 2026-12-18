@@ -78,14 +78,19 @@ const BR_REF  = {                                 // [rate, upper bound of band]
 const { planInflation, factor, chained, isV630 } = await import("./units_v630.mjs");
 const U630 = !VER || isV630(VER);
 const INF = planInflation(G.SCENARIOS());
-const IDX = (yr) => U630 ? chained(INF, yr, 2026) : Math.pow(1.02, yr - 2026);
+// v6.49 (the 2027 tax figures): a build holding Rev. Proc. 2026-35's 2027 table — the current leg (no tag) from v6.49 — reads it for every
+// year from 2027, indexed from 2027: REF(yr) is the typed table that year reads and IDX(yr) indexes from that table's year (tables_v649.mjs,
+// never the app's). Through v6.48, the 2026 table above from 2026.
+const { holds2027, tableYearOn, FED_T } = await import("./tables_v649.mjs");
+const REF = (yr) => tableYearOn(VER, yr) === 2027 ? { STD: FED_T[2027].STD, SR: FED_T[2027].SR, BR: FED_T[2027].BR } : { STD: STD_REF, SR: SR_REF, BR: BR_REF };
+const IDX = (yr) => U630 ? chained(INF, yr, tableYearOn(VER, yr)) : Math.pow(1.02, yr - 2026);
 const KY = (yr) => U630 ? factor(INF, yr, 2026) : 1;   // today's dollars -> year yr's
 
 // Hand bracket walk — the same arithmetic t10 uses against Engine A, applied here to Engine B.
 const fedRef = (taxable, status, yr) => {
   const i = IDX(yr);
   let tax = 0, prev = 0;
-  for (const [rate, upper] of BR_REF[status]) {
+  for (const [rate, upper] of REF(yr).BR[status]) {
     const cap = upper === Infinity ? Infinity : upper * i;
     if (taxable <= prev) break;
     tax += (Math.min(taxable, cap) - prev) * rate;
@@ -93,8 +98,8 @@ const fedRef = (taxable, status, yr) => {
   }
   return tax;
 };
-const dedRef = (yr, status, n65) => Math.round(STD_REF[status] * IDX(yr))
-  + (status === "S" ? (n65 > 0 ? Math.round(SR_REF.S * IDX(yr)) : 0) : n65 * Math.round(SR_REF.M * IDX(yr)));
+const dedRef = (yr, status, n65) => Math.round(REF(yr).STD[status] * IDX(yr))
+  + (status === "S" ? (n65 > 0 ? Math.round(REF(yr).SR.S * IDX(yr)) : 0) : n65 * Math.round(REF(yr).SR.M * IDX(yr)));
 
 // ══ HOUSEHOLD BUILDER ══
 const BASE_P = JSON.parse(JSON.stringify(G.PORTFOLIO()));
@@ -158,14 +163,14 @@ console.log("\n  case 2 \u2014 age-65 additional standard deduction (\u00a763(f)
     CK("2027: spouse A is 63, spouse B is 61 \u2014 confirm ages before asserting",
        r27.ageA === 63 && r27.ageB === 61, `ageA=${r27.ageA} ageB=${r27.ageB}`);
     T("2027: neither spouse 65 yet \u2014 NO age-65 extra", r27.seniorExtra, 0);
-    T("2027: deduction is the bare indexed MFJ figure", r27.totalDeductions, Math.round(STD_REF.M * IDX(2027)));
+    T("2027: deduction is the bare indexed MFJ figure", r27.totalDeductions, Math.round(REF(2027).STD.M * IDX(2027)));
   }
   T("2029: spouse A is 65, spouse B is 63 \u2014 exactly ONE extra",
-    r29.seniorExtra, Math.round(SR_REF.M * IDX(2029)));
-  T("2031: both spouses 65+ \u2014 TWO extras", r31.seniorExtra, 2 * Math.round(SR_REF.M * IDX(2031)));
-  T("2029 base standard deduction is the indexed MFJ figure", r29.stdDed, Math.round(STD_REF.M * IDX(2029)));
+    r29.seniorExtra, Math.round(REF(2029).SR.M * IDX(2029)));
+  T("2031: both spouses 65+ \u2014 TWO extras", r31.seniorExtra, 2 * Math.round(REF(2031).SR.M * IDX(2031)));
+  T("2029 base standard deduction is the indexed MFJ figure", r29.stdDed, Math.round(REF(2029).STD.M * IDX(2029)));
   const s = build({ pension: 120000, single: true }).rowAt(2029);
-  T("single filer aged 65+ gets the SINGLE extra, not the MFJ one", s.seniorExtra, Math.round(SR_REF.S * IDX(2029)));
+  T("single filer aged 65+ gets the SINGLE extra, not the MFJ one", s.seniorExtra, Math.round(REF(2029).SR.S * IDX(2029)));
 }
 
 // ══ CASE 3 — Social Security taxability (IRC §86) ══
@@ -266,8 +271,8 @@ console.log("\n  case 11 — OBBBA bonus senior deduction (Engine B models it; t
     const plan = E.computeTaxPlan({ retireYear: 2027, rothAmount: 0, qcdAnnual: 0, taxYield: 0 });
     return (yr) => plan.rows.find((r) => r.yr === yr);
   };
-  const SR28 = 2 * Math.round(1650 * IDX(2028));   // 3434 on the 2% proxy (v6.29)
-  const SR29 = 2 * Math.round(1650 * IDX(2029));   // 3502 on the 2% proxy (v6.29)
+  const SR28 = 2 * Math.round(REF(2028).SR.M * IDX(2028));   // 3434 on the 2% proxy (v6.29)
+  const SR29 = 2 * Math.round(REF(2029).SR.M * IDX(2029));   // 3502 on the 2% proxy (v6.29)
 
   const a = obbba(100000)(2028);
   T("11a 2028 MFJ, MAGI $100K below the $150K phase-out: full $6,000 x 2 on top of §63(f)",

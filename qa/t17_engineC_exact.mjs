@@ -87,8 +87,13 @@ const { planInflation, factor, isV630 } = await import("./units_v630.mjs");
 const U630 = !VER || isV630(VER);
 const INF = U630 ? planInflation(G.SCENARIOS()) : 0.02;
 const IDX = 1 + INF, BASE_YR = 2026, TOP_FROZEN_THROUGH = 2027;
-const surRef = (tier, persons, premiumYr) => APP_SUR[tier] * persons * (U630 ? factor(INF, premiumYr, BASE_YR) : 1);
+// v6.49 (the 2027 tax figures): a build holding CMS's 2027 table — the current leg (no tag) from v6.49 — reads it for premium years from 2027,
+// indexed from 2027 (tables_v649.mjs: the typed table and the rule, never the app's). `upper` names a 2026 threshold; its place picks the figure.
+const { holds2027, irmaaModel } = await import("./tables_v649.mjs");
+const H27 = holds2027(VER), IM17 = irmaaModel(VER, INF);
+const surRef = (tier, persons, premiumYr) => H27 ? IM17.sur(tier, premiumYr) * persons : APP_SUR[tier] * persons * (U630 ? factor(INF, premiumYr, BASE_YR) : 1);
 const thrRef = (upper, isTop, premiumYr) => !Number.isFinite(upper) ? upper
+  : H27 ? IM17.thr(SGL_R.includes(upper), SGL_R.includes(upper) ? SGL_R.indexOf(upper) : MFJ_R.indexOf(upper), premiumYr)
   : upper * Math.pow(IDX, isTop ? Math.max(0, premiumYr - TOP_FROZEN_THROUGH) : premiumYr - BASE_YR);
 
 // ══ HOUSEHOLD BUILDER — pension is the only MAGI source ══

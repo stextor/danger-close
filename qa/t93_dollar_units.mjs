@@ -34,13 +34,13 @@ import { spawnSync } from "child_process";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const VER = process.argv[2] || "v630";
-const KNOWN_VERSIONS = ["v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648"];
+const KNOWN_VERSIONS = ["v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649"];
 if (!KNOWN_VERSIONS.includes(VER)) {
   console.log(`\n  ✗ FATAL: version tag "${VER}" is not registered in this suite.`);
   console.log("    Registered: " + KNOWN_VERSIONS.join(", "));
   process.exit(1);
 }
-const POST = ["v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648"].includes(VER);   // an array, so the next registration widens it
+const POST = ["v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649"].includes(VER);   // an array, so the next registration widens it
 const KD = "[KNOWN DEFECT 2026-10-22, D-60 — flips at v6.30]";
 const GAP = 0.0025;   // C-CPI-U below CPI-U, CBO Budget Options 12 Dec 2024 — typed here, not read from the app
 
@@ -65,7 +65,9 @@ if (process.argv.includes("--module")) {
     wb10: typeof X.inflateWageBase === "function" ? X.inflateWageBase(100000, 2036, 2026) : null };
   const TT = G.IRMAA_CONSTS();
   const thr = X.irmaaThresholdFor || ((u, top, p, b) => null);
-  out.irmaa = { t1_2040: thr(TT.SGL[0], false, 2040, 2026), top_2027: thr(TT.SGL[4], true, 2027, 2026), top_2035: thr(TT.SGL[4], true, 2035, 2026) };
+  // v6.49: tier 1 is read from the table the premium year reads (2027's on a leg that holds it); the parent checks the result against typed figures
+  const TT40 = (X.irmaaTableFor || G.irmaaTableFor || (() => TT))(2040) || TT;
+  out.irmaa = { t1_2040: thr(TT40.SGL[0], false, 2040, 2026), top_2027: thr(TT.SGL[4], true, 2027, 2026), top_2035: thr(TT.SGL[4], true, 2035, 2026) };
   out.fpl2036 = G.acaFplFor(2036, 2);
   out.fplLast = (() => { const A = G.ACA_CONSTS(); const ys = Object.keys(A.fplByGuidelineYear).map(Number); const y = Math.max(...ys); return { y, ...A.fplByGuidelineYear[y] }; })();
   const PB = X.projectBracketsAt;
@@ -131,7 +133,7 @@ if (process.argv.includes("--module")) {
   // v6.36: Engine D is untouched (D-66 changes What Breaks only), so the v6.36 leg compares with v6.35's module.
   // v6.43: Engine D's opening carries the planned contributions (D-64), but this household retires in its as-of year, so it has none and
   // the guard leaves Engine D bit-identical: the v6.43 leg compares with v6.42's module, which makes this check a witness of that guard.
-  const DREF_BY = { v631: "v630", v632: "v631", v633: "v632", v634: "v633", v635: "v634", v636: "v635", v637: "v636", v638: "v637", v639: "v638", v640: "v639", v641: "v640", v642: "v641", v643: "v642", v644: "v643", v645: "v644", v646: "v645", v647: "v646", v648: "v647" };
+  const DREF_BY = { v631: "v630", v632: "v631", v633: "v632", v634: "v633", v635: "v634", v636: "v635", v637: "v636", v638: "v637", v639: "v638", v640: "v639", v641: "v640", v642: "v641", v643: "v642", v644: "v643", v645: "v644", v646: "v645", v647: "v646", v648: "v647", v649: "v648" };
   const DREF = existsSync(join(HERE, "app_v629.mjs")) ? "v629" : (DREF_BY[VER] && existsSync(join(HERE, `app_${DREF_BY[VER]}.mjs`)) ? DREF_BY[VER] : null);
   if (POST && DREF) {
     const MP = await import(pathToFileURL(join(HERE, `app_${DREF}.mjs`)).href); const GP = MP.__g;
@@ -250,6 +252,10 @@ const MD = mLine ? JSON.parse(mLine.slice(7)) : null;
 T("0-1 setup: the module child ran", !!MD, MD ? "" : (ch.stderr || "").slice(0, 600));
 if (!MD) { console.log(`\nt93: ${pass} passed, ${fail} failed`); process.exit(1); }
 const i = MD.i;
+// v6.49 (the 2027 tax figures): a leg holding the 2027 tables (by tag — tables_v649.mjs, the typed tables and their rule) indexes a year from
+// 2027 from 2027's table, so §A's and §G's expectations name that table and its year.
+const { holds2027: _h27_93, FED_T: _FT93, irmaaModel: _im93 } = await import("./tables_v649.mjs");
+const H27 = _h27_93(VER), IM93 = _im93(VER, i), TY = H27 ? 2027 : 2026;
 
 // ── §A the rates ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 console.log("§A — the indexation rates, by statute");
@@ -257,28 +263,29 @@ if (POST) {
   T("A-1 the C-CPI-U rate is the plan's inflation less 0.25 point", near(MD.rates.chained, i - GAP, 1e-12), `${MD.rates.chained} vs ${i - GAP}`);
   T("A-2 the CPI-U rate is the plan's inflation", near(MD.rates.cpiu, i, 1e-12));
   T("A-3 today's dollars → 2036's: (1+i)^10", near(MD.rates.pdf10, Math.pow(1 + i, 10), 1e-12));
-  T("A-4 an indexed figure grows at the C-CPI-U rate: $100,000 in 2036", near(MD.rates.itc10, 100000 * Math.pow(1 + i - GAP, 10), 1e-6), `${MD.rates.itc10}`);
+  T("A-4 an indexed figure grows at the C-CPI-U rate: $100,000 in 2036", near(MD.rates.itc10, 100000 * Math.pow(1 + i - GAP, 2036 - TY), 1e-6), `${MD.rates.itc10}`);
   // A-4b — added at the v6.30 build, after t77/t79's law oracles found the first implementation indexing the wage base at the C-CPI-U rate
   // (through `inflateTaxConst`), against DU-3 (a): the wage base follows the wage index, modelled at CPI-U, the plan's own inflation.
   T("A-4b the Social Security wage base grows at the CPI-U rate, NOT the bracket family's (DU-3 (a)): $100,000 in 2036",
-    MD.rates.wb10 !== null && near(MD.rates.wb10, 100000 * Math.pow(1 + i, 10), 1e-6) && !near(MD.rates.wb10, MD.rates.itc10, 1), `${MD.rates.wb10}`);
+    MD.rates.wb10 !== null && near(MD.rates.wb10, 100000 * Math.pow(1 + i, 2036 - TY), 1e-6) && !near(MD.rates.wb10, MD.rates.itc10, 1), `${MD.rates.wb10}`);
   T("A-5 the rates follow the preset (BULL's prior moves both)", MD.iBull !== MD.iBack && near(MD.chainedBull, MD.iBull - GAP, 1e-12), `bull i ${MD.iBull} base i ${MD.iBack}`);
 } else {
   T(`A-1 ${KD}: no rate helper — one fixed 2%/yr for both indexes`, !MD.has.chained && !MD.has.cpiu && !MD.has.pdf);
 }
 const TT1 = 109000, TOP = 500000;
 T(POST ? "A-6 IRMAA tier 1 indexes at CPI-U to the premium year (2040)" : `A-6 ${KD}: IRMAA tier 1 at the 2% proxy`,
-  near(MD.irmaa.t1_2040, TT1 * Math.pow(POST ? 1 + i : 1.02, 14), 1e-6), `${MD.irmaa.t1_2040}`);
+  near(MD.irmaa.t1_2040, H27 ? 112000 * Math.pow(1 + i, 13) : TT1 * Math.pow(POST ? 1 + i : 1.02, 14), 1e-6), `${MD.irmaa.t1_2040}`);
 T("A-7 the top tier is frozen through 2027 (BBA-2018 §53114) on both legs", MD.irmaa.top_2027 === TOP);
 T(POST ? "A-8 the top tier indexes at CPI-U from 2028" : `A-8 ${KD}: the top tier at the 2% proxy from 2028`, near(MD.irmaa.top_2035, TOP * Math.pow(POST ? 1 + i : 1.02, 8), 1e-6));
 { const L = MD.fplLast, base2 = L.base + L.perPerson; const exp = base2 * Math.pow(POST ? 1 + i : 1.02, 2035 - L.y);
   T(POST ? "A-9 the poverty line grows at CPI-U past the last published guideline year (2036 coverage)" : `A-9 ${KD}: the poverty line at a 2% proxy`, near(MD.fpl2036, exp, 1e-6), `${MD.fpl2036} vs ${exp}`); }
 if (MD.pb) {
-  const f = Math.pow(POST ? 1 + i - GAP : 1.02, 14);
+  const f = Math.pow(POST ? 1 + i - GAP : 1.02, 2040 - TY);
+  const TCy = H27 ? { MFJ_BR: _FT93[2027].BR.M.map(([, u]) => u === Infinity ? null : u), MFJ_STD: _FT93[2027].STD.M } : MD.TC;   // v6.49: 2027's, typed
   T(POST ? "A-10 the Roth tab's projection: every MFJ bracket top at C-CPI-U (2040)" : `A-10 ${KD}: the projection's brackets at 1.02`,
     // JSON carries Infinity as null: the open top band is null on both sides
-    MD.pb.brackets.every((b, k) => (b.upper === null || MD.TC.MFJ_BR[k] === null) ? b.upper === MD.TC.MFJ_BR[k] : b.upper === Math.round(MD.TC.MFJ_BR[k] * f)));
-  T(POST ? "A-11 its standard deduction at C-CPI-U (no one 65 yet)" : `A-11 ${KD}: its deduction at 1.02`, MD.pb.stdDed === Math.round(MD.TC.MFJ_STD * f), `${MD.pb.stdDed}`);
+    MD.pb.brackets.every((b, k) => (b.upper === null || TCy.MFJ_BR[k] === null) ? b.upper === TCy.MFJ_BR[k] : b.upper === Math.round(TCy.MFJ_BR[k] * f)));
+  T(POST ? "A-11 its standard deduction at C-CPI-U (no one 65 yet)" : `A-11 ${KD}: its deduction at 1.02`, MD.pb.stdDed === Math.round(TCy.MFJ_STD * f), `${MD.pb.stdDed}`);
 }
 
 // ── §B Engine B's units on the example ─────────────────────────────────────────────────────────────────────────────────────────────
@@ -366,8 +373,12 @@ console.log("§G — IRMAA surcharges grown to the premium year");
 { const Gd = MD.G; const k = yr => Math.pow(1 + i, yr - Gd.asOf); const hit = Gd.rows.filter(r => r.sur > 0);
   T("G-0 setup: the single filer is hit in several years", hit.length >= 3, `${hit.length}`);
   if (POST) {
-    T("G-1 each surcharge is 2026's × persons × (1+i)^(premium year − as-of)", hit.every(r => near(r.sur, Gd.SUR[Math.min(r.tier, Gd.SUR.length - 1)] * r.persons * k(r.irmaaYr), 1e-6)));
-    T("G-2 in today's dollars each surcharge is 2026's", hit.every(r => near(r.surToday, Gd.SUR[Math.min(r.tier, Gd.SUR.length - 1)] * r.persons, 1e-6)));
+    // v6.49: a premium year from 2027 bills from CMS's 2027 table, grown from 2027 — so in today's dollars it is 2027's ÷ (1 + i) (dated 2026)
+    const surY = r => H27 ? IM93.sur(Math.min(r.tier, 5), r.irmaaYr) * r.persons : Gd.SUR[Math.min(r.tier, Gd.SUR.length - 1)] * r.persons * k(r.irmaaYr);
+    T(H27 ? "G-1 each surcharge is its premium year's table × persons × (1+i)^(premium year − the table's year) (2027's from 2027)" : "G-1 each surcharge is 2026's × persons × (1+i)^(premium year − as-of)",
+      hit.every(r => near(r.sur, surY(r), 1e-6)));
+    T(H27 ? "G-2 in today's dollars each surcharge is its table's, deflated from the table's year to the as-of year" : "G-2 in today's dollars each surcharge is 2026's",
+      hit.every(r => near(r.surToday, surY(r) / k(r.irmaaYr), 1e-6)));
     T("G-3 the lifetime total in today's dollars sums the rows", near(Gd.totalIrmaaToday, Gd.rows.reduce((a, r) => a + r.surToday, 0), 1e-6));
   } else T(`G-1 ${KD}: surcharges flat at 2026's amount`, hit.every(r => r.sur === Gd.SUR[Math.min(r.tier, Gd.SUR.length - 1)] * r.persons));
 }
@@ -424,9 +435,10 @@ console.log("§N — the NIIT's unindexed threshold and the IRMAA tiers, against
   const rate = POST ? i : 0.02;
   const tierLaw = r => { const g = Math.pow(1 + rate, r.irmaaYr - 2026), gTop = Math.pow(1 + rate, Math.max(0, r.irmaaYr - 2027));   // the top tier frozen through 2027
     return SGL26.filter(t => r.magi > t * g).length + (r.magi >= TOP * gTop ? 1 : 0); };   // §1395r(i)(3): "exceeds" each tier; the top is "at least"
-  const bad = Gd.rows.filter(r => r.tier !== tierLaw(r));
+  const tierY = r => H27 ? IM93.tier(r.magi, true, r.irmaaYr) : tierLaw(r);   // v6.49: 2027's table from premium year 2027 (tables_v649.mjs)
+  const bad = Gd.rows.filter(r => r.tier !== tierY(r));
   T(POST ? "N-3 every IRMAA row's tier is the statute's at CPI-U, the plan's inflation, to the premium year (single filer)" : `N-3 ${KD}: the tiers at the 2% proxy`,
-    Gd.rows.length > 0 && bad.length === 0, bad.slice(0, 3).map(r => `${r.yr}: ${r.tier} vs ${tierLaw(r)} (magi ${Math.round(r.magi)})`).join("; "));
+    Gd.rows.length > 0 && bad.length === 0, bad.slice(0, 3).map(r => `${r.yr}: ${r.tier} vs ${tierY(r)} (magi ${Math.round(r.magi)})`).join("; "));
 }
 
 // ── §O the planned-contribution accrual at face value (DU-7 (a)) ───────────────────────────────────────────────────────────────────
@@ -473,7 +485,7 @@ const srcOf = n => SRC.slice(n.start, n.end);
     T("H-6 the bridge passes Engine D's figures through (no inflation arithmetic)", bridge && all(bridge, n => n.type === "CallExpression" && /Math\.pow|planDollarFactor/.test(srcOf(n.callee))).length === 0);
     // v6.31 (D-51, DS-3 (a)): What Breaks adds Engine A's IRMAA, also in today's dollars (t94 D-4 holds the rendered figure). An array, so the registrar widens it.
     // v6.36 (D-66): What Breaks reads the Monte Carlo's schedule instead — `whatBreaksAnnualTax`, in today's dollars (t100 holds it).
-    T(`H-7 What Breaks reads ${["v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648"].includes(VER) ? "the Monte Carlo's schedule" : "Engine A's tax"} in today's dollars`, ["v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648"].includes(VER)
+    T(`H-7 What Breaks reads ${["v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649"].includes(VER) ? "the Monte Carlo's schedule" : "Engine A's tax"} in today's dollars`, ["v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649"].includes(VER)
       ? /const _wbT = whatBreaksAnnualTax\(_retireYr, _horizonYr, \{ rothAmount, qcdAnnual, taxYield, scenarioPreset \}\);/.test(SRC) && /estAnnualTax = _wbT\.annual;/.test(SRC)
       : ["v631", "v632", "v633", "v634", "v635"].includes(VER)
       ? /estAnnualTax = \(_cT\.totTaxToday \+ \(Number\.isFinite\(_cT\.totIrmaaToday\) \? _cT\.totIrmaaToday : 0\)\) \/ planYears/.test(SRC)
@@ -583,7 +595,7 @@ if (POST) {
   T("L-9 the conversion slider and the QCD modeler say what kind of dollars they hold", convUnits && qcdUnits, `${convUnits} / ${qcdUnits}`);
   const kToday = Math.round(wbExp.today / wbExp.planYears / 1000), kEach = Math.round(wbExp.each / wbExp.planYears / 1000);
   T("W-0 setup: What Breaks renders its tax estimate, and today's and each year's readings differ by at least $1K a year", wbShown !== undefined && kToday !== kEach, `${wbShown} / ${kToday} / ${kEach} ${wbExp.err || ""}`);
-  if (["v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648"].includes(VER)) T(`W-1 What Breaks' estimate is the Monte Carlo's schedule, in today's dollars, averaged over the plan years (~$${Math.round(wbExp.sch / 1000)}K/yr, ±$500 — the display rounds to $1K; v6.36, D-66)`,
+  if (["v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649"].includes(VER)) T(`W-1 What Breaks' estimate is the Monte Carlo's schedule, in today's dollars, averaged over the plan years (~$${Math.round(wbExp.sch / 1000)}K/yr, ±$500 — the display rounds to $1K; v6.36, D-66)`,
     wbExp.sch != null && +wbShown === Math.round(wbExp.sch / 1000), `shown ${wbShown}`);
   else T(`W-1 What Breaks' estimate is Engine A's lifetime tax in today's dollars over the plan years (~$${kToday}K/yr, ±$500 — the display rounds to $1K)`, +wbShown === kToday, `shown ${wbShown}`);
 } else {

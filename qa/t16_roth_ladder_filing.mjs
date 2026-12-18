@@ -105,11 +105,19 @@ console.log("t16 \u2014 ROTH LADDER FILING STATUS + AGE-65 DEDUCTION (C-2B-3 / v
 // NOT the OBBBA $6,000 bonus (2025-2028), which the ladder deliberately does not model — see the
 // note in projectBrackets(). Engine B does model it, so the Roth and Taxes tabs differ for any
 // ladder year <= 2028. That divergence is disclosed, not asserted here.
-const STD_REF = { S: 16100, M: 32200 }, SR_REF = { S: 2050, M: 1650 };
+// v6.49 (the 2027 tax figures, found by the build review): a build holding Rev. Proc. 2026-35's table reads it for every year from 2027,
+// indexed from 2027; every row this suite reads is 2029 or 2031, so on such a build the reference is the 2027 table (tables_v649.mjs, typed
+// from the document) indexed from 2027. The build is the bundle this suite loads: the current one by default (no tag), or the tag in a
+// bundle path given on the command line (dom_v648.cjs → v648).
+const _T16 = await import("./tables_v649.mjs");
+const _TAG16 = ((process.argv[2] || "").match(/v\d{3}/) || [null])[0];
+const H27_16 = _T16.holds2027(_TAG16), YR0 = H27_16 ? 2027 : 2026, _F16 = _T16.FED_T[YR0];
+const STD_REF = H27_16 ? { S: _F16.STD.S, M: _F16.STD.M } : { S: 16100, M: 32200 }, SR_REF = H27_16 ? { S: _F16.SR.S, M: _F16.SR.M } : { S: 2050, M: 1650 };
+const BR4 = st => H27_16 ? _F16.BR[st].slice(0, 4) : (st === "S" ? [[0.10, 12400], [0.12, 50400], [0.22, 105700], [0.24, 201775]] : [[0.10, 24800], [0.12, 100800], [0.22, 211400], [0.24, 403550]]);
 let IDX_REF = (n) => Math.pow(1.02, n);   // replaced below, once the live table is readable
 // Expected deduction in $K for a given year, filing status and count of spouses aged 65+.
 const dedRefK = (year, single, n65) => {
-  const i = IDX_REF(year - 2026);
+  const i = IDX_REF(year - YR0);
   return single ? (STD_REF.S * i + (n65 > 0 ? SR_REF.S * i : 0)) / 1000
                 : (STD_REF.M * i + n65 * SR_REF.M * i) / 1000;
 };
@@ -176,7 +184,7 @@ try {
     // dollars). From v6.30 the row is in 2029's own dollars, so the pin is re-derived rather than re-frozen: the couple's row is the MFJ
     // reading of its own MAGI — the MFJ deduction with ONE age-65 extra, the MFJ brackets, both from the Rev. Proc. 2025-32 reference
     // indexed as above. A filing-status leak (the collateral movement this check exists for) fails all three.
-    const BR_M1 = [[0.10, 24800], [0.12, 100800], [0.22, 211400], [0.24, 403550]], ix = IDX_REF(2029 - 2026);
+    const BR_M1 = BR4("M"), ix = IDX_REF(2029 - YR0);
     const ti1 = mfj[2029].magi * 1000 - dedRefK(2029, false, 1) * 1000;
     let tax1 = 0, prev1 = 0, rate1 = 0;
     for (const [rate, up] of BR_M1) { const u = up * ix; const seg = Math.min(ti1, u) - prev1; if (seg > 0) { tax1 += seg * rate; rate1 = rate; } prev1 = u; if (ti1 <= u) break; }
@@ -238,8 +246,8 @@ try {
     ck("case 2 [EXTINCTION]: the marginal rate is scored against SINGLE brackets",
       r.rate === 22, `rate ${r.rate}% on $${r.taxable}K taxable (pre-fix 12%, the MFJ band)`);
     // Independent hand reference from IRS Rev. Proc. 2025-32, NOT the app's own tables.
-    const BR_S = [[0.10, 12400], [0.12, 50400], [0.22, 105700], [0.24, 201775]];
-    const infl = IDX_REF(3);
+    const BR_S = BR4("S");
+    const infl = IDX_REF(2029 - YR0);
     let ti = r.taxable * 1000, tax = 0, prev = 0;
     for (const [rate, up] of BR_S) { const u = up * infl; const seg = Math.min(ti, u) - prev; if (seg > 0) tax += seg * rate; prev = u; if (ti <= u) break; }
     ck("case 2 [EXTINCTION]: federal tax matches an independent Single-bracket computation",
@@ -251,7 +259,7 @@ try {
     // the brackets still Single (the three EXTINCTION checks above). The statement is unchanged — the fix RAISES a single filer's tax
     // above what married figures would charge — and is now made on this build's own row: the pre-v5.15 reading (MFJ_STD indexed, no
     // age-65 extra, MFJ brackets — hand reference, Rev. Proc. 2025-32) charged on the SAME MAGI, by more than the ±$500 display band.
-    const BR_M = [[0.10, 24800], [0.12, 100800], [0.22, 211400], [0.24, 403550]];
+    const BR_M = BR4("M");
     let tiM = Math.max(0, r.magi * 1000 - dedRefK(2029, false, 0) * 1000), taxM = 0, prevM = 0;
     for (const [rate, up] of BR_M) { const u = up * infl; const seg = Math.min(tiM, u) - prevM; if (seg > 0) taxM += seg * rate; prevM = u; if (tiM <= u) break; }
     ck("case 2: the correction RAISES the single filer's tax (non-conservative defect removed) — above the married-figures tax on the same MAGI",

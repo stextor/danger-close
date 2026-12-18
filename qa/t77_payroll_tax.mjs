@@ -26,16 +26,16 @@ console.error = () => {}; console.warn = () => {};
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const VER = process.argv[2] || "v614";
-const KNOWN_VERSIONS = ["v613", "v614", "v615", "v616", "v617", "v618", "v619", "v620", "v621", "v622", "v623", "v624", "v625", "v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648"];
+const KNOWN_VERSIONS = ["v613", "v614", "v615", "v616", "v617", "v618", "v619", "v620", "v621", "v622", "v623", "v624", "v625", "v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649"];
 if (!KNOWN_VERSIONS.includes(VER)) {
   console.log(`\n  ✗ FATAL: version tag "${VER}" is not registered in this suite.`);
   console.log("    Registered: " + KNOWN_VERSIONS.join(", "));
   process.exit(1);
 }
-const POST = ["v614", "v615", "v616", "v617", "v618", "v619", "v620", "v621", "v622", "v623", "v624", "v625", "v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648"].includes(VER);   // an array, so the next registration widens it
+const POST = ["v614", "v615", "v616", "v617", "v618", "v619", "v620", "v621", "v622", "v623", "v624", "v625", "v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649"].includes(VER);   // an array, so the next registration widens it
 // v6.16 (D-36, docs/SCOPE_D36_SELF_EMPLOYMENT_V616.md): self-employment is modelled — the Verify tab gains a sixth payroll check (the
 // §1402(b)(2) floor) and the "not modelled" disclosure E-4 locked goes false. Gated per leg (§B2); an array, so the next registration widens it.
-const SE = ["v616", "v617", "v618", "v619", "v620", "v621", "v622", "v623", "v624", "v625", "v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648"].includes(VER);
+const SE = ["v616", "v617", "v618", "v619", "v620", "v621", "v622", "v623", "v624", "v625", "v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649"].includes(VER);
 // The differential's pair — two constants, NOT `VER === "v614"`, so the registrar cannot widen it (t76 records why).
 const D_PRIOR = "v613", D_CUR = "v614";
 const require = createRequire(import.meta.url);
@@ -45,7 +45,7 @@ const { __g: g, __engines: E } = M;
 // wage index; the model now projects it at the plan's inflation (CPI-U as the proxy — DU-3 (a), disclosed as slightly optimistic, since wages
 // historically outrun prices), not a flat 2%. WBR is that rate: Σ prob × inflation over this module's SCENARIOS table (units_v630.mjs) on the
 // v6.30 leg, 2% on every earlier one. The §3101(b)(2) 0.9% thresholds are statutory and unindexed on every leg.
-const WBR = ["v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648"].includes(VER) ? Object.values(g.SCENARIOS()).reduce((t, sc) => t + sc.prob * sc.inflation, 0) : 0.02;   // an array, so register_tag2 widens it
+const WBR = ["v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649"].includes(VER) ? Object.values(g.SCENARIOS()).reduce((t, sc) => t + sc.prob * sc.inflation, 0) : 0.02;   // an array, so register_tag2 widens it
 const SRC = readFileSync(join(HERE, "..", `${VER}.jsx`), "utf8");
 const { Parser } = require("acorn"); const jsx = require("acorn-jsx"); const walk = require("acorn-walk");
 const JP = Parser.extend(jsx());
@@ -67,6 +67,10 @@ console.log(`t77 — PAYROLL TAX ON JOB INCOME (${VER})\n`);
 
 // ── the law, typed from the sources ──────────────────────────────────────────────────────────────────────────────────────
 const SS = 0.062, MED = 0.0145, ADDL = 0.009, THR_SGL = 200000, THR_MFJ = 250000, BASE26 = 184500;   // §3101(a),(b)(1),(b)(2); SSA 2026
+// v6.49 (the 2027 tax figures): a leg holding SSA's 2027 base ($192,300) reads it for every year from 2027, indexed from 2027 — the typed
+// table and its rule in tables_v649.mjs; a year before 2027, and every year on an earlier leg, 2026's base from the as-of year as before.
+const { holds2027: _h27WB } = await import("./tables_v649.mjs");
+const WBy = (y, asOf) => _h27WB(VER) && y >= 2027 ? 192300 * Math.pow(1 + WBR, y - 2027) : BASE26 * Math.pow(1 + WBR, y - asOf);
 const lawTax = (earners, W, base, single) => earners.reduce((t, w) => t + Math.min(w, base) * SS, 0) + W * MED + ADDL * Math.max(0, W - (single ? THR_SGL : THR_MFJ));
 const oldTax = (W, base) => W > 0 ? Math.min(W, base) * SS + W * MED : 0;   // v6.13's rule, reproduced so the prior leg pins it
 
@@ -113,7 +117,7 @@ for (const [lbl, p, moves] of H) {
     if (Math.abs(Wh - (r.work_y || 0)) > 0.5) wagesOk = false;
     if (!(Wh > 0)) continue;
     n++; r.filingSingle ? single++ : joint++;
-    const base = BASE26 * Math.pow(1 + WBR, r.yr - tl.asOfYear);
+    const base = WBy(r.yr, tl.asOfYear);
     const law = lawTax(e, r.work_y, base, r.filingSingle), old = oldTax(r.work_y, base);
     const want = POST ? law : old, other = POST ? old : law;
     if (Math.abs(r.fica - want) >= 0.005) ownMiss.push(`${r.yr}: ${usd(r.fica)} vs ${usd(want)}`);
@@ -242,7 +246,7 @@ console.log("  E — copy, and the rendered Taxes tab");
   const streamsOk = (gd.PORTFOLIO().incomeStreams || []).length === 2;
   T("E-5: SETUP — the Taxes tab rendered the $150K + $150K household (read through window.__g) and its selected year is found", streamsOk && !!lbl && !!selYr, `${shown} @ ${selYr}`);
   const { rows } = planB(M, P2); const r = rows.find(x => x.yr === selYr);
-  const e = r ? earnersOf(P2, gd.buildPlanTimeline(), selYr) : [], base = r ? BASE26 * Math.pow(1 + WBR, selYr - gd.buildPlanTimeline().asOfYear) : 0;
+  const e = r ? earnersOf(P2, gd.buildPlanTimeline(), selYr) : [], base = r ? WBy(selYr, gd.buildPlanTimeline().asOfYear) : 0;
   const law = r ? lawTax(e, r.work_y, base, r.filingSingle) : 0, old = r ? oldTax(r.work_y, base) : 0;
   T(POST ? "E-6: the rendered FICA line is the law's figure for that year, in the panel's $K format (not v6.13's)"
          : `E-6 ${KD}: the rendered FICA line is v6.13's figure`,

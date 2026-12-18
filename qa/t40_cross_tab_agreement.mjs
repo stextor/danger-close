@@ -46,21 +46,22 @@
 //    them to the source's own useState defaults so that label cannot go stale silently again.
 
 const VER = process.argv[2];
+const { holds2027: _h27_40 } = await import("./tables_v649.mjs");   // v6.49: whether this leg holds the 2027 tables (by tag) — the oracle's table and the re-pins
 const MODPATH = process.argv[3] || `./app_${VER}.mjs`;
-const KNOWN_VERSIONS = ["v573", "v574", "v575", "v576", "v577", "v578", "v579", "v580", "v581", "v582", "v583", "v584", "v585", "v586", "v587", "v588", "v589", "v590", "v591", "v593", "v594", "v595", "v596", "v597", "v598", "v599", "v600", "v601", "v602", "v603", "v604", "v605", "v606", "v607", "v608", "v609", "v610", "v611", "v612", "v613", "v614", "v615", "v616", "v617", "v618", "v619", "v620", "v621", "v622", "v623", "v624", "v625", "v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648"];
+const KNOWN_VERSIONS = ["v573", "v574", "v575", "v576", "v577", "v578", "v579", "v580", "v581", "v582", "v583", "v584", "v585", "v586", "v587", "v588", "v589", "v590", "v591", "v593", "v594", "v595", "v596", "v597", "v598", "v599", "v600", "v601", "v602", "v603", "v604", "v605", "v606", "v607", "v608", "v609", "v610", "v611", "v612", "v613", "v614", "v615", "v616", "v617", "v618", "v619", "v620", "v621", "v622", "v623", "v624", "v625", "v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649"];
 if (!KNOWN_VERSIONS.includes(VER)) {
   console.log(`\n  \u2717 FATAL: version tag "${VER}" is not registered in this suite.`);
   console.log("    Registered: " + KNOWN_VERSIONS.join(", "));
   console.log("    Add it to KNOWN_VERSIONS and decide which leg's figures it owes BEFORE running.");
   process.exit(1);
 }
-const POST = (VER === "v574" || (VER === "v575" || VER === "v576" || VER === "v577" || VER === "v578" || VER === "v579" || VER === "v580" || VER === "v581" || VER === "v582" || VER === "v583" || VER === "v584" || VER === "v585" || VER === "v586" || VER === "v587" || VER === "v588" || VER === "v589" || VER === "v590" || VER === "v591" || VER === "v593" || VER === "v594" || VER === "v595" || VER === "v596" || VER === "v597" || VER === "v598" || VER === "v599" || VER === "v600" || VER === "v601" || VER === "v602" || VER === "v603" || VER === "v604" || VER === "v605" || VER === "v606" || VER === "v607" || VER === "v608" || VER === "v609" || (VER === "v610" || (VER === "v611" || (VER === "v612" || (VER === "v613" || (VER === "v614" || (VER === "v615" || (VER === "v616" || (VER === "v617" || (VER === "v618" || (VER === "v619" || (VER === "v620" || (VER === "v621" || (VER === "v622" || (VER === "v623" || (VER === "v624" || (VER === "v625" || VER === "v626" || VER === "v627" || (VER === "v628" || (VER === "v629" || VER === "v630" || (VER === "v631" || VER === "v632" || VER === "v633" || VER === "v634" || VER === "v635" || VER === "v636" || VER === "v637" || VER === "v638" || VER === "v639" || VER === "v640" || VER === "v641" || VER === "v642" || VER === "v643" || VER === "v644" || VER === "v645" || VER === "v646" || VER === "v647" || VER === "v648"))))))))))))))))))) || VER === "v604" || VER === "v605" || VER === "v606" || VER === "v607" || VER === "v608" || VER === "v609" || (VER === "v610" || (VER === "v611" || (VER === "v612" || (VER === "v613" || (VER === "v614" || (VER === "v615" || (VER === "v616" || (VER === "v617" || (VER === "v618" || (VER === "v619" || (VER === "v620" || (VER === "v621" || (VER === "v622" || (VER === "v623" || (VER === "v624" || (VER === "v625" || VER === "v626" || VER === "v627" || (VER === "v628" || (VER === "v629" || VER === "v630" || (VER === "v631" || VER === "v632" || VER === "v633" || VER === "v634" || VER === "v635" || VER === "v636" || VER === "v637" || VER === "v638" || VER === "v639" || VER === "v640" || VER === "v641" || VER === "v642" || VER === "v643" || VER === "v644" || VER === "v645" || VER === "v646" || VER === "v647" || VER === "v648")))))))))))))))))))));
+const POST = (VER === "v574" || (VER === "v575" || VER === "v576" || VER === "v577" || VER === "v578" || VER === "v579" || VER === "v580" || VER === "v581" || VER === "v582" || VER === "v583" || VER === "v584" || VER === "v585" || VER === "v586" || VER === "v587" || VER === "v588" || VER === "v589" || VER === "v590" || VER === "v591" || VER === "v593" || VER === "v594" || VER === "v595" || VER === "v596" || VER === "v597" || VER === "v598" || VER === "v599" || VER === "v600" || VER === "v601" || VER === "v602" || VER === "v603" || VER === "v604" || VER === "v605" || VER === "v606" || VER === "v607" || VER === "v608" || VER === "v609" || (VER === "v610" || (VER === "v611" || (VER === "v612" || (VER === "v613" || (VER === "v614" || (VER === "v615" || (VER === "v616" || (VER === "v617" || (VER === "v618" || (VER === "v619" || (VER === "v620" || (VER === "v621" || (VER === "v622" || (VER === "v623" || (VER === "v624" || (VER === "v625" || VER === "v626" || VER === "v627" || (VER === "v628" || (VER === "v629" || VER === "v630" || (VER === "v631" || VER === "v632" || VER === "v633" || VER === "v634" || VER === "v635" || VER === "v636" || VER === "v637" || VER === "v638" || VER === "v639" || VER === "v640" || VER === "v641" || VER === "v642" || VER === "v643" || VER === "v644" || VER === "v645" || VER === "v646" || VER === "v647" || (VER === "v648" || VER === "v649")))))))))))))))))))) || VER === "v604" || VER === "v605" || VER === "v606" || VER === "v607" || VER === "v608" || VER === "v609" || (VER === "v610" || (VER === "v611" || (VER === "v612" || (VER === "v613" || (VER === "v614" || (VER === "v615" || (VER === "v616" || (VER === "v617" || (VER === "v618" || (VER === "v619" || (VER === "v620" || (VER === "v621" || (VER === "v622" || (VER === "v623" || (VER === "v624" || (VER === "v625" || VER === "v626" || VER === "v627" || (VER === "v628" || (VER === "v629" || VER === "v630" || (VER === "v631" || VER === "v632" || VER === "v633" || VER === "v634" || VER === "v635" || VER === "v636" || VER === "v637" || VER === "v638" || VER === "v639" || VER === "v640" || VER === "v641" || VER === "v642" || VER === "v643" || VER === "v644" || VER === "v645" || VER === "v646" || VER === "v647" || (VER === "v648" || VER === "v649"))))))))))))))))))))));
 // v6.07 (D-33 — docs/SCOPE_D33_ANNUITY_CONVERSION_V607.md): Engines B and C carry spouse B's $7,000 annuity dollars, so no RMD or
 // conversion drains them and B's RMD base is smaller in every later year; the pooled conversion also shifts toward A. Measured on this
 // household: B and C lifetime RMD $1,321,030 -> $1,318,959 (−$2,071); lifetime federal falls $445–$693 by view; the IRMAA peaks fall
 // $391 and $143. Engine D is unmoved (A3's second pin). The mechanism is reproduced to the dollar by t70 §C's independent recursion; the
 // figures here are this household's measurement. An array, so register_tag2 widens it each release.
-const POST_D33 = ["v607", "v608", "v609", "v610", "v611", "v612", "v613", "v614", "v615", "v616", "v617", "v618", "v619", "v620", "v621", "v622", "v623", "v624", "v625", "v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648"].includes(VER);
+const POST_D33 = ["v607", "v608", "v609", "v610", "v611", "v612", "v613", "v614", "v615", "v616", "v617", "v618", "v619", "v620", "v621", "v622", "v623", "v624", "v625", "v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649"].includes(VER);
 
 const m = await import(MODPATH);
 const { exampleWorkRows } = await import(new URL("./tools/example_work_rows.mjs", import.meta.url).href);   // v6.23 (D-49): section C
@@ -69,7 +70,7 @@ const g = m.__g, E = m.__engines;
 // the v6.18 figures (measured at the build). The v6.18 leg is ALSO run with DC_V617_SPENDING=1 — v6.17's spending written as a table
 // (qa/tools/v617_spending.mjs) — and there every v6.17 figure must still come out exactly: that second run is what attributes each move
 // to the spending read alone (runsuite.sh, "t40-<cur>-spend617").
-const POST_D41 = ["v618", "v619", "v620", "v621", "v622", "v623", "v624", "v625", "v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648"].includes(VER);   // an array, so the registrar widens it
+const POST_D41 = ["v618", "v619", "v620", "v621", "v622", "v623", "v624", "v625", "v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649"].includes(VER);   // an array, so the registrar widens it
 const SPEND17 = POST_D41 && process.env.DC_V617_SPENDING === "1";
 const PIN18 = POST_D41 && !SPEND17;
 const P41 = (v617, v618) => PIN18 ? v618 : v617;
@@ -77,7 +78,7 @@ const P41 = (v617, v618) => PIN18 ? v618 : v617;
 // rides on its draws after 2036 moved. PIN21 picks the v6.21 figures (measured at the build). The v6.21 leg is ALSO run with
 // DC_V620_TABLE=1 — the example's table without its car rows, which is v6.20's — and there every v6.20 figure must come out exactly: that
 // second run attributes each move to the rows alone (runsuite.sh, "<suite>-<cur>-table620"; t84 C proves v6.21 on that table IS v6.20).
-const POST_D42 = ["v621", "v622", "v623", "v624", "v625", "v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648"].includes(VER);   // an array, so the registrar widens it
+const POST_D42 = ["v621", "v622", "v623", "v624", "v625", "v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649"].includes(VER);   // an array, so the registrar widens it
 const TABLE620 = POST_D42 && process.env.DC_V620_TABLE === "1";
 const PIN21 = POST_D42 && !TABLE620;
 const P42 = (v620, v621) => PIN21 ? v621 : v620;
@@ -106,11 +107,11 @@ console.log(`t40 \u2014 CROSS-TAB AGREEMENT (${VER}${process.argv[3] ? " \u00b7 
 // and the Engine B/C RMD totals and the C1 checksum have no such oracle and are RE-PINNED BY MEASUREMENT on the main leg — disclosed in
 // the CHANGELOG. The v6.17-spending and v6.20-table legs existed to reproduce those releases' exact figures; v6.30's units end that, so on
 // this build those legs run every DERIVED check and skip the measured exacts, saying so.
-const U630 = ["v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648"].includes(VER);   // an array, so register_tag2 widens it each release
+const U630 = ["v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649"].includes(VER);   // an array, so register_tag2 widens it each release
 const MAIN = !SPEND17 && !TABLE620;
 // v6.43 (D-64): Engine D opens with the example's $102,600 of planned contributions, so its draws, RMDs and the tax built on them move.
 // P43 picks the v6.43 figure (measured at the v6.43 build; every one still equals its engine or oracle partner, which the checks assert).
-const U643 = ["v643", "v644", "v645", "v646", "v647", "v648"].includes(VER);   // an array, so the next registration widens it
+const U643 = ["v643", "v644", "v645", "v646", "v647", "v648", "v649"].includes(VER);   // an array, so the next registration widens it
 const P43 = (v642, v643) => U643 ? v643 : v642;
 const SKIP = name => console.log(`  \u25cb SKIPPED (v6.30, ${SPEND17 ? "v6.17 spending" : "v6.20 table"} leg): ${name} — a measured exact of a pre-v6.30 build`);
 let ORACLE30 = null;
@@ -119,7 +120,7 @@ if (U630) {
   const _f = [new URL("./tools/fed_oracle_v630.mjs", import.meta.url), new URL("./fed_oracle_v630.mjs", import.meta.url)].find(u => existsSync(u));
   const { makeFedOracle } = await import(_f.href);
   const { planInflation } = await import("./units_v630.mjs");
-  const _mk = makeFedOracle(planInflation(g.SCENARIOS()), g.PLAN_TIMELINE());   // built once on the example's timeline (the C block reloads later)
+  const _mk = makeFedOracle(planInflation(g.SCENARIOS()), g.PLAN_TIMELINE(), 2026, _h27_40(VER) ? 2027 : 2026);   // built once on the example's timeline (the C block reloads later)
   ORACLE30 = (r) => _mk(r);
 }
 const STD_M = 32200, SR_M = 1650;
@@ -150,7 +151,7 @@ const inflator = yr => U630 ? 1 : Math.pow(1 + infl, Math.max(0, yr - retire)); 
 // leg sees a draw it never published. GATED PER LEG at v6.12 (C-5): through v6.11 Engine D's taxable SS was a flat 85% of benefits; from
 // v6.12 it is the §86 worksheet's share, published on the row as `ssTaxable`. Each leg subtracts its OWN rule — a v6.12 row without the
 // field reads NaN here and fails, rather than silently falling back. The draw itself does not move (t75 C-1).
-const C5 = ["v612", "v613", "v614", "v615", "v616", "v617", "v618", "v619", "v620", "v621", "v622", "v623", "v624", "v625", "v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648"].includes(VER);   // an array, so register_tag2 widens it each release
+const C5 = ["v612", "v613", "v614", "v615", "v616", "v617", "v618", "v619", "v620", "v621", "v622", "v623", "v624", "v625", "v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649"].includes(VER);   // an array, so register_tag2 widens it each release
 const ssOf = d => C5 ? d.ssTaxable : 0.85 * (d.ssA_y + d.ssB_y);
 const residual = d => Math.max(0, d.magi - (ssOf(d) + d.pen_y + d.work_y + d.rmd_y + d.conv_y + d.capGain_y));
 const lifeDraw = D.reduce((s, d) => s + residual(d), 0);
@@ -226,11 +227,14 @@ if (POST) {
 
   // A5 — the headline, on both bases, each named.
   if (U630) {
+    // v6.49 (the 2027 tax figures): the oracle holds Rev. Proc. 2026-35's table (typed) on a leg holding 2027's, and its lifetime figures move
+    // $288,603 → $287,117 (A5), $289,058 → $287,570, $274,521 → $273,025, $28,132 → $27,926 (E1–E3) — the oracle's own sums, re-pinned at the build.
+    const H27_40 = _h27_40(VER), P49 = (old, v649) => H27_40 ? v649 : old;
     const sumO = R => R.rows.reduce((t, r) => t + ORACLE30(r).fed, 0);
-    T(`A5 (v6.30): lifetime federal on the probe basis (no gains) is the oracle's ${$(sumO(Bp))}, to the cent — each year's own dollars${MAIN ? " (the example's table: $288,603; $207,058 at v6.21–v6.29)" : ""}`,
-      Math.abs(Bp.totFed - sumO(Bp)) <= 0.01 && (!MAIN || Math.round(Bp.totFed) === 288603), $(Bp.totFed));
-    T(`A5 (v6.30): lifetime federal on the call-site basis, every input at zero (the yield too), is the oracle's ${$(sumO(Bc))}, to the cent${MAIN ? " ($288,603; $207,059 at v6.21–v6.29)" : ""}; see E`,
-      Math.abs(Bc.totFed - sumO(Bc)) <= 0.01 && (!MAIN || Math.round(Bc.totFed) === 288603), $(Bc.totFed));
+    T(`A5 (v6.30): lifetime federal on the probe basis (no gains) is the oracle's ${$(sumO(Bp))}, to the cent — each year's own dollars${MAIN ? (H27_40 ? " (the 2027 tables: $287,117; $288,603 at v6.30–v6.48; $207,058 at v6.21–v6.29)" : " (the example's table: $288,603; $207,058 at v6.21–v6.29)") : ""}`,
+      Math.abs(Bp.totFed - sumO(Bp)) <= 0.01 && (!MAIN || Math.round(Bp.totFed) === P49(288603, 287117)), $(Bp.totFed));
+    T(`A5 (v6.30): lifetime federal on the call-site basis, every input at zero (the yield too), is the oracle's ${$(sumO(Bc))}, to the cent${MAIN ? (H27_40 ? " ($287,117; $288,603 at v6.30–v6.48; $207,059 at v6.21–v6.29)" : " ($288,603; $207,059 at v6.21–v6.29)") : ""}; see E`,
+      Math.abs(Bc.totFed - sumO(Bc)) <= 0.01 && (!MAIN || Math.round(Bc.totFed) === P49(288603, 287117)), $(Bc.totFed));
     T("A5 (v6.30): the today's-dollar total is the same years deflated by (1+i)^(yr − as-of) — Engine B's `today.totFed`",
       Math.abs(Bp.today.totFed - Bp.rows.reduce((t, r) => t + r.fedTax / Math.pow(1 + infl, r.yr - tl.asOfYear), 0)) <= 0.01, $(Bp.today.totFed));
   } else {
@@ -390,11 +394,11 @@ if (U630) {
   const oc = sumO(Tc), od = sumO(Td), og = sumO(Tc, r => r.yr >= 2032 && r.yr <= 2038);
   const opC = Math.max(...Tc.rows.map(r => ORACLE30(r).magi)), opD = Math.max(...Td.rows.map(r => ORACLE30(r).magi));
   T(`E1 (v6.30): lifetime federal on the tab's as-is reading (no conversions, no QCD, 2% yield) is the oracle's ${$(oc)}${MAIN ? P43(" ($289,059; $207,395 at v6.21–v6.29)", " ($289,058 from v6.43, D-64; $289,059 at v6.30–v6.42)") : ""}`,
-    Math.abs(Tc.totFed - oc) <= 0.01 && (!MAIN || Math.round(oc) === P43(289059, 289058)), $(Tc.totFed));
+    Math.abs(Tc.totFed - oc) <= 0.01 && (!MAIN || Math.round(oc) === (_h27_40(VER) ? 287570 : P43(289059, 289058))), $(Tc.totFed));
   T(`E2 (v6.30): lifetime federal as the tab first opens ($70,000/yr conversions, 2% yield) is the oracle's ${$(od)}${MAIN ? P43(" ($275,579; $211,940 at v6.21–v6.29)", " ($274,521 from v6.43, D-64; $275,579 at v6.30–v6.42)") : ""}`,
-    Math.abs(Td.totFed - od) <= 0.01 && (!MAIN || Math.round(od) === P43(275579, 274521)), $(Td.totFed));
+    Math.abs(Td.totFed - od) <= 0.01 && (!MAIN || Math.round(od) === (_h27_40(VER) ? 273025 : P43(275579, 274521))), $(Td.totFed));
   T(`E3 (v6.30): federal tax in the seven gap years 2032\u20132038 on the as-is reading is the oracle's ${$(og)}${MAIN ? P43(" ($28,194; $12,928 at v6.21–v6.29)", " ($28,132 from v6.43, D-64; $28,194 at v6.30–v6.42)") : ""}`,
-    Math.abs(gapC - og) <= 0.01 && (!MAIN || Math.round(og) === P43(28194, 28132)), $(gapC));
+    Math.abs(gapC - og) <= 0.01 && (!MAIN || Math.round(og) === (_h27_40(VER) ? 27926 : P43(28194, 28132))), $(gapC));
   T(`E4 (v6.30): IRMAA peak MAGI is the oracle's ${$(opC)} as-is and ${$(opD)} at first open${MAIN ? P43(" ($196,324 / $185,718; $154,776 / $173,328 at v6.21–v6.29)", " ($196,021 / $187,331 from v6.43, D-64; $196,324 / $185,718 at v6.30–v6.42)") : ""}; no surcharge on either view`,
     Math.abs(pkC - opC) <= 0.01 && Math.abs(pkD - opD) <= 0.01 && (!MAIN || (Math.round(opC) === P43(196324, 196021) && Math.round(opD) === P43(185718, 187331))) && Ic.totalIrmaa === 0 && Id.totalIrmaa === 0,
     `${$(pkC)} / ${$(pkD)} / surcharge ${Ic.totalIrmaa} + ${Id.totalIrmaa}`);
@@ -446,8 +450,10 @@ console.log("\n  C \u2014 a no-portfolio household");
   T("C1: lifetime total tax $4,054.50 \u2014 identical on both legs", Math.abs(B2.totAll - 4054.50) < 0.005, B2.totAll.toFixed(2));
   // v6.18 (D-41): the residual gains above moved, so this checksum is per leg from v6.18 (it was "identical on both legs" through v6.17;
   // the DC_V617_SPENDING=1 run still reproduces 5,198,499.9987).
-  if (U630) { if (MAIN) T("C1: every numeric field of every row sums to 7,255,030.8304 (v6.30 — MEASURED, D-60: a checksum, every field in its year's dollars; 5,185,167.5373 at v6.18–v6.29)",
-    Math.abs(chk - 7255030.8304) < 0.001, chk.toFixed(4)); else SKIP("C1 checksum"); } else
+  // v6.49 (the 2027 tax figures): MEASURED again — 7,266,808.8304 on a leg holding the 2027 tables (7,255,030.8304 at v6.30–v6.48)
+  if (U630) { const _c1 = _h27_40(VER) ? 7266808.8304 : 7255030.8304;
+    if (MAIN) T(`C1: every numeric field of every row sums to ${_c1.toLocaleString("en-US", { minimumFractionDigits: 4 })} (v6.30 — MEASURED, D-60: a checksum, every field in its year's dollars; ${_h27_40(VER) ? "v6.49, the 2027 tables; 7,255,030.8304 at v6.30–v6.48; " : ""}5,185,167.5373 at v6.18–v6.29)`,
+    Math.abs(chk - _c1) < 0.001, chk.toFixed(4)); else SKIP("C1 checksum"); } else
   T(`C1: every numeric field of every row sums to ${P41("5,198,499.9987 \u2014 identical on both legs", "5,185,167.5373 (v6.18, D-41; 5,198,499.9987 through v6.17)")}`,
     Math.abs(chk - P41(5198499.9987, 5185167.5373)) < 0.001, chk.toFixed(4));
   if (POST) {

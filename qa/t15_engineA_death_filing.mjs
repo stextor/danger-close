@@ -99,7 +99,14 @@ const infl = (b, yr) => b * (U630 ? chained(INF, yr, 2026) : Math.pow(1.02, yr -
 
 // Both spouses are 65+ in 2044 (born 1966 => age 78), so MFJ gets two senior deductions and
 // Single gets one. Deductions inflate at 2%/yr like the brackets.
-const dedFor = (st, yr) => Math.round(infl(STD[st], yr)) + (st === "M" ? 2 * Math.round(infl(SR.M, yr)) : Math.round(infl(SR.S, yr)));
+// v6.49 (the 2027 tax figures): a build holding Rev. Proc. 2026-35's 2027 table — the current leg (no tag) from v6.49 — reads it for every
+// year from 2027, indexed from 2027 (tables_v649.mjs: the typed table and the rule, never the app's).
+const { holds2027, fedModel, irmaaModel } = await import("./tables_v649.mjs");
+const H27 = holds2027(VER), FM15 = fedModel(VER, INF), IM15 = irmaaModel(VER, INF);
+const dedFor = (st, yr) => H27 ? FM15.std(st === "S", yr) + (st === "M" ? 2 : 1) * FM15.extra(st === "S", yr)
+  : Math.round(infl(STD[st], yr)) + (st === "M" ? 2 * Math.round(infl(SR.M, yr)) : Math.round(infl(SR.S, yr)));
+const brFor = (st, yr) => H27 ? FM15.brackets(st === "S", yr).map(([r, u]) => [r, u === Infinity ? Infinity : Math.round(u)])
+  : BR[st].map(([r, u]) => [r, u === Infinity ? Infinity : Math.round(infl(u, yr))]);
 
 // ── CASE 1 — the death year is filed MFJ (the fix), dollar-exact against hand-computed brackets ──
 console.log("\n  case 1 \u2014 the death year itself (Pub. 501: joint return permitted)");
@@ -108,7 +115,7 @@ for (const annual of [100000, 150000, 200000, 300000]) {
   const tiM = Math.max(0, annual - dedFor("M", DEATH));
   const expM = Math.round(fedRef(tiM, "M") * Math.pow(1.02, 0)); // brackets already inflated below
   // brackets inflate too, so compute against inflated brackets rather than 2026 ones:
-  const inflBR = BR.M.map(([r, u]) => [r, u === Infinity ? Infinity : Math.round(infl(u, DEATH))]);
+  const inflBR = brFor("M", DEATH);
   const fedInfl = (ti) => { let tax = 0, prev = 0; for (const [r, u] of inflBR) { const s = Math.min(ti, u) - prev; if (s > 0) tax += s * r; prev = u; if (ti <= u) break; } return tax; };
   T(`[EXTINCTION] pension $${annual}: death year taxed as MFJ`, got, Math.round(fedInfl(tiM)), 1);
 }
@@ -117,7 +124,7 @@ for (const annual of [100000, 150000, 200000, 300000]) {
 console.log("\n  case 2 \u2014 the year after the death (Single begins)");
 {
   const YR = DEATH + 1;
-  const inflBRS = BR.S.map(([r, u]) => [r, u === Infinity ? Infinity : Math.round(infl(u, YR))]);
+  const inflBRS = brFor("S", YR);
   const fedInflS = (ti) => { let tax = 0, prev = 0; for (const [r, u] of inflBRS) { const s = Math.min(ti, u) - prev; if (s > 0) tax += s * r; prev = u; if (ti <= u) break; } return tax; };
   for (const annual of [100000, 200000]) {
     const got = run(base({ pen: annual / 12, retireYr: YR, horizonYr: YR })).totTax;
@@ -150,8 +157,9 @@ console.log("\n  case 4 \u2014 IRMAA in the death year (person count follows the
     // two people's surcharge at that tier in 2044's dollars. (At 2% it was tier 2, $5,760; at the plan's CPI-U the tier-2 floor has risen
     // past $400K, so it is tier 1 — the per-person multiply is just as visible.)
     const MFJ_UP = [218000, 274000, 342000, 410000], SURP = [0, 1150, 2880, 4620, 6360];
-    const tier = MFJ_UP.findIndex(u => 400000 <= u * Math.pow(1 + INF, 2044 - 2026));
-    const want = Math.round(2 * SURP[tier] * factor(INF, 2044, 2026)), one = Math.round(SURP[tier] * factor(INF, 2044, 2026));
+    const tier = H27 ? IM15.tier(400000, false, 2044) : MFJ_UP.findIndex(u => 400000 <= u * Math.pow(1 + INF, 2044 - 2026));
+    const sur1 = H27 ? IM15.sur(tier, 2044) : SURP[tier] * factor(INF, 2044, 2026);   // v6.49: 2027's table from 2027 (tables_v649.mjs)
+    const want = Math.round(2 * sur1), one = Math.round(sur1);
     CK(`[EXTINCTION] the death year bills TWO people (both alive in the premium year) — MFJ tier ${tier}, 2 x $${one} (v6.30 units)`,
       tier > 0 && twoPeople === want, `totIrmaa ${twoPeople}, expected ${want} (one person would be ${one})`);
   } else

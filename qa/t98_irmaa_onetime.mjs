@@ -37,16 +37,16 @@ console.error = () => {}; console.warn = () => {};
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const VER = process.argv[2] || "v635";
-const KNOWN_VERSIONS = ["v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648"];
+const KNOWN_VERSIONS = ["v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649"];
 if (!KNOWN_VERSIONS.includes(VER)) {
   console.log(`\n  ✗ FATAL: version tag "${VER}" is not registered in this suite.`);
   console.log("    Registered: " + KNOWN_VERSIONS.join(", "));
   process.exit(1);
 }
-const POST = ["v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648"].includes(VER);   // an array, so the next registration widens it
+const POST = ["v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649"].includes(VER);   // an array, so the next registration widens it
 // v6.43 (D-64): the buckets open with the planned contributions at face, after the one-time charge and the carry; Backtest and What Breaks
 // start from today's holdings plus them. An array, so the next registration widens it.
-const U643 = ["v643", "v644", "v645", "v646", "v647", "v648"].includes(VER);
+const U643 = ["v643", "v644", "v645", "v646", "v647", "v648", "v649"].includes(VER);
 const D_PRIOR = "v634";                // the differential's prior leg — a constant, so the registrar cannot widen it (t76 records why)
 const KD = "[KNOWN DEFECT 2026-10-28, D-62 — flips at v6.35]", KW = "[KNOWN DEFECT 2026-10-28, D-65 — flips at v6.35]", KO = "[KNOWN DEFECT 2026-10-28, D-44 — flips at v6.35]";
 const require = createRequire(import.meta.url);
@@ -92,6 +92,13 @@ const RATE = Object.values(g.SCENARIOS()).reduce((t, sc) => t + sc.prob * sc.inf
 // the published 2026 IRMAA table (CMS, 2026 Medicare Parts B & D premiums fact sheet) — typed, as t44 types it
 const MFJ26 = [218000, 274000, 342000, 410000, 750000, Infinity], SGL26 = [109000, 137000, 171000, 205000, 500000, Infinity];
 const SUR26 = [0, 1150, 2880, 4620, 6360, 6940];
+// v6.49 (the 2027 tax figures): a leg holding CMS's 2027 table (by tag) reads it for premium years from 2027, indexed from 2027 — the typed
+// table and its rule (tables_v649.mjs). thrY / surY / tierY are the hand figures below on either leg: on an earlier leg exactly the 2026 forms.
+const { holds2027: _h27_98, irmaaModel: _im98 } = await import("./tables_v649.mjs");
+const H27 = _h27_98(VER), IM98 = _im98(VER, RATE);
+const thrY = (single, k, py, r = RATE) => H27 ? _im98(VER, r).thr(single, k, py) : (single ? SGL26 : MFJ26)[k] * Math.pow(1 + r, py - 2026);
+const surY = (k, py) => H27 ? IM98.sur(k, py) : SUR26[k] * Math.pow(1 + RATE, py - 2026);
+const tierY = (m, single, py) => { let i = 0; while (i < 4 && m > thrY(single, i, py)) i++; return i; };
 
 // ── households for the Roth engine (hand-built P objects: asOfYr is mandatory — OPERATIONS §C) ─────────────────────────────────────────────
 const T3 = () => ({ single: false, asOfYr: 2026, retireYr: 2027, horizonYr: 2058, ladderEnd: 2037, ladderEndA: 2037, ladderEndB: 2039,
@@ -235,12 +242,12 @@ load(g, notExample(P0));
     acaPremium: 0, acaSize: 0, taxYieldPct: 0, currentConv: 0, tradInit: 2000000, rothInit: 0, tradInitA: 2000000, tradInitB: 0, rothInitA: 0, rothInitB: 0, taxableInit: 800000 };
   const r = g.runRothStrategies(H).find(x => x.key === "irmaa1");
   // the premium year 2028's first single threshold, by hand: $109,000 × (1 + i)^2 (2026's table indexed two years at CPI-U)
-  const th28 = SGL26[0] * Math.pow(1 + RATE, 2);
+  const th28 = thrY(true, 0, 2028);   // v6.49: $112,000 × (1+i) on a leg holding 2027's table
   const want26 = Math.floor(th28 - MARGIN);
   if (POST) {
-    T(`A-3: one year by hand — 2026, a pure-basis pool: the conversion is ⌊$109,000 × (1+i)² − $500⌋ = $${want26.toLocaleString()} and the lookback MAGI is that conversion`,
+    T(`A-3: one year by hand — 2026, a pure-basis pool: the conversion is ⌊${H27 ? "$112,000 × (1+i)" : "$109,000 × (1+i)²"} − $500⌋ = $${want26.toLocaleString()} and the lookback MAGI is that conversion`,
       r.convByYr[2026] === want26 && Math.abs(r.magiByYr[2026] - want26) < 1e-6, `${r.convByYr[2026]} / ${r.magiByYr[2026]}`);
-    const th29 = SGL26[0] * Math.pow(1 + RATE, 3);
+    const th29 = thrY(true, 0, 2029);
     T(`A-3b: 2027 — the pool now carries gain: conversion + the sale's gain + 0 = the lookback MAGI, at or below $${Math.round(th29 - MARGIN).toLocaleString()}, and the conversion is under the gain-free figure`,
       r.convByYr[2027] < Math.floor(th29 - MARGIN) && r.magiByYr[2027] <= th29 - MARGIN + 0.5 && r.magiByYr[2027] - r.convByYr[2027] > 0, `${r.convByYr[2027]} / ${r.magiByYr[2027]}`);
   } else T(`A-3 ${KD}: the same household's 2026 conversion is ⌊threshold⌋ exactly, with no margin`, r.totConv > 0 && !("convByYr" in r));
@@ -301,9 +308,8 @@ load(g, notExample(P0));   // see A-3's note
   const none = (wm) => g.runRothStrategies({ ...HA, ...(wm ? { workMagi: wm } : {}) }).find(r => r.key === "none");
   const a0 = none(0), a1 = none(300000);
   // 2027 premium: MAGI(2025) $300,000 against the 2027 MFJ tiers (2026's × (1+i)): above $274,000 × (1+i), at most $342,000 × (1+i) → tier 2
-  const tier = m => { let i = 0; while (i < 4 && m > MFJ26[i] * Math.pow(1 + RATE, 1)) i++; return i; };
-  const hand = [2027, 2028].reduce((t, py) => { const k = (m => { let i = 0; while (i < 4 && m > MFJ26[i] * Math.pow(1 + RATE, py - 2026)) i++; return i; })(300000);
-    return t + SUR26[k] * 2 * Math.pow(1 + RATE, py - 2026); }, 0);
+  const tier = m => tierY(m, false, 2027);
+  const hand = [2027, 2028].reduce((t, py) => t + surY(tierY(300000, false, py), py) * 2, 0);
   if (POST) {
     T(`B-2: Engine A by hand — $300,000 entered for 2025 and 2026 (filed returns, taken as entered): tier ${tier(300000)}, two people, 2027 and 2028 billed $${hand.toFixed(2)} together`,
       tier(300000) === 2 && Math.abs((a1.totIrmaa - a0.totIrmaa) - hand) <= 1 && a0.totIrmaa === 0, `${a1.totIrmaa} − ${a0.totIrmaa} vs ${hand.toFixed(2)}`);
@@ -312,7 +318,7 @@ load(g, notExample(P0));   // see A-3's note
     // the single case: one person, $150,000 entered — above $137,000 × (1+i), at most $171,000 × (1+i): single tier 2, one person
     const HS = { ...HA, single: true, ssB: 0, tradInitA: 400000, tradInitB: 0 };
     const s0 = g.runRothStrategies(HS).find(r => r.key === "none"), s1 = g.runRothStrategies({ ...HS, workMagi: 150000 }).find(r => r.key === "none");
-    const handS = [2027, 2028].reduce((t, py) => { let k = 0; while (k < 4 && 150000 > SGL26[k] * Math.pow(1 + RATE, py - 2026)) k++; return t + SUR26[k] * 1 * Math.pow(1 + RATE, py - 2026); }, 0);
+    const handS = [2027, 2028].reduce((t, py) => t + surY(tierY(150000, true, py), py) * 1, 0);
     T(`B-2g: a single plan by hand — $150,000 entered: single tier 2, one person, $${handS.toFixed(2)} over 2027 and 2028`, Math.abs((s1.totIrmaa - s0.totIrmaa) - handS) <= 1 && handS > 0,
       `${s1.totIrmaa} − ${s0.totIrmaa} vs ${handS.toFixed(2)}`);
   } else T(`B-2 ${KW}: the same household's first two premium years carry no surcharge whatever its working income (no field exists)`, a1.totIrmaa === 0 && a0.totIrmaa === 0);
@@ -325,16 +331,17 @@ if (POST) {
   const c = E.computeIrmaaPlan({ retireYear: RY, rothAmount: 70000, qcdAnnual: 0, taxYield: 2.0 });
   const w = c.rows.filter(r => r.working);
   const handMagi = y => 300000 * Math.pow(1 + RATE, y - 2026);
-  const handNom = py => SUR26[2] * 1 * Math.pow(1 + RATE, py - 2026);
+  const handNom = py => surY(2, py) * 1;
+  const handToday = py => handNom(py) / Math.pow(1 + RATE, py - 2026);   // $2,880 on 2026's table; $2,990 ÷ (1+i) on 2027's
   T(`B-2d: Engine C prepends exactly two working rows, ${RY - 2} and ${RY - 1}, billed in ${RY} and ${RY + 1}`, w.length === 2 && c.rows[0].working && c.rows[1].working && !c.rows[2].working
     && w[0].yr === RY - 2 && w[1].yr === RY - 1 && w[0].irmaaYr === RY && w[1].irmaaYr === RY + 1, JSON.stringify(w.map(r => [r.yr, r.irmaaYr])));
-  T("B-2e: …each row's MAGI is the entry carried at the plan's inflation, tier 2, one person, $2,880 in today's dollars, and its nominal surcharge by hand",
-    w.every(r => Math.abs(r.magi - handMagi(r.yr)) < 1e-6 && r.tier === 2 && r.personsOnMedicare === 1 && Math.abs(r.surchargeToday - 2880) < 1e-6 && Math.abs(r.surchargeAnnual - handNom(r.irmaaYr)) < 1e-6
+  T(`B-2e: …each row's MAGI is the entry carried at the plan's inflation, tier 2, one person, ${H27 ? "$2,990 ÷ (1+i) (CMS's 2027 tier 2)" : "$2,880"} in today's dollars, and its nominal surcharge by hand`,
+    w.every(r => Math.abs(r.magi - handMagi(r.yr)) < 1e-6 && r.tier === 2 && r.personsOnMedicare === 1 && Math.abs(r.surchargeToday - handToday(r.irmaaYr)) < 1e-6 && Math.abs(r.surchargeAnnual - handNom(r.irmaaYr)) < 1e-6
       && r.conv_y === 0 && r.headroom === Infinity), JSON.stringify(w.map(r => [r.magi, r.tier, r.surchargeToday])));
-  T("B-2f: …and the totals include them: lifetime IRMAA in today's dollars rises by exactly $5,760", (() => { load(g, P0);
-    const c0 = E.computeIrmaaPlan({ retireYear: RY, rothAmount: 70000, qcdAnnual: 0, taxYield: 2.0 }); return Math.abs((c.totalIrmaaToday - c0.totalIrmaaToday) - 5760) < 1e-6 && c.yearsHit === c0.yearsHit + 2; })());
+  T(`B-2f: …and the totals include them: lifetime IRMAA in today's dollars rises by exactly ${H27 ? "2 × $2,990 ÷ (1+i)" : "$5,760"}`, (() => { load(g, P0);
+    const c0 = E.computeIrmaaPlan({ retireYear: RY, rothAmount: 70000, qcdAnnual: 0, taxYield: 2.0 }); return Math.abs((c.totalIrmaaToday - c0.totalIrmaaToday) - w.reduce((t, r) => t + handToday(r.irmaaYr), 0)) < 1e-6 && c.yearsHit === c0.yearsHit + 2; })());
   // B-3: the tier edge on the carried MAGI: entered so that 2028's carried figure sits exactly on 2030's first threshold → standard; $1 more → tier 1
-  { const t30 = MFJ26[0] * Math.pow(1 + RATE, 4), entry = t30 / Math.pow(1 + RATE, 2);
+  { const t30 = thrY(false, 0, 2030), entry = t30 / Math.pow(1 + RATE, 2);
     load(g, { ...clone(P0), workMagi: entry }); const r0 = E.computeIrmaaPlan({ retireYear: RY, rothAmount: 70000, qcdAnnual: 0, taxYield: 2.0 }).rows.find(r => r.yr === RY - 1);
     load(g, { ...clone(P0), workMagi: entry + 2 }); const r1 = E.computeIrmaaPlan({ retireYear: RY, rothAmount: 70000, qcdAnnual: 0, taxYield: 2.0 }).rows.find(r => r.yr === RY - 1);
     T(`B-3: the tier edge, on the carried MAGI — at the threshold (±1¢) is standard; $2 of entry above it is tier 1`, r0 && r1 && Math.abs(r0.magi - t30) < 0.01 && r0.tier === 0 && r1.tier === 1, `${r0 && r0.magi} ${r0 && r0.tier} / ${r1 && r1.tier}`); }
@@ -366,7 +373,7 @@ if (POST) {
     const obj = a.type === "ObjectExpression" ? a : a.type === "Identifier" ? decls.filter(d => d.id.name === a.name && d.start < call.start).sort((x, y) => y.start - x.start)[0]?.init : null;
     return !!obj && obj.properties.some(p => p.type === "Property" && ((p.key.type === "Identifier" && p.key.name === "workMagi") || p.key.value === "workMagi")); };
   // v6.36 (D-66): What Breaks' builder left with its call (it reads the Monte Carlo's schedule), so three sites from v6.36. An array, so the registrar widens it.
-  const B6_N = ["v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648"].includes(VER) ? 3 : 4;
+  const B6_N = ["v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649"].includes(VER) ? 3 : 4;
   if (POST) T(`B-6: every object passed to runRothStrategies carries workMagi — ${calls.length} call sites (${B6_N} expected; one more builder without it fails here)`, calls.length === B6_N && calls.every(carries),
     calls.filter(c => !carries(c)).map(c => `L${c.loc.start.line}`).join(", "));
   else T(`B-6 ${KW}: no object passed to runRothStrategies carries workMagi (${calls.length} call sites)`, calls.length === 4 && !calls.some(carries));
@@ -467,7 +474,7 @@ if (POST) {
     // lookback year (2027), (1+i)^1 — the salaries are carried as the field would be
     // (the DOM bundle's own inflation: the rendered app runs under its scenario preset, t81's _iD)
     const RD = Object.values(DG.SCENARIOS()).reduce((u, x) => u + x.prob * x.inflation, 0);
-    const bar = Math.round(MFJ26[0] * Math.pow(1 + RD, 3) / Math.pow(1 + RD, 1));
+    const bar = Math.round(thrY(false, 0, 2029, RD) / Math.pow(1 + RD, 1));   // v6.49: $224,000 × (1+i)² on 2027's table
     T(`B-9b: blank field, salaries $240,000 above the bar ($${bar.toLocaleString()} today, joint) — the IRMAA tab and My Data flag it`, !!fl && !!fl2
       && fl.textContent.includes(`The salaries on My Data add up to $240,000, above the first surcharge tier ($${bar.toLocaleString()} joint)`),
       fl && fl.textContent.slice(0, 200));
@@ -482,7 +489,7 @@ if (POST) {
     T("B-9d: workMagiFlag by unit — under the threshold no flag; single counts A only; set field no flag",
       DX("workMagiFlag")(100000, 100000, false, 2028, 2026, {}) === null && DX("workMagiFlag")(120000, 900000, true, 2028, 2026, {}) !== null && DX("workMagiFlag")(100000, 0, true, 2028, 2026, {}) === null
       && DX("workMagiFlag")(500000, 0, false, 2028, 2026, { workMagi: 1 }) === null && DX("workMagiFlag")(500000, 0, false, 2028, 2026, {}, false) === null && DX("workMagiFlag")("$250,000", "", false, 2028, 2026, {}).sum === 250000
-      && Math.abs(DX("workMagiFlag")(250000, 0, false, 2028, 2026, {}).thr - MFJ26[0] * Math.pow(1 + Object.values(DG.SCENARIOS()).reduce((u, x) => u + x.prob * x.inflation, 0), 2)) < 1e-6);
+      && Math.abs(DX("workMagiFlag")(250000, 0, false, 2028, 2026, {}).thr - thrY(false, 0, 2028, Object.values(DG.SCENARIOS()).reduce((u, x) => u + x.prob * x.inflation, 0))) < 1e-6);
   } else {
     T(`B-8 ${KW}: the IRMAA tab says the first two years carry no surcharge, with no field to enter`, /so those two years carry no surcharge here, in the Monte Carlo or in What Breaks — if your working income was above a tier, the model reads low for them\. Form SSA-44/.test(ir0));
     T(`B-8b ${KW}: My Data has no such field`, (await go("my data"), !workIn()));

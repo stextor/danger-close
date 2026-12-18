@@ -441,6 +441,13 @@ tally "t97-$CUR"   node t97_contrib_save.mjs "$CUR"
 # Both legs (the v6.34 leg pins each defect).
 tally "t98-$PRIOR" node t98_irmaa_onetime.mjs "$PRIOR"
 tally "t98-$CUR"   node t98_irmaa_onetime.mjs "$CUR"
+# t99 (v6.49) — the 2027 tax figures (scope TY2027 §3): every 2027 figure typed from its document (Rev. Proc. 2026-35, Notice 2026-66, SSA,
+# CMS's 2027 fact sheet, Rev. Proc. 2026-26) against the held tables, the surcharge rule checked on 2026's row first; the year helpers (2026
+# reads 2026, 2027 reads 2027, later years index from 2027, IRMAA's top tier frozen through 2027); IRMAA tier placement at every 2027 edge
+# ±$1; the ACA 2027 bands; Engine B's 2027 and 2028 rows against an independent bracket walk; the copy and the Field Manual from the
+# tables; the IRMAA, Taxes and Roth tabs rendered; 2026 rows bit-identical to v6.48. Both legs (the v6.48 leg asserts no 2027 table).
+tally "t99-$PRIOR" node t99_ty2027.mjs "$PRIOR"
+tally "t99-$CUR"   node t99_ty2027.mjs "$CUR"
 # t100 (v6.36) — What Breaks pays the Monte Carlo's tax (D-66): the source by AST (the helper, its four inputs, Engine A's callers); the
 # extinction invariant (the helper's average equals Engine B's tax plus Engine C's in-horizon surcharges, summed independently, on every
 # fixture and the D-66 households); Engine A untouched; the rendered estimate, copy and four answers; the Field Manual. Both legs (the v6.35

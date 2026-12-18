@@ -55,13 +55,13 @@ console.error = () => {}; console.warn = () => {};
 const HERE = dirname(fileURLToPath(import.meta.url));
 const VER = process.argv[2] || "v644";
 const DUMP = process.argv[3] === "--dumpdom";
-const KNOWN_VERSIONS = ["v643", "v644", "v645", "v646", "v647", "v648"];
+const KNOWN_VERSIONS = ["v643", "v644", "v645", "v646", "v647", "v648", "v649"];
 if (!KNOWN_VERSIONS.includes(VER)) {
   console.log(`\n  ✗ FATAL: version tag "${VER}" is not registered in this suite.`);
   console.log("    Registered: " + KNOWN_VERSIONS.join(", "));
   process.exit(1);
 }
-const POST = ["v644", "v645", "v646", "v647", "v648"].includes(VER);   // an array, so the next registration widens it
+const POST = ["v644", "v645", "v646", "v647", "v648", "v649"].includes(VER);   // an array, so the next registration widens it
 const C_PRIOR = "v643";                // §C's prior module — a constant, so the registrar cannot widen it
 const KD71 = "[KNOWN DEFECT 2026-11-03, D-71 — flips at v6.44]", KD72 = "[KNOWN DEFECT 2026-11-03, D-72 — flips at v6.44]",
   KD73 = "[KNOWN DEFECT 2026-11-03, D-73 — flips at v6.44]";
@@ -428,7 +428,10 @@ console.log("  D — hand pins");
     // the scope's measured figures (§0.2, on the prototype the build was verified against): IRMAA at $250K, the Withdrawal tab's end
     load(g, P6); const ser = g.withdrawalPlanSeries({ retireYear: 2029, rothAmount: 250000, scenarioPreset: "base" });
     const irm = E.computeIrmaaPlan({ retireYear: 2029, rothAmount: 250000, qcdAnnual: 0, taxYield: 2.0, ...ser }).totalIrmaaToday;
-    T(`D-5 the scope's measured IRMAA at $250K a year on this plan: $24,180 in today's dollars, where v6.43 charged $26,480 (got $${Math.round(irm)})`, Math.abs(irm - 24180) < 5);
+    // v6.49 (the 2027 tax figures): premium years from 2027 bill from CMS's 2027 table — MEASURED at the v6.49 build: $24,411 (the IRMAA tab's
+    // own total on the same plan and slider, t94 D-1). By tag (tables_v649.mjs).
+    const { holds2027: _h27_108 } = await import("./tables_v649.mjs"); const W108 = _h27_108(VER) ? 24411 : 24180;
+    T(`D-5 the ${W108 === 24180 ? "scope's " : ""}measured IRMAA at $250K a year on this plan: $${W108.toLocaleString()} in today's dollars${W108 === 24180 ? "" : " (v6.49, the 2027 tables; $24,180 at v6.44–v6.48)"}, where v6.43 charged $26,480 (got $${Math.round(irm)})`, Math.abs(irm - W108) < 5);
     if (existsSync(join(HERE, `app_${C_PRIOR}.mjs`))) {
       const PM = await import(pathToFileURL(join(HERE, `app_${C_PRIOR}.mjs`)).href); const pg = PM.__g;
       const endT = G => { load(G, P6); const w = G.computeWithdrawalPlan({ retireYear: 2029, rothAmount: 70000, scenarioPreset: "base" }); const r = w.schedule[w.schedule.length - 1];

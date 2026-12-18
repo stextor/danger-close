@@ -28,19 +28,19 @@ console.error = () => {}; console.warn = () => {};
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const VER = process.argv[2] || "v612";
-const KNOWN_VERSIONS = ["v611", "v612", "v613", "v614", "v615", "v616", "v617", "v618", "v619", "v620", "v621", "v622", "v623", "v624", "v625", "v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648"];
+const KNOWN_VERSIONS = ["v611", "v612", "v613", "v614", "v615", "v616", "v617", "v618", "v619", "v620", "v621", "v622", "v623", "v624", "v625", "v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649"];
 if (!KNOWN_VERSIONS.includes(VER)) {
   console.log(`\n  ✗ FATAL: version tag "${VER}" is not registered in this suite.`);
   console.log("    Registered: " + KNOWN_VERSIONS.join(", "));
   process.exit(1);
 }
-const POST = ["v612", "v613", "v614", "v615", "v616", "v617", "v618", "v619", "v620", "v621", "v622", "v623", "v624", "v625", "v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648"].includes(VER);   // an array, so the next registration widens it
+const POST = ["v612", "v613", "v614", "v615", "v616", "v617", "v618", "v619", "v620", "v621", "v622", "v623", "v624", "v625", "v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649"].includes(VER);   // an array, so the next registration widens it
 const require = createRequire(import.meta.url);
 const M = await import(pathToFileURL(join(HERE, `app_${VER}.mjs`)).href);
 // v6.18 (D-41): Engine D reads the expense table year by year, which moved one §B hand pin (2032's taxable Social Security). PIN18 picks the v6.18 figures (measured at the build);
 // the v6.18 leg is ALSO run with DC_V617_SPENDING=1 — each plan loaded with v6.17's spending as a table (qa/tools/v617_spending.mjs, split
 // at that plan's own Medicare year) — where every v6.17 figure must still come out exactly: the attribution of each move to the read.
-const POST_D41 = ["v618", "v619", "v620", "v621", "v622", "v623", "v624", "v625", "v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648"].includes(VER);   // an array, so the registrar widens it
+const POST_D41 = ["v618", "v619", "v620", "v621", "v622", "v623", "v624", "v625", "v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649"].includes(VER);   // an array, so the registrar widens it
 const SPEND17 = POST_D41 && process.env.DC_V617_SPENDING === "1";
 const PIN18 = POST_D41 && !SPEND17;
 const P41 = (v617, v618) => PIN18 ? v618 : v617;
@@ -71,23 +71,30 @@ const worksheet = (L1, L3, joint) => {
 const BR26 = { mfj: [[0.10, 24800], [0.12, 100800], [0.22, 211400], [0.24, 403550], [0.32, 512450], [0.35, 768700], [0.37, Infinity]],
                sgl: [[0.10, 12400], [0.12, 50400], [0.22, 105700], [0.24, 201775], [0.32, 256225], [0.35, 640600], [0.37, Infinity]] };
 const STD26 = { mfj: 32200, sgl: 16100 }, X65 = { mfj: 1650, sgl: 2050 };
+// v6.49: Rev. Proc. 2026-35, tax year 2027 (§3.01 Tables 1 and 3, §3.15), typed from the document; read on a leg that holds the 2027 table.
+const BR27_75 = { mfj: [[0.10, 25600], [0.12, 104050], [0.22, 218250], [0.24, 416650], [0.32, 529100], [0.35, 793650], [0.37, Infinity]],
+                  sgl: [[0.10, 12800], [0.12, 52025], [0.22, 109125], [0.24, 208325], [0.32, 264550], [0.35, 661375], [0.37, Infinity]] };
+const STD27_75 = { mfj: 33200, sgl: 16600 }, X65_27_75 = { mfj: 1700, sgl: 2100 };
+const { holds2027: _h27_75 } = await import("./tables_v649.mjs");
 const ordOf = r => r.pen_y + r.work_y + r.rmd_y + r.tradDraw + r.othOrdDraw + r.conv_y;   // the fixtures carry no ordinary income stream (A-0)
 // v6.30 (D-60; docs/SCOPE_D60_DOLLAR_UNITS_V630.md): the bracket column's table indexes at §1(f)(3)'s chained CPI-U — the plan's inflation
 // less 0.25 point — through `projectBracketsAt`; through v6.29 at a flat 2%. IDX_RATE is that rate on each leg; the module's inflation is
 // read from its SCENARIOS table (Σ prob × inflation), and §E re-sets it from the DOM bundle's live table before reading the page. An array.
-const U630 = ["v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648"].includes(VER);
+const U630 = ["v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649"].includes(VER);
 let IDX_RATE = U630 ? Object.values(g.SCENARIOS()).reduce((t, sc) => t + sc.prob * sc.inflation, 0) - 0.0025 : 0.02;
 // THE FIX (v6.12's rule set). `gainInRate` is DC-1's other option, used only to prove a fixture exercises it.
 const oracleFix = (r, tl, gainInRate = false) => {
   const single = !!tl.single, d1 = single ? Infinity : Math.min(tl.dobA.year + tl.lifeExpA, tl.dobB.year + tl.lifeExpB);
   const survA = single || (tl.dobA.year + tl.lifeExpA) >= (tl.dobB.year + tl.lifeExpB);
   const fs = single || r.yr > d1;                                         // Pub. 501: joint for the death year, Single from the next
-  const ss = r.ssA_y + r.ssB_y, ord = ordOf(r), key = fs ? "sgl" : "mfj", k = Math.pow(1 + IDX_RATE, r.yr - tl.asOfYear);
+  // v6.49 (the 2027 tax figures): a year from 2027 reads Rev. Proc. 2026-35's table indexed from 2027 on a leg that holds it (tables_v649.mjs).
+  const T27 = _h27_75(VER) && r.yr >= 2027, BRy = T27 ? BR27_75 : BR26, STDy = T27 ? STD27_75 : STD26, X65y = T27 ? X65_27_75 : X65;
+  const ss = r.ssA_y + r.ssB_y, ord = ordOf(r), key = fs ? "sgl" : "mfj", k = Math.pow(1 + IDX_RATE, r.yr - (T27 ? 2027 : tl.asOfYear));
   const ssT = worksheet(ss, ord + r.capGain_y, !fs);
   const n65 = fs ? ((survA ? r.ageA : r.ageB) >= 65 ? 1 : 0) : (r.ageA >= 65 ? 1 : 0) + (r.ageB >= 65 ? 1 : 0);
-  const std = Math.round(STD26[key] * k) + n65 * Math.round(X65[key] * k);
+  const std = Math.round(STDy[key] * k) + n65 * Math.round(X65y[key] * k);
   const ti = ssT + ord + (gainInRate ? r.capGain_y : 0) - std;
-  const rate = ti <= 0 ? 0 : Math.round(100 * BR26[key].find(([, up]) => ti <= (up === Infinity ? Infinity : Math.round(up * k)))[0]);
+  const rate = ti <= 0 ? 0 : Math.round(100 * BRy[key].find(([, up]) => ti <= (up === Infinity ? Infinity : Math.round(up * k)))[0]);
   return { ssT, magi: ssT + ord + r.capGain_y, rate, fs, n65 };
 };
 // THE DEFECT (v6.11's rule set): flat 85%, the 2026 joint table, unindexed, MAGI with gain, capped at 32%.
