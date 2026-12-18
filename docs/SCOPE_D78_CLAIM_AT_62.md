@@ -1,8 +1,10 @@
 # SCOPE — D-78: a claim at 62 starts the month after the 62nd birthday, for most birthdays
 
+> ☑ **RETIRED — FULFILLED AT v6.50 (2026-12-18).** Built as decided (DM-1 to DM-3 (a)); §8 is the build record. Kept in the repo as the record of the decisions.
+
 | Field | Value |
 |---|---|
-| Status | **OPEN — decided, not built.** DM-1 to DM-3 all (a) (Steve, 2026-11-16: *"D-78 as recommended"*). Builds as its own release after v6.49. |
+| Status | **RETIRED — FULFILLED AT v6.50** (2026-12-18; Steve: *"start D-78"*). Decided 2026-11-16: DM-1 to DM-3 all (a) (*"D-78 as recommended"*). §8 the build record. |
 | Item | `MissingFeatures.md` **D-78** (filed at v6.47 by its build review) |
 | Written against | **v6.48** · source `src/DangerClose.jsx` md5 `9d4df8545dc2ea58a04559b71fa91ee2` · built `index.html` `936186ee3cdee636a4f1c101fa35f8ba` · repo `4e025b4` |
 | Build against | the release after v6.49 (the 2027 tax figures), re-measured on that build |
@@ -182,3 +184,55 @@ A new suite (`t113`, both legs; the prior leg pins the defect as a dated `[KNOWN
 
 - 2026-11-16: written (ops package of that date). Sources read that day: POMS RS 00201.001, RS 00202.010, 20 CFR 404.311, SSR 83-42a. Census by
   `qa/tools/census.cjs` and two acorn walks (claim-age year differences; claim months built from a birth month). No engine run.
+
+---
+
+## §8 · Build record (v6.50, 2026-12-18)
+
+**Built against** v6.49 (source `f9d223cbd36b67272c417bba4fb8170e`, repo `5b018c1`; commit `9c32c72` is the first to carry that source).
+
+**8.1 Premise re-checked on v6.49.** The law re-read: POMS RS 00201.001 §C (TN 9 (04-26)) and RS 00202.010 §B.3 (TN 29 (08-23)) say what §0.1
+says. The census re-run on v6.49 by parser: `ssA_date` 47 AST hits at 46 sites, `ssB_date` 39 at 38 (as §3.1); the five year-difference sites
+of §3.2 (an acorn walk); the three claim months of §3.3. Line numbers moved; nothing else did.
+
+**8.2 Built.** `ssClaimDate(dob, age, dayEntered)` and `_dobDayEntered(who)` (module-level, before the timeline); the timeline's two claim
+dates; the timeline returns `ssA_age`/`ssB_age` and the five §3.2 sites read them; the Social Security tab's claim dates at its sliders' ages
+(its claiming tables, the draw comparison's three months) and `spousalTopUpAtAges` call the helper; `_ssDobS` reads the same day test. The
+Field Manual's Social Security entry and §13; METHODOLOGY *A claim at 62 (v6.50)*; the four version sites.
+
+**8.3 Decided at the build, not in the scope.**
+- **A date of birth stored without a day** (the guided setup's "YYYY-06"; a fallback date) is read as a day after the 2nd, so a claim at 62
+  moves to the month after. The scope's §2.1 named only a stored day of 3 or more. This takes the project's conservative default and the
+  rule v6.47's `_ssDobS` already applies (a missing day is never read as the 1st); stated in the Field Manual and METHODOLOGY.
+- **Only a whole-number 62 moves.** A claim age stored as text or with a fraction behaves as before — and was found broken before this
+  release (filed **D-80**).
+
+**8.4 Found against §1.** §1 said that under DM-1 (a) a spousal top-up would stay 0.21% low. It does not. v6.47's `spousalTopUpFor`
+counts the reduction from the top-up's own start month, so a top-up that starts with a claim that moves is reduced for 59 months — exact.
+No line of the spousal rule changed. Measured: $1,073 from May 2029 → $1,079 from June 2029 (½ × $3,300 × 156/240 → × 157/240).
+
+**8.5 Tests and counts.** From the full suite run from the packaged copies (2026-12-18): **12,159 app checks across 112 app suites, 0 failed,
+0 DIED** — 6,647 current-leg, 5,029 prior-leg (v6.49), 235 and 238 in the two attribution runs, MC parity 10/10; tooling `t21` 64,
+`domdiff` 32, `sets` 12 + 12; GRAND **12,279**. `t113` 34 on v6.50 and 6 on v6.49; no suite needed re-gating (§4's lead — the fixtures that
+claim at 62 — were all born on the 1st). `smoke_built` 22 of 22. Source `3ac609e877ecb17c8965677a2dd4bd1a`, built `28569c1534eeb1b6d249cc77db440745`.
+
+**8.6 Controls.** `qa/tools/controls_v650_claim62.py` (C0, K1–K12).
+- **First pass, before the review: 10 of 11.** **K5** (the rule applied at every claim age) turned B-1 red but not B-2. B-2's only check
+  above 62 was a birthday on the 1st, which the mutation also leaves alone. `t113` B-2 gained the 3rd at 63 and at 70; re-run, K5 fired.
+- **After the review's fixes:** K6 widened to both spouses, and K11 and K12 added. Re-run in full on a copy of the run folder: **13 of 13 as expected** —
+  C0 silent, K1–K12 each firing its named checks; files restored and hash-checked.
+
+**8.7 The review.** An agent that had not seen the build reviewed it read-only: the source diff, `t113`, the controls, the documents and
+the draft CHANGELOG. It ran no suite. **No blocker.** It found the rule right for every day and month (29 February and December included)
+and the census complete for claim dates, and it confirmed §8.4. Its findings:
+- **F1, taken.** The Field Manual said the claiming grid moves; it counts whole years.
+- **F2, taken.** Three month counts on the Social Security tab counted from the birth month at 62: both breakevens and the cumulative table.
+  The census of §3 could not see them, because they are age arithmetic rather than a date field or a year difference. They now count from
+  the claim's month (`_lateA`, `_lateB`), and `t113` E-1b and E-8 hold them.
+- **F3 and F4, disclosed.** F3 is the grid's December cell; F4 is a date of birth read from the plan's text.
+- **F5 and F9, wording.**
+- **F6, the review packet's stale `t113`.** The shipped copy is the workspace's.
+- **F7, partly taken.** E-8, E-9, K11 and K12 were added. A Backtest render and §B's single-plan and placeholder cases were not.
+- **F8, filed with D-80.**
+
+After the fixes the source is `3ac609e877ecb17c8965677a2dd4bd1a`. The controls were re-run in full (§8.6), and the suite was run from the packaged copies (§8.5).
