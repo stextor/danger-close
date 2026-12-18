@@ -3905,3 +3905,59 @@ this release are deferred to the 2027 state refresh (MissingFeatures D-18).
 Every suite with a pin on a figure for 2027 or later is re-derived on the v6.49 leg from models with the 2027 tables typed in. Those models
 are `qa/tables_v649.mjs`, `tools/fed_oracle_v630.mjs`'s 2027 table and `tools/sim_ledger.mjs`'s `v649` mode. The v6.48 leg keeps its
 assertions.
+
+## A claim at 62 (v6.50)
+
+`docs/SCOPE_D78_CLAIM_AT_62.md`, DM-1 to DM-3 (a) (Steve, 2026-11-16: *"D-78 as recommended"*; the build, 2026-12-18: *"start D-78"*).
+MissingFeatures **D-78** closed.
+
+**What SSA pays.** A claim between 62 and full retirement age begins with the first month the claimant meets every requirement **throughout**
+(20 CFR 404.311(a); section 202(a) of the Act as amended by P.L. 97-35, SSR 83-42a). A person reaches an age on the day before the birthday
+(20 CFR 404.102), so someone born on the 1st or 2nd is 62 throughout the month of the 62nd birthday and can be paid for it; *"Birth on any
+other day of the month would preclude entitlement for the month in which the birth occurs"* (POMS RS 00201.001 §C, TN 9 (04-26), re-read
+2026-12-18). The same rule governs a spouse's benefit at 62 (POMS RS 00202.010 §B.3, TN 29 (08-23)). So a claim at 62 starts in the birth month
+for a birthday on the 1st or 2nd, and in the month after it for any other — for a December birthday, January of the next year. At 63 and
+later the age is held throughout the birth month whatever the day, so the rule moves nothing there.
+
+**What the model pays.** One helper, `ssClaimDate`, builds every claim date: the timeline's two (which every engine reads — Engines A to D,
+the Roth ladder, both Monte Carlo engines, Backtest, What Breaks, the Income, Social Security and Exit Plan tabs, the events and Ask AI) and
+the Social Security tab's own at its sliders' ages (its claiming tables, its draw comparison, the spousal top-up it shows there, and the
+months its breakeven and cumulative figures count — a claim at 62 that starts the month after collects one month fewer before 67, and
+before each later age). A claim
+at 62 on a birthday after the 2nd starts the month after the birth month; every other claim starts in the birth month, as through v6.49.
+A date of birth stored without a day — the guided setup saves the month and year; a date read from the plan's own text, and the placeholder
+used when none is entered, count as stored without one — is read as a day after the 2nd, the conservative reading, as the spousal rule
+(v6.47) already reads it for full retirement age. (A date read from the plan's text is written in full, with its day, the first time
+My Data is saved, and counts as stored from then; the guided setup's month-only date stays month-only.) The timeline now carries each spouse's claim age, so no screen takes a
+claim age as the claim date's year less the birth year, which would read 63 for a December birthday claiming at 62.
+
+**Decided.** DM-1 (a): the month moves and the benefit the plan holds does not. Where the plan's benefit at 62 is the Social Security tab's
+own figure, that figure counts 62 as 60 months before 67; for a claim that starts the month after, SSA's reduction is 59 months, so the
+model's own benefit runs up to 0.42% of the benefit at 67 low (conservative). A spousal top-up is not affected by this: its reduction is
+counted from its start month by the v6.47 rule, so a top-up starting with a claim that moves is reduced for 59 months, exactly. DM-2 (a): a
+birthday on the 1st claiming at 63 to 70 stays in the birth month (SSA's earliest is the month before; one month later is conservative).
+
+**Where it moves.** Readers by the month (Engines A, B and D, the Roth ladder, the Monte Carlo's quarter share, the Income and Social
+Security tabs, What Breaks) pay one month less of the benefit at 62, once, in the claim year; readers by the year (Engine C, Backtest, the
+Social Security tab's claiming grid) move only for a December birthday, whose claim year becomes the next year. In that grid's cell for a
+December birthday claiming at 62, the own benefit is still counted from the birth year + 62 (whole years), while a spousal top-up starting
+with it is counted from the next year: conservative, and the grid's only inconsistency. **The example cannot show it**: both dates of birth are the 1st and
+neither spouse claims at 62 (spouse A at 67, spouse B at 63); the boundary census row `ss_claim_62_day` records that.
+
+**Measured** (BASE scenario, $70,000 a year of Roth conversions, v6.49 against v6.50 on the same plans; the 30-year Monte Carlo
+at 4,000 seeded runs):
+
+| The example, with | Claim | Spouse's 2029 Social Security (Engine D) | Lifetime tax, today's $ | Withdrawal tab's last balance | 30-year success |
+|---|---|---|---|---|---|
+| spouse A at 62 ($2,200), born 15 May 1967 | May → June 2029 | $19,087 → $16,701 | $185,253 → $184,974 | $1,421,871 → $1,415,999 | 78.65% → 78.45% |
+| spouse A at 62, born 15 December 1967 | December 2029 → January 2030 | $2,386 → $0 | $183,254 → $182,964 | $1,380,476 → $1,374,545 | 77.43% → 77.23% |
+| spouse B with no benefit of her own at 62, born 15 May 1967, after spouse A filed at 62 | top-up $1,073 from May → $1,079 from June 2029 | $9,309 → $8,191 | $185,815 → $185,768 | $1,336,713 → $1,336,422 | 75.13% → 75.13% |
+
+One month of the benefit, once. Where the claim crosses into the next year, Engine C (whole years) also leaves that year's Social Security
+out of its MAGI. The top-up rises $6 a month because it is reduced for 59 months, not 60. Nothing else moves: the example and every fixture
+household are bit-identical to v6.49 (`t113` §D).
+
+**Found, filed, not changed (D-80).** A claim age stored as text (`"65"`, from a backup written outside My Data) makes a claim date's year a
+string, and no engine ever pays that benefit; a claim age with a fraction (65.4) starts in the next whole year. Both pre-date this release,
+and the engines behave as before; `ssClaimDate` moves only a whole-number 62. The five screens that now read the plan's claim age show
+`"65"` as 65 and 65.4 as 65.4, where v6.49 printed the claim date's year less the birth year (194501 and 65.40000000000009).

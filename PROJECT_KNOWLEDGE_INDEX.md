@@ -25,15 +25,19 @@ The operational half — sections §A–§N — lives here as **`OPERATIONS.md`*
 
 | Field | Value |
 |---|---|
-| Version | **v6.49** |
-| Source file in knowledge | `DangerClose-v6_49.jsx` |
-| Source md5 | `f9d223cbd36b67272c417bba4fb8170e` |
-| Built `index.html` md5 | `55c4513bf0eb58827b01af5bbcabdb9f` |
-| Shipped | 2026-12-07 |
+| Version | **v6.50** |
+| Source file in knowledge | `DangerClose-v6_50.jsx` |
+| Source md5 | `3ac609e877ecb17c8965677a2dd4bd1a` |
+| Built `index.html` md5 | `28569c1534eeb1b6d249cc77db440745` |
+| Shipped | 2026-12-18 |
 
-> ⚠ **v6.49 SHIPPED (2026-12-07) — the 2027 tax figures.** Source `f9d223cb…` · built `55c4513b…`.
+> ⚠ **v6.50 SHIPPED (2026-12-18) — a claim at 62 starts the month after the birth month, for most birthdays (D-78).** Source `3ac609e8…` · built `28569c15…`.
+> A MODELLING release for a narrow set of plans (`docs/SCOPE_D78_CLAIM_AT_62.md`, DM-1 to DM-3 (a); retired — FULFILLED, §8 the build record; Steve, 2026-12-18: *"start D-78"*). One helper, `ssClaimDate`, builds every claim date: a claim at 62 on a birthday after the 2nd (or a date of birth with no day) starts the month after the birth month, December into January; the timeline carries the claim ages. The example and every fixture are bit-identical to v6.49. MissingFeatures D-78 closed, **D-80 filed** (a claim age stored as text or with a fraction).
+> New suite `t113` (both legs); `controls_v650_claim62.py` new; census row `ss_claim_62_day` (`t29` B-42, C-d78); `v650` registered; `package_check`'s open-scope list loses SCOPE_D78. `METHODOLOGY.md` gains *A claim at 62 (v6.50)*. `TESTING.md`'s v6.47 per-suite line moved to the archive. **Rotation:** `DangerClose-v6_49.jsx` leaves the pool; `DangerClose-v6_50.jsx` arrives; the pool stays 16.
+>
+> *(**v6.49 SHIPPED (2026-12-07) — the 2027 tax figures.** Source `f9d223cb…` · built `55c4513b…`.
 > A DATA release on v6.33's year-keyed tables (`docs/SCOPE_TY2027_REFRESH_V633_V634.md`, DT-1 to DT-8 (a), DT-2 revised; retired — FULFILLED, §9 the build record; Steve, 2026-12-07: *"yes"*). Each table gains 2027's entry, every figure read at its primary source on 2026-12-07: IRS Rev. Proc. 2026-35, IRS Notice 2026-66 (§402(g) $25,500, QCD $114,000), SSA's $192,300 wage base, CMS's 2027 IRMAA tiers and surcharges (17 Nov 2026), Rev. Proc. 2026-26's ACA percentages. A 2026 row does not move; a 2027 row reads 2027's table; later rows index from 2027. Copy reads the tables (DT-4); the Verify tab checks 2027's tables under *(2027)* labels (116 rows). **DT-5's five state corrections deferred** to D-18's 2027 state refresh (Steve: *"Defer them (Recommended)"*).
-> New suite `t99` (both legs) and `qa/tables_v649.mjs` (the typed tables); `fed_oracle_v630.mjs` and `sim_ledger.mjs` gain the 2027 table; `controls_v649_ty2027.py` new; 32 suites re-gated and `domdiff`; `validation/check_constants.mjs` gains its 2027 checks; `v649` registered. `METHODOLOGY.md` gains *The 2027 tax figures (v6.49)*. `TESTING.md`'s v6.46 per-suite line moved to the archive. **Rotation:** the pool loses `DangerClose-v6_48.jsx` and gains `DangerClose-v6_49.jsx`; **the pool stays 16**.
+> New suite `t99` (both legs) and `qa/tables_v649.mjs` (the typed tables); `fed_oracle_v630.mjs` and `sim_ledger.mjs` gain the 2027 table; `controls_v649_ty2027.py` new; 32 suites re-gated and `domdiff`; `validation/check_constants.mjs` gains its 2027 checks; `v649` registered. `METHODOLOGY.md` gains *The 2027 tax figures (v6.49)*. `TESTING.md`'s v6.46 per-suite line moved to the archive. **Rotation:** the pool loses `DangerClose-v6_48.jsx` and gains `DangerClose-v6_49.jsx`; **the pool stays 16**.)*
 >
 > *(**v6.48 SHIPPED (2026-11-06) — the Roth ladder's starting-balance cards and its RATE column (F-34, F-35).** Source `9d4df854…` · built `936186ee…`.
 > A PRESENTATION release on one tab (`docs/SCOPE_F34_F35_V648.md`, DR-1 to DR-3 (a), Steve: *"Go ahead with v6.48 and move the tax figures to v6.49"*; on F-34, after the census found it wider than registered, *"Ladder's start (Recommended)"*; build record §5, which includes the independent build review). Through v6.47 the Roth tab's cards read *"Traditional bal (now)"* / *"Roth bal (now)"* and printed today's holdings plus the planned contributions, not carried — neither today's balance nor the ladder's start (the example: $1,398,600 shown; the ladder starts from $1,499,680 in 2029's dollars). From v6.48 they read *"… at retirement (2029)"*, print the ladder's carried start, and say what it is. The RATE column read 10% in a year with $0 of taxable income; it reads 0%. No engine changed. UsabilityFlaws **F-34** and **F-35 closed**. The 2027 tax figures become v6.49 (the TY2027 scope renumbered a fifteenth time, with its §8: every 2027 figure published by 2026-11-06 read at its primary source and staged; v6.49 waits on CMS's 2027 IRMAA figures and the IRS retirement-plan notice — the §402(g) and QCD limits).
@@ -144,12 +148,12 @@ or a reason here (OPERATIONS §I).
 
 | Pool file | md5 | Repo path |
 |---|---|---|
-| `CHANGELOG.md` | `80d4ad86256ae10af4e276bc074dbf2d` | `CHANGELOG.md` |
-| `METHODOLOGY.md` | `7526966bf9f2e31ca80c80d7847568d5` | `METHODOLOGY.md` |
-| `MissingFeatures.md` | `8003e49aeaf4a2e2ed607cd12a6dfdb3` | `docs/MissingFeatures.md` |
+| `CHANGELOG.md` | `1d01a098d69a6d3d6ae7d88e07b471e3` | `CHANGELOG.md` |
+| `METHODOLOGY.md` | `749d0f43550b4e239b2fd4e7c13a3809` | `METHODOLOGY.md` |
+| `MissingFeatures.md` | `0f38fd570349ee939772325887f01120` | `docs/MissingFeatures.md` |
 | `OPERATIONS.md` | `4bd40e0844c9c91e6de4e66c75f5c187` | `docs/OPERATIONS.md` — **rolled 2026-10-31 at the v6.40 ship:** §G's *fifth place* paragraph says `t45`'s §S gates are version comparisons, not lists, and why. *(Previously `7675168d93…`.)* Before that, **rolled 2026-10-27 at the v6.34 ship:** §C4's *An unedited Save & Apply* trap keeps only the as-of move (D-58 closed) and names the save's other normalisations. *(Previously `a127f4a4ff…`.)* Before that, **rolled 2026-10-27 at the v6.33 ship:** §I's *Annual data refreshes* row names the year-keyed tables (a new year's entry, nothing bumped by hand) and §C's OBBBA bullet says `TAX_CONSTANTS_YEAR` is read from `FED_TABLES`. *(Previously `0468ef1e62…`.)* Before that, **rolled 2026-09-09** at the run-folder ops package: §B gained the `mk_runfolder.sh` pointer, and §D gained **D1** (the named existence-only assertion class) and **D2** (the `t29` F-6a/F-6b defect pin). *(Previously `f33c2e0cfd…`.)* |
 | `README.md` | `2757b43ee6b39d0f34496c1cf639d688` | `README.md` |
-| `TESTING.md` | `47bef6f11e04840e4d041735a47f57f0` | `TESTING.md` |
+| `TESTING.md` | `271c2f6a000099c31ad8241fcdf6d761` | `TESTING.md` |
 | `index.html` | `247816be583271d50cf13e0a02e18cdf` | `src/index.html` — the **Vite entry template**, **restored to the pool 2026-08-20** after being found absent (see the build-scaffold row below). ⚠ **Not the built app.** The published single-file `index.html` is repo-only output and never enters the pool; its md5 is in the Current build table and is different by construction |
 | `main.jsx` | `d9eca7b469a3fb7ec1c5325fd4bf8145` | `src/main.jsx` |
 | `package.json` | `9ee8d745bc9f32d6e8fa02e623603423` | `package.json` — The pinned toolchain, and a **build input** rather than a suite file — given a row 2026-08-23 for a measured reason: `npm i <pkg>` in a run folder rewrites it with resolved versions, so it drifts as a side effect of setting the folder up. That is why OPERATIONS §N3a installs jsdom with `--no-save`, and it is the drift `package_check`'s new G-1 caught on its first real use |
@@ -159,11 +163,13 @@ or a reason here (OPERATIONS §I).
 
 | Field | Value |
 |---|---|
-| Version | **v6.48** |
-| Source file in knowledge | — **not pooled**: repo history, commit `389717c`, found by this md5 |
-| Source md5 | `9d4df8545dc2ea58a04559b71fa91ee2` |
-| Built `index.html` md5 | `936186ee3cdee636a4f1c101fa35f8ba` |
+| Version | **v6.49** |
+| Source file in knowledge | — **not pooled**: repo history, commit `9c32c72`, found by this md5 |
+| Source md5 | `f9d223cbd36b67272c417bba4fb8170e` |
+| Built `index.html` md5 | `55c4513bf0eb58827b01af5bbcabdb9f` |
 
+> **Rolled 2026-12-18 at the v6.50 ship.** The pair is now **v6.49 prior / v6.50 current**; both tables rolled in one edit (K-7, which counts 650 − 1 = 649). Commit `9c32c72` carries the v6.49 source (`mk_runfolder.sh` resolved it by md5 at this build; the v6.49 upload landed as eight commits, `bbb32ed` to `9c32c72` — the first seven carry v6.49's page beside v6.48's source — and `5b018c1` set the control script's executable bit).
+>
 > **Rolled 2026-12-07 at the v6.49 ship.** The pair is now **v6.48 prior / v6.49 current**; both tables rolled in one edit (K-7, which counts 649 − 1 = 648). Commit `389717c` carries the v6.48 source (`mk_runfolder.sh` resolved it by md5 at this build; the v6.48 upload landed as six commits, `0576cec` to `389717c`, and `4e025b4` set the control script's executable bit).
 >
 > **Rolled 2026-11-06 at the v6.48 ship.** The pair is now **v6.47 prior / v6.48 current**; both tables rolled in one edit (K-7, which counts 648 − 1 = 647). Commit `f337904` carries the v6.47 source (`mk_runfolder.sh` resolved it by md5 at this build; the v6.47 upload landed as six commits, `0d13120` to `f337904`, and `8647e9b` set the control script's executable bit).
@@ -717,6 +723,21 @@ retired and superseded. They get no row because there is no file. Checked 2026-0
 committed tree, so the next sweep does not re-open them.
 
 ## Retirement list (delete-first; nothing replaces these)
+
+### At the v6.50 ship (2026-12-18) — DELETE THESE FIRST
+
+**Rotation:** delete `DangerClose-v6_49.jsx`; `DangerClose-v6_50.jsx` arrives. **Pool stays 16** documents. Count from the Projects listing (OPERATIONS §I, no-mount note).
+
+| Delete | Because |
+|---|---|
+| `DangerClose-v6_49.jsx` | **rotated out** — v6.49 is read from the repo's history (commit `9c32c72`) |
+| `CHANGELOG.md` | replaced — the v6.50 entry |
+| `PROJECT_KNOWLEDGE_INDEX.md` | replaced — this edit; both build tables rolled; `METHODOLOGY.md`'s, `MissingFeatures.md`'s, `TESTING.md`'s and `CHANGELOG.md`'s rows rolled (CHANGELOG last) |
+| `METHODOLOGY.md` | replaced — the new section *A claim at 62 (v6.50)* |
+| `MissingFeatures.md` | replaced — D-78 closed; D-80 filed |
+| `TESTING.md` | replaced — the v6.50 per-suite line and Current-build line, v6.47's moved to the archive; `t113`'s and `dom_entry_v650.jsx`'s entries; the census row's note |
+
+**Arriving new:** `DangerClose-v6_50.jsx`. **Not changed, stays:** `OPERATIONS.md`, `UsabilityFlaws.md`, `FlawsToFix-v5_73-Phase2.md`, `ARCHITECTUREIssues.md`, `README.md`, the four scaffold files, `SCOPE_STANDING_AUDIT.md`. **Repo-only:** `src/DangerClose.jsx`, the built `index.html`, the suite (`qa/`), `docs/SCOPE_D78_CLAIM_AT_62.md` (retired — FULFILLED) and the TESTING archive.
 
 ### At the v6.49 ship (2026-12-07) — DELETE THESE FIRST
 

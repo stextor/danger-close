@@ -1,5 +1,123 @@
 # Changelog
 
+## v6.50 — a claim at 62 starts the month after the birth month, for most birthdays (D-78)
+
+**A modelling release, for one narrow set of plans.** Scoped in `docs/SCOPE_D78_CLAIM_AT_62.md` (DM-1 to DM-3 (a); retired by this release).
+Steve, 2026-11-16: *"D-78 as recommended"*; the build, 2026-12-18: *"start D-78"*. Built on v6.49 (source `f9d223cb…`).
+
+**What was wrong (v6.49).** Every claim date was built as the birth month of the claim year, whatever the day of birth. SSA pays a claim at 62
+only for months the claimant is 62 *throughout*: the birth month for someone born on the 1st or 2nd, and the month after it for anyone else
+(POMS RS 00201.001 §C; for a spouse, RS 00202.010 §B.3; 20 CFR 404.311(a); SSR 83-42a — re-read at the build). For most birthdays, then,
+every projection paid a claim at 62 one month early, together with a spousal top-up starting with it. A December birthday's first month is
+January of the next year, which the whole-year readers (Engine C, Backtest) also missed. The example could not show it: both its dates of
+birth are the 1st, and neither spouse claims at 62.
+
+**What changed.**
+- **One helper, `ssClaimDate`, builds every claim date:** the timeline's two, which every engine reads, and the Social Security tab's own, at
+  its sliders' ages (its claiming tables, its draw comparison, the spousal top-up it shows, and the months its breakeven and cumulative
+  figures count). A claim at 62 on a birthday after the 2nd
+  starts the month after the birth month. Every other claim starts in the birth month, as before (DM-2 (a): a birthday on the 1st at 63–70
+  stays in the birth month).
+- **A date of birth stored without a day** (the guided setup saves the month only; a date read from the plan's text; the placeholder) is read
+  the later way. This is the conservative reading,
+  and the same one v6.47's spousal rule makes for full retirement age.
+- **The benefit the plan holds does not change** (DM-1 (a)). The Social Security tab's own figure at 62 counts 60 months before 67, so for a
+  claim that starts the month after, it runs up to 0.42% of the benefit at 67 below SSA's (conservative).
+- ⚠ **One consequence the scope did not predict.** A spousal top-up that starts with a claim that moves is reduced for 59 months, not 60,
+  because v6.47's rule counts the reduction from the top-up's own start month. So it is exact, a little higher than the scope expected
+  (§1 said it would stay 0.21% low). No code in the spousal rule changed.
+- **No claim age is read as a year difference.** The timeline now carries each spouse's claim age (`ssA_age`, `ssB_age`). Five sites read
+  them instead of a claim date's year less the birth year (the Exit Plan's two, the claiming grid's two and spouse B's breakeven block), which
+  would have read 63 for a December birthday claiming at 62.
+- **Copy:** the Field Manual's Social Security entry states the rule, and §13 has a v6.50 note. METHODOLOGY has a new section. The four
+  version sites read v6.50.
+
+**Measured** (v6.49 → v6.50, BASE scenario, $70,000 a year of conversions; 30-year Monte Carlo, 4,000 seeded runs; METHODOLOGY has the table):
+
+| Plan | Before → after |
+|---|---|
+| The example with spouse A claiming $2,200 at 62, born 15 May 1967 | claim May → June 2029; his 2029 Social Security $19,087 → $16,701; lifetime tax $185,253 → $184,974 (today's dollars); success 78.65% → 78.45% |
+| The same, born 15 December 1967 | claim December 2029 → January 2030; 2029's $2,386 → $0; success 77.43% → 77.23% |
+| Spouse B with no benefit of her own at 62, born 15 May 1967 | her top-up $1,073 from May → $1,079 from June 2029; success unchanged (75.13%) |
+
+**Fixed during the build** (found by the build review):
+- **The Field Manual said too much.** It said every projection and the tab's claim dates, sliders *and grid* pay a claim at 62 from the new
+  month. The claiming grid, like the IRMAA tab and Backtest, counts whole years, so it moves only when the claim crosses into January. The
+  Field Manual's paragraph and its §13 note now name the month-counting readers and the whole-year readers separately.
+- **Three month counts on the Social Security tab still counted from the birth month at 62.** These were spouse A's breakeven (*"$X/mo ×
+  60 months"*), spouse B's breakeven, and the cumulative-benefit table. For a claim at 62 that starts the month after, each counted one month
+  too many. Its comment said the claim month and birth year *"cancel out"*. Each now counts from the claim's own month: 59 months to 67, and
+  155 to 75 ($2,310 × 155 = $358,050, where v6.49 showed $360K). These were display figures, which no engine reads. The scope's census
+  (date fields and year differences) could not see them.
+- **The tests reached further.** `t113` gained spouse B's claiming table and breakeven, the tab's spousal top-up month (E-8, E-9), and the
+  tab's breakeven and cumulative counts (E-1b). Two controls were added (K11, K12), and K6 now covers both spouses.
+
+**What did not move.** The example and every fixture household: none claims at 62. Their claim dates, Engines A–D, the Monte Carlo's tax
+schedule, What Breaks' tax and both Monte Carlo engines are bit-identical to v6.49 at $0 and $70,000, and so is the text of the Social
+Security, Income and Exit Plan tabs (`t113` §D). MC parity: no intended difference.
+
+**Tests.**
+- **`t113_claim_at_62.mjs` (new, both legs).** The v6.49 leg pins each defect as `[KNOWN DEFECT 2026-12-18, D-78 — flips at v6.50]`.
+  - **§A:** the source, by AST.
+  - **§B:** the timeline's claim dates against a calendar oracle written in the suite (an age is attained the day before the birthday; 62
+    throughout the month), on every day of every month of two birth years, a date with no day, ages 62–70, both spouses.
+  - **§C:** twin plans — the 2nd and the 3rd; a December pair; a spousal pair against `tools/spousal_oracle.mjs`.
+  - **§D:** bit-identity to v6.49 (above).
+  - **§E:** rendered — the Social Security tab, the Income tab, the Exit Plan (age 62 for December) and Ask AI's claim start.
+  - **§F:** the copy.
+- **Census row `ss_claim_62_day`** in `tools/boundaries.mjs`: the example ON (degenerate), `t29` B-42; C-d78-1 to C-d78-3.
+- **Registered.** `v650` by an AST registration (343 array entries, 184 gate extensions). By hand: `t1`'s and `t4`'s version maps, `t33`
+  PINS (values unchanged), `t93`'s prior map, and `t45`/`t47`/`t48`. `runsuite.sh` lists `t113`; `qa-baseline/dom_entry_v650.jsx` is new.
+  No suite needed re-gating. The example and every fixture claim at 63 or later, or were born on the 1st, so the change cannot reach
+  them; `t29` gains its census rows.
+
+**Counts**, from the full suite run from the packaged copies:
+- **12,159 app checks across 112 app suites, 0 failed, 0 DIED**: 6,647 current-leg, 5,029 prior-leg (v6.49), 235 and 238 in the two attribution runs, MC parity 10/10 (no intended difference).
+- Tooling: `t21` 64, `domdiff` 32, `sets` 12 + 12. GRAND **12,279**, 0 failed.
+- Against v6.49, the current leg (+38):
+  - `t113` new (34; 6 on the v6.49 leg);
+  - `t29` 168 → 173 (A-3's row, B-42, C-d78-1 to C-d78-3);
+  - `t22` 86 → 89: the v6.49 → v6.50 pair crosses no table year, so group F is back on its nine byte-identity checks (v6.49's pair took the six of its declared boundary);
+  - `t99` 84 → 80: its §H compares with v6.48's module and runs only where `app_v648.mjs` is in the folder; a v6.49 → v6.50 folder has none (it prints its skip).
+  - Every other current-leg count is unchanged. The prior leg's +46 is `t99`'s v6.49 leg (80, against 46 on v6.48's), `t113`'s 6, `t29`'s +5 and `t78`'s B-1g (+1). Per-suite figures are on `TESTING.md`'s v6.50 line.
+
+**Controls.** `qa/tools/controls_v650_claim62.py`, run on a copy of the run folder: **13 of 13 as expected**. C0 was silent; K1–K12 each fired its named checks: the day ignored; the day rule at the 1st only; December not rolled; a date without a day read as the 1st; the rule at every age; the tab's claim dates, its spouse-B top-up, and its breakeven and cumulative counts from the birth month; the Exit Plan's year difference; the tab's top-up; §13's note removed; and spouse B's timeline date. Every file was restored and hash-checked. In the first pass, before the review, K5 fired only partly: B-2's one case above 62 was a birthday on the 1st. B-2 gained the 3rd at 63 and at 70.
+
+**The review.** An agent that had not seen the build read the source diff, the suite, the controls and the documents. It was read-only and
+ran no suite. It found the rule right for every day of every month, 29 February and December included, and the census complete: every
+remaining claim-date reader handles the later month and the January roll. It confirmed the top-up's 59 months as SSA's answer, and recomputed
+every figure in the copy.
+
+What it found, and what became of each:
+- **Taken:**
+  - the Field Manual's sentence (above);
+  - the tab's three month counts (above);
+  - the missing behaviour checks for spouse B's dates and the tab's top-up month (above);
+  - two wording points, in this entry and in D-80;
+  - a stale copy of `t113` in its review packet. The shipped file is the workspace's.
+- **Disclosed:**
+  - the claiming grid's December cell;
+  - the date of birth read from the plan's text.
+- **Filed with D-80:** the Income tab's spouse-B fallback age.
+- **Not done:**
+  - a Backtest check for the December year shift. Backtest reads only the timeline's claim year, which §B pins, but no test renders it;
+  - §B cases for a single plan's mirror and for the placeholder date of birth.
+
+**Disclosed, not changed.**
+- **The own benefit at 62** (DM-1 (a), above).
+- **A birthday on the 1st at 63–70** stays in the birth month (DM-2 (a)): SSA's earliest month is the one before.
+- **The claiming grid's December cell.** In the grid, a December birthday claiming at 62 still has its own benefit counted from the birth year
+  + 62, a whole-year reading. A spousal top-up starting with it is counted from the next year. This is conservative, and disclosed in
+  METHODOLOGY.
+- **A date of birth read from the plan's own text** counts as stored without a day until My Data is first saved, which writes it with its
+  day. A birthday on the 1st or 2nd read that way claiming at 62 is therefore paid a month later than SSA would until then. This is the same
+  reading v6.47's spousal rule makes.
+- **Found, filed, not fixed: D-80.** A claim age stored as text (`"65"`, which only a backup written outside My Data can carry) is never paid
+  by any engine. One with a fraction (65.4) starts in the next whole year. Both pre-date this release, and the engines behave as before. The
+  five screens that now read the plan's claim age show 65 and 65.4, where v6.49 printed 194501 and 65.40000000000009.
+
+**Provenance.** Source `3ac609e877ecb17c8965677a2dd4bd1a` · built `index.html` `28569c1534eeb1b6d249cc77db440745` (vite 5.4.21, `npm ci`) · `smoke_built` 22 of 22 on the packaged page.
+
 ## v6.49 — the 2027 tax figures
 
 **A data release on v6.33's year-keyed tables.** Scoped in `docs/SCOPE_TY2027_REFRESH_V633_V634.md` (DT-1 to DT-8 (a), DT-2 revised;
