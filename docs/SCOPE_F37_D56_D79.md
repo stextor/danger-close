@@ -1,8 +1,10 @@
 # SCOPE — the Roth tab's rules text (F-37, D-56's 5-year lines) and Backtest's pension (D-79)
 
+> ☑ **RETIRED — FULFILLED AT v6.51 (2026-12-18).** Built as decided (DN-1 to DN-5 (a)); §8 is the build record. Kept in the repo as the record of the decisions.
+
 | Field | Value |
 |---|---|
-| Status | **OPEN — decided, not built.** DN-1 to DN-5 all (a) (Steve, 2026-11-16: *"As recommended"*). Builds after v6.49 and D-78. |
+| Status | **RETIRED — FULFILLED AT v6.51** (2026-12-18; Steve: *"Let's do F-37 + D-56's 5-year lines + D-79"*). Decided 2026-11-16: DN-1 to DN-5 all (a) (*"As recommended"*). §8 the build record. |
 | Items | UsabilityFlaws **F-37**; MissingFeatures **D-56** (its *"Roth 401K 5-year rule: satisfied / Roth IRA 5-year clock: started (example)"* member); MissingFeatures **D-79** |
 | Written against | **v6.48** · source `src/DangerClose.jsx` md5 `9d4df8545dc2ea58a04559b71fa91ee2` · repo `784e3e5` |
 | Build against | a release after v6.49 (the 2027 tax figures); its place in the queue beside D-78 is DN-5. Re-measure on that build. |
@@ -119,7 +121,53 @@ A new suite, both legs (the prior leg pins each item as a dated `[KNOWN DEFECT �
 
 ## §7 · Record
 
+- 2026-12-18: built as v6.51 (Steve: *"Let's do F-37 + D-56's 5-year lines + D-79"*); §8.
+
 - 2026-11-16: decided — DN-1 to DN-5 all (a) (Steve: *"As recommended"*).
 
 - 2026-11-16: written (Steve: *"yes"* to scoping it). Census: acorn walks over the source's strings and over `qa/` (string literals, and every
   regex literal run against the current texts); `census.cjs` for `stateTaxAnnual`. No engine run.
+
+---
+
+## §8 · Build record (v6.51, 2026-12-18)
+
+**Built against** v6.50 (source `3ac609e877ecb17c8965677a2dd4bd1a`, repo `9f7b077`; commit `68907c8` is the first to carry that source).
+
+**8.1 Premise re-checked on v6.50.** By parser and by reading: the header (L11772), the rules box's two state clauses (L11905, L11911), the two
+5-year lines (L11912–11913), the box's RMD line (L11924), Backtest's `annualPen = () => _pen * 12` (L13116) beside What Breaks' `_rbWB`
+(L13357–13358); `stateTaxAnnual` is called only in its definition, `runRothStrategies` and Engine B (`census.cjs`, no kind: 4 hits, none in the
+ladder). §1–§3 held. The size of D-79 re-measured: 4,800 ÷ 1.077994 = $4,452.71 under BULL-LEANING, $347 a year. *(§3 above says $4,452.72 —
+a rounding slip; the $347 stands.)*
+
+**8.2 Built, as decided.** DN-1 (a): the header reads *"Federal tax only (state tax: Taxes tab, and the comparator below)"*; the box's state
+clause ends *"charged on the Taxes tab and by the comparator below; this ladder's tax is federal"* (one constant, `_ST_WHERE`, for both of its
+sentences). DN-2 (a): `_rmdAR`/`_rmdBR` from the timeline's `rmdAgeA`/`rmdAgeB` and birth years; the header names both spouses (one for a
+single plan) and so does the box. DN-3 (a): one 5-year line. DN-4 (a): `_rbBT = planDollarFactor(_retireYr, _tlB.asOfYear)`,
+`annualPen = () => _pen * 12 / _rbBT`. The Field Manual's §13 has a v6.51 note; METHODOLOGY a new section, §2's backtest paragraph and the
+D-56 list line; the four version sites.
+
+**8.3 What the build found that this scope did not.**
+- **Three more suite readers, re-gated** (the §4 census walked the texts this scope changes; these read other things): `t81` E-5 pins
+  Backtest's worst start ($1.40M → $1.39M on the example; on the table-620 fixture the worst start moves from 1957, $1.62M, to 1966, $1.61M);
+  `t109` A-3's allowlist held the box's dead `|| 1963`, which DN-2 removed; `t113` F-2 required the v6.50 note to be §13's first. `t85` D-3c and
+  D-3e, which §4 listed, needed no change: the no-state message is unchanged and their regex still matches.
+- **Backtest's coverage line** (`fullGuar`, shown at ≥ 90% survival: *"Social Security and the pension (≈ $XK/yr) cover about N%"*) still
+  adds the pension at face. §5 put the Income and Monte Carlo tabs' steady-state lines out of scope; this one is the same kind of line, on the
+  tab this release changed, and §5 did not name it. **Not changed — left for Steve** (the build did not widen the decision): disclosed in
+  METHODOLOGY's simplifications list beside the Dashboard's spending floor, the Survivor tab and the Stress tab's survivor sentence, which
+  also add the pension at face. On the example it moves at most the last digit of *"≈ $60K … 62% … 2.1%"*.
+- **A Field Manual sentence** (§ on state tax) said state tax had reached *"v5.84 (Roth ladder)"*; v5.84 changed the strategy comparator.
+  Corrected to name the comparator, since the ladder now says its tax is federal. Found by the build review.
+
+**8.4 Tests, against §4.** `t114` (both legs; the v6.50 leg pins each item `[KNOWN DEFECT 2026-12-18, … — flips at v6.51]`). Departures:
+§C's later plan retires in 2035, six years out, not twelve — a 2041 retirement is past spouse A's first RMD year; §D compares the rendered
+text of seven tabs on the example and a single plan, and adds D-0, every module-level declaration (where every engine lives) identical to
+v6.50's, rather than running Engines A–D and the Monte Carlo engines on every fixture: the diff touches only the component's render code and
+the Field Manual. Controls `qa/tools/controls_v651_rothrules.py`, 11 of 11 as expected (C0 and K1–K10). No census row: the example reaches all
+three items.
+
+**8.5 Review.** An agent that had not seen the build read the diff, the suite, the controls and the documents (read-only, no suite). No
+must-fix. Taken: the METHODOLOGY slips ($4,452.71; the single plan's 2000 start unchanged; a pointer; one table row that was two plans), the
+Field Manual sentence, this record's departures. Left for Steve: the coverage line (8.3).
+
