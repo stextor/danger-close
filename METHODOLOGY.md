@@ -3355,7 +3355,8 @@ law and do not change.
 **What changed.**
 - **Year-keyed tables.** `FED_TABLES` (the federal family; `TAX_CONSTS` is its 2026 entry), `IRMAA_TABLES` (by premium year; `IRMAA_CONSTS` is
   2026's), `WAGE_BASE_TABLES`, and the ACA applicable-percentage table keyed by coverage year (`tableCurrentByCoverageYear`, DT-3 (a)). One
-  rule picks a table for any year, `heldTableYear`. In v6.33 each holds 2026 alone, so no figure changes; v6.34 adds 2027.
+  rule picks a table for any year, `heldTableYear`. In v6.33 each holds 2026 alone, so no figure changes; v6.49 adds 2027 (planned for v6.34;
+  the last 2027 sources published in November 2026 — *The 2027 tax figures (v6.49)*, below).
 - **The five helpers lose their base-year parameter.** `inflateTaxConst(base, yr)`, `inflateWageBase(base, yr)` (through `wageBaseFor(yr)`),
   `seniorExtraFor(filingSingle, ageA, ageB, yr, filerIsA)`, `irmaaThresholdFor(upper, isTopTier, premiumYr)` and
   `irmaaTierFor(magi, uppers, premiumYr)` each index from the table held for the year they are given, so no caller can pass the as-of year
@@ -3407,7 +3408,7 @@ filing status. No engine figure moved; only the drawings did.
   not the year's real figure (OBBBA reset several by more than inflation; 2024's real joint standard deduction was $29,200 against the
   deflated $30,654) — the real 2024 and 2025 tables are not held. Deductions and brackets read slightly high on such a row (**optimistic**, small), exactly as through v6.32.
 - **A year after the newest table is the newest indexed forward**, at the plan's rates — not the figure the IRS, CMS or SSA will publish. The
-  difference shows each autumn, when a year's real figures replace its projection (v6.34 for 2027).
+  difference shows each autumn, when a year's real figures replace its projection (v6.49 for 2027).
 - **The ACA applicable-percentage table is held as published**, never indexed: the IRS re-sets it each year by §36B(b)(3)(A)(ii)'s premium-growth
   adjustment, which the model does not project, so the newest published table stands for every coverage year after it (as through v6.32).
 
@@ -3769,7 +3770,7 @@ fixes full retirement age at 67, so carrying back to 67 is SSA's rule for people
 
 `docs/SCOPE_D77_SPOUSAL_BENEFIT_V647.md`, DL-1 to DL-7 (a) (Steve, 2026-11-05: *"Let's continue with your recommendations"*; DL-5 revised by
 Steve the same day — the IRS had published its 2027 figures, Rev. Proc. 2026-35, but CMS's 2027 IRMAA figures and the 2027 §402(g) limit had
-not, so this is v6.47 and the 2027 tax figures v6.48). MissingFeatures **D-77** closed; UsabilityFlaws **F-36** closed.
+not, so this is v6.47 and the 2027 tax figures v6.48 — in the end v6.49). MissingFeatures **D-77** closed; UsabilityFlaws **F-36** closed.
 
 **What SSA pays.** A spouse entitled to their own retirement benefit is paid it first; if their own benefit at full retirement age (PIA) is
 less than half the other spouse's PIA, SSA adds the **excess**, `½ × PIA_W − PIA_S`, and nothing when the own PIA is at least half (POMS RS
@@ -3832,3 +3833,75 @@ about 6.7% high (optimistic). The family maximum (about 150–180% of the worker
 Divorced-spouse, child-in-care and disability benefits; restricted applications (born before 2 January 1954). SSA's rounding to the dime at
 each step. The breakeven cards and the per-spouse benefit-by-age tables stay on each spouse's own record and say so where a top-up is owed;
 the claiming grid is where the top-up enters the claiming comparison.
+
+## The 2027 tax figures (v6.49)
+
+`docs/SCOPE_TY2027_REFRESH_V633_V634.md`, DT-1 to DT-8 (a), DT-2 revised (Steve, 2026-12-07: *"yes"* to the build). A data release on the
+structure of *The tables index from their own year (v6.33)*, above: each published table gains a 2027 entry, and no rule changes.
+
+**The figures, each read at its primary source on 2026-12-07.**
+
+| Table | 2026 (held since v6.33) | 2027 (from v6.49) | Source of the 2027 figures |
+|---|---|---|---|
+| Standard deduction, single / joint | $16,100 / $32,200 | $16,600 / $33,200 | IRS Rev. Proc. 2026-35 §3.15 |
+| §63(f) extra, unmarried / married (per person) | $2,050 / $1,650 | $2,100 / $1,700 | §3.15 |
+| Bracket tops, single (10%–35%) | 12,400 · 50,400 · 105,700 · 201,775 · 256,225 · 640,600 | 12,800 · 52,025 · 109,125 · 208,325 · 264,550 · 661,375 | §3.01 Table 3 |
+| Bracket tops, joint (10%–35%) | 24,800 · 100,800 · 211,400 · 403,550 · 512,450 · 768,700 | 25,600 · 104,050 · 218,250 · 416,650 · 529,100 · 793,650 | §3.01 Table 1 |
+| LTCG 0% / 15% tops, single; joint | 49,450 / 545,500; 98,900 / 613,700 | 51,050 / 563,200; 102,100 / 633,600 | §3.03 |
+| AMT exemption; phase-out start; 28% break | 90,100 / 140,200; 500,000 / 1,000,000; 244,500 | 93,000 / 144,700; 515,950 / 1,031,900; 252,500 | §3.11 |
+| §402(g) limit; QCD limit | $24,500; $111,000 | $25,500; $114,000 | IRS Notice 2026-66 |
+| Social Security wage base | $184,500 | $192,300 | SSA, *Contribution and Benefit Base* |
+| IRMAA tier tops, single | 109,000 · 137,000 · 171,000 · 205,000 · 500,000 | 112,000 · 141,000 · 177,000 · 212,000 · 500,000 | CMS, 2027 fact sheet (17 Nov 2026) |
+| IRMAA tier tops, joint | 218,000 · 274,000 · 342,000 · 410,000 · 750,000 | 224,000 · 282,000 · 354,000 · 424,000 · 750,000 | same; SSA POMS HI 01101.020 §B agrees |
+| IRMAA surcharge a person a year, tiers 1–5 | 1,150 · 2,880 · 4,620 · 6,360 · 6,940 | 1,190 · 2,990 · 4,790 · 6,590 · 7,190 | derived, below |
+| ACA applicable percentages (coverage year) | 2.10% … 9.96% | 2.15% · 3.23–4.30% · 4.30–6.78% · 6.78–8.66% · 8.66–10.22% · 10.22% | IRS Rev. Proc. 2026-26 §3.01 |
+
+**The surcharges are derived, not published as annual figures.** CMS publishes monthly amounts: Part B totals $293.10 / $418.80 / $544.40 /
+$670.00 / $711.80 on a $209.40 standard premium (so the add-ons are $83.70 / $209.40 / $335.00 / $460.60 / $502.40), and Part D add-ons
+$15.40 / $39.70 / $64.00 / $88.30 / $96.40. The model's figure is (Part B add-on + Part D add-on) × 12, rounded to the nearest $10 — the
+rule that gives the 2026 row exactly from CMS's 2026 monthlies (`t99` A-5 checks that before trusting it for 2027).
+
+**What moves.** A 2026 row reads 2026's table, as before. A 2027 row reads 2027's table. Every later row indexes forward from 2027 instead
+of from 2026, at the rates of *One dollar unit and one inflation clock*: C-CPI-U for the federal family, CPI-U for the IRMAA tiers,
+surcharges and the wage base. IRMAA's top tier is still frozen through 2027 and indexed only from 2028. So the change in a year from 2027
+on is the gap between a published 2027 figure and the model's own projection of it from 2026. At the example's inflation the published figures
+came in above that projection: the deductions, brackets, IRMAA thresholds and wage base each rose by more than one year of it, so tax in
+those years is slightly lower. The surcharges rose by more too, so a year that stays in the same tier bills slightly more IRMAA. The ACA
+percentages rose, so a bridge year's subsidy is slightly smaller.
+
+**What it moved — measured at the build** (v6.48 against v6.49, both as modules; the example as the Taxes and IRMAA tabs open — the drawdown
+series under the opening scenario passed in, as both tabs pass it; lifetime totals in today's dollars):
+
+| The example | Conversions | Lifetime tax | Lifetime IRMAA |
+|---|---|---|---|
+| as shipped (dated 2026-04-18) | $70,000 | $196,347 → $195,235 (**−$1,112**) | $0 → $0 |
+| as shipped | $250,000 | $282,272 → $281,346 (**−$926**) | $24,180 → $24,411 (**+$231**) |
+| dated 2027-01-15 | $70,000 | $188,388 → $187,396 (**−$992**) | $0 → $0 |
+| dated 2027-01-15 | $250,000 | $271,722 → $270,806 (**−$916**) | $22,480 → $22,700 (**+$220**) |
+
+The same figures one at a time, for 2030 (joint, one spouse 65 or older; `projectBracketsAt`, the Withdrawal tab's Bracket column and the Roth
+ladder): standard deduction with the §63(f) extra $37,350 → $37,572; the 12% bracket top $111,221 → $112,018; the IRMAA tier-1 threshold
+for premium year 2032 $256,386 → $256,416. The wage base in 2030 $205,568 → $208,544. One person's tier-1 surcharge in 2032 $1,352.49 →
+$1,362.21. Rows before 2027 do not move (`t99` §H, against v6.48's module).
+
+**Unchanged.** The rule that picks a table (`heldTableYear`), the five helpers and every engine's code. A plan dated 2026 now reads two
+tables: 2026's for a 2026 row and 2027's from 2027. Rows before 2027 are bit-identical to v6.48's (`t99` §H).
+
+**Simplifications, stated.** As at v6.33: a year after the newest table is that table indexed at the plan's rates, not the figure that will
+be published. The ACA table is held as published and is never indexed, so 2027's stands for every coverage year after it. A year before
+every held table is 2026's deflated. **State figures** stay on their TY2026 law (DT-5): the five state corrections that were to ride with
+this release are deferred to the 2027 state refresh (MissingFeatures D-18).
+
+**Tests.** `t99_ty2027.mjs`, both legs (the v6.48 leg asserts that no 2027 table is held and that 2027 is priced from 2026):
+- §A: every 2027 figure, typed in the suite from its document, against the tables. The 2026 tables are unchanged, and the surcharge rule is
+  checked on 2026's row first. Every Verify check passes.
+- §B: the year helpers — 2026 reads 2026, 2027 reads 2027, a later year indexes from 2027, and the top tier stays frozen.
+- §C: IRMAA tier placement at every 2027 threshold ±$1, both filing statuses.
+- §D: the ACA 2027 bands at every edge and at 400% FPL.
+- §E: Engine B's 2027 and 2028 rows to the cent against an independent bracket walk, and Engine C's tier.
+- §F, §G: the copy, the Field Manual and the rendered IRMAA, Taxes and Roth tabs.
+- §H: rows before 2027 bit-identical to v6.48's.
+
+Every suite with a pin on a figure for 2027 or later is re-derived on the v6.49 leg from models with the 2027 tables typed in. Those models
+are `qa/tables_v649.mjs`, `tools/fed_oracle_v630.mjs`'s 2027 table and `tools/sim_ledger.mjs`'s `v649` mode. The v6.48 leg keeps its
+assertions.

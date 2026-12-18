@@ -1,5 +1,139 @@
 # Changelog
 
+## v6.49 — the 2027 tax figures
+
+**A data release on v6.33's year-keyed tables.** Scoped in `docs/SCOPE_TY2027_REFRESH_V633_V634.md` (DT-1 to DT-8 (a), DT-2 revised;
+retired by this release). Steve, 2026-12-07: *"yes"* to the build. Built on v6.48 (source `9d4df854…`). **DT-5's state ride-alongs are
+deferred** (Steve, 2026-12-07: *"Defer them (Recommended)"*): the Montana, Rhode Island, Maine, Nebraska and Vermont TY2026 corrections move
+to the 2027 state refresh (MissingFeatures D-18). v6.49 is federal only.
+
+**What was wrong (v6.48).** The app held each published table for 2026 only, so every year from 2027 priced the 2026 figures indexed one
+year or more at the plan's own rates — not the figures the IRS, CMS and SSA have now published for 2027. From 1 January 2027 a copy on 2026
+figures shows the ⌛ STALE DATA strip.
+
+**What changed.** Each table gains a 2027 entry, every figure typed from its primary source and re-read on 2026-12-07:
+- **Federal** (IRS Rev. Proc. 2026-35): standard deduction $16,600 / $33,200; the §63(f) extra $2,100 unmarried / $1,700 married; both bracket
+  tables; the LTCG 0% / 15% tops ($51,050 / $563,200 single, $102,100 / $633,600 joint); AMT exemptions $93,000 / $144,700, phase-out starts
+  $515,950 / $1,031,900, the 28% break $252,500.
+- **Limits** (IRS Notice 2026-66): §402(g) $25,500; QCD $114,000.
+- **Wage base** (SSA): $192,300.
+- **IRMAA** (CMS, *2027 Medicare Parts A & B Premiums and Deductibles*, 17 Nov 2026 — the same figures as SSA's POMS HI 01101.020 §B):
+  tiers from $112,000 single / $224,000 joint; the top tier stays $500,000 / $750,000 (frozen through 2027); surcharges $1,190 / $2,990 /
+  $4,790 / $6,590 / $7,190 a person a year — (Part B add-on + Part D) × 12, to the nearest $10, the rule that gives 2026's row exactly.
+- **ACA** (IRS Rev. Proc. 2026-26 §3.01): coverage year 2027's applicable percentages, 2.15% to 10.22%.
+
+A 2026 row does not move. A 2027 row reads 2027's table; every later row indexes from 2027 instead of from 2026. `TAX_CONSTANTS_YEAR` (the
+year the staleness strip keys on) is 2027, read from the table.
+
+**Copy from the tables (DT-4).** The Roth tab's rules box (*"$33,200 (2027) + $1,700 per spouse"*), the Taxes tab's method note (each year's
+Rev. Proc., the AMT phase-out start of the newest table), the QCD panel and its slider (*"2027 cap: $114K"*), the IRMAA tab's tier table and
+footnote (*"2027 IRMAA TIERS"*), and My Data's §402(g) note (the limit of the plan's own year, with its notice) read the tables, so the 2028
+refresh edits only the tables. **The Verify tab** checks 2027's tables under their own *(2027)* labels — 38 rows; 116 in all, every one passing
+(DT-6). **Field Manual:** the Verify sentence, the blind / 65+ extra, *Data vintages* (with a new ACA row), the glossary's QCD cap, §13's v6.49
+note; the four version sites read v6.49.
+
+**Fixed during the build.**
+- **The Verify tab scrolled sideways on a phone.** On a 390 px phone the page was 423 px wide. The cause was the two new 2027 rows *"Tier thresholds 2–4"*: written as `141000/177000/212000`, each value was one unbreakable run. `t45` found it (L-phone, S-3, S-11). The values are now spaced, `141000 / 177000 / 212000`, so they wrap.
+- **The build review found copy that described the 2026 table alone.** Corrected:
+  - *Verify tab intro:* it said the 15% capital-gains tops are never checked (2027's now are), named only Rev. Proc. 2025-32, and ended *"tax year 2027"*. It now names each held year's Rev. Proc. and notice and *"tax years 2026–2027"*.
+  - *Footer and the Field Manual's byline:* both read *"· 2026"*.
+  - *Field Manual:* the *Verify trust* paragraph, and the ACA entry, which named only Rev. Proc. 2025-25.
+  - No suite asserted the old wording. This was checked by an acorn walk over every suite's string and regex literals, each regex run against the old sentences.
+
+**What did not move.**
+- Rows before 2027: Engines B and C are bit-identical to v6.48's (`t99` §H), and so are 2026's Verify rows. The one exception is the premium-year indexing row: its expected value is re-derived from the newest table (112,000 × (1 + *i*)^19).
+- The state module.
+- MC parity: `ssTable`, `stateTax` and `inflation` are identical. The other seven keys differ, by design (`t2` INTENDED_DIFFS, `v648→v649`).
+
+**Measured on the example** (v6.48 → v6.49, as the Taxes and IRMAA tabs open, lifetime totals in today's dollars):
+
+| Conversions | Lifetime tax | Lifetime IRMAA |
+|---|---|---|
+| $70,000 | $196,347 → $195,235 (−$1,112) | $0 → $0 |
+| $250,000 | $282,272 → $281,346 (−$926) | $24,180 → $24,411 (+$231) |
+
+The published 2027 figures came in above the model's projection of them from 2026, at the example's inflation. Deductions, brackets and thresholds are higher, so tax falls. The surcharges are higher too, so IRMAA rises. METHODOLOGY's new section has the one-at-a-time figures.
+
+**Tests.**
+- **`t99_ty2027.mjs` (new, both legs).** The v6.48 leg asserts that no 2027 table is held. What each section checks:
+  - **§A:** every 2027 figure, typed in the suite from its document, against the tables. The surcharge rule is first checked to reproduce 2026's row from CMS's 2026 monthlies.
+  - **§B:** the year helpers.
+  - **§C:** IRMAA placement at every 2027 threshold ±$1.
+  - **§D:** the ACA 2027 bands.
+  - **§E:** Engine B's 2027 and 2028 rows to the cent against an independent bracket walk.
+  - **§F:** the Field Manual.
+  - **§G:** the IRMAA, Taxes, Roth and Verify tabs, the footer, and My Data's 402(g) line, rendered on plans dated 2026 and 2027.
+  - **§H:** rows before 2027 bit-identical to v6.48's.
+- **`qa/tables_v649.mjs` (new).** The 2026 and 2027 tables, typed from their documents, plus the rule that picks one for a year. Every re-gated suite reads the 2027 figures from it.
+- **Oracles.** `tools/fed_oracle_v630.mjs` gains Rev. Proc. 2026-35's table (a `newest` argument the caller passes per leg). `tools/sim_ledger.mjs` gains a `v649` mode; its `v538` and `v630` modes reproduce their pins exactly. `validation/check_constants.mjs` gains 28 checks of the 2027 tables, all passing.
+- **Re-gated.** Each suite keeps its v6.48 assertion on the v6.48 leg, and on v6.49 checks against the typed 2027 tables, the oracles or the ledger. 32 suites and `domdiff`:
+  - `t1` (the Verify count, 78 → 116)
+  - `t2` (the intended parity difference)
+  - `t4`, `t10`, `t13`, `t15`, `t16`, `t17`, `t18`
+  - `t22` (group F's declared boundary; group I's pins re-derived by the ledger)
+  - `t25`
+  - `t29` (B-28: the example's first row reads 2027's table, so it reads clear; C-table-1)
+  - `t33`, `t40`, `t41`, `t42`, `t43`, `t44`, `t75`, `t77`, `t78`, `t79`, `t83`, `t92`, `t93`, `t94`, `t95`, `t96`, `t98`, `t100`, `t108`, `t112`
+  - `domdiff` (the Taxes year table bounded across the pair; the footer's years label set aside on the Withdrawal tab, below)
+- **Measured re-pins.** These are the engine's own output, on households outside every independent model's scope (as at v6.30 and v6.43):
+
+  | Suite | Pin | v6.48 | v6.49 |
+  |---|---|---|---|
+  | `t33` G-1 | stream-free lifetime tax | $206,189 | $205,172 |
+  | `t33` E-3 | conversion delta | 753 | 751 |
+  | `t33` E-4 | lifetime-tax delta | 60,062 | 60,061 |
+  | `t40` C1 | checksum | 7,255,030.8304 | 7,266,808.8304 |
+  | `t42` D-4 | Monte Carlo planned path | $2,084,602 | $2,085,077 |
+  | `t83` B-3 | the 2029 row | $20,464.80 | $20,345.36 |
+  | `t94` D-2 | Engine A's IRMAA: the single example; New York ×3; the example at $0 under BULL | $12,080; $50,270; $8,050 | $12,176; $50,691; $6,963 |
+  | `t95` A-8 | four survivor households' lifetime tax | $182,314; $166,734; $231,658; $206,024 | $181,380; $166,009; $230,503; $205,014 |
+  | `t100` | What Breaks' estimates | $8,026 | $7,981 |
+  | `t100` | shock answer | $0.65M | $0.70M |
+  | `t108` D-5 | IRMAA at $250K | $24,180 | $24,411 |
+
+  The oracle-derived pins moved with the oracle; the engine equals the oracle to the cent at each:
+
+  | Pin | v6.48 | v6.49 |
+  |---|---|---|
+  | `t40` A5 / `t42` D-3b | $288,603 | $287,117 |
+  | `t40` E1 | $289,058 | $287,570 |
+  | `t40` E2 | $274,521 | $273,025 |
+  | `t40` E3 | $28,132 | $27,926 |
+  | `t22` group I | $376,579 | $374,382 |
+
+  The hand pins are checked in exact decimal arithmetic: `t94` B-4 and B-5, $1,686.77 and $3,404.07.
+- **Registered.** `v649` by the AST registration. By hand: `t1` STATIC, `t33` PINS, `t93`'s prior map, and `t45`/`t47`/`t48`. `runsuite.sh` lists `t99`. No census row: the example now reads 2027's table from its first row, which `t29` B-28 records.
+
+**Counts**, from the full suite run from the packaged copies:
+- **12,075 app checks across 111 app suites, 0 failed, 0 DIED**: 6,609 current-leg, 4,983 prior-leg (v6.48), 235 and 238 in the two attribution runs, MC parity 10/10 (the intended differences are `t2`'s, above).
+- Tooling: `t21` 64, `domdiff` 35, `sets` 12 + 12. GRAND **12,198**, 0 failed.
+- Against v6.48, the current leg (+80):
+  - `t99` new (84; 46 on the v6.48 leg);
+  - `t22` 88 → 86: group F takes its declared-boundary branch, the ledger's six checks in place of the nine byte-identity checks; group I gains the check that the ledger's `v630` mode still gives the v6.30–v6.48 pins;
+  - `t78` 36 → 37: B-1g, a 2026 date reads a copy on 2027 figures as current;
+  - `t112` 68 → 65: its §D compares with v6.47 and runs only where `dom_v647.cjs` is in the folder, and a v6.48 → v6.49 folder has none (it prints its skip).
+  - Every other current-leg count is unchanged. The prior leg's +75 is `t99`'s 46 and `t112`'s v6.48 leg (65, against 36 on v6.47's). Per-suite figures are on `TESTING.md`'s v6.49 line.
+- ⚠ **`domdiff` failed one check in the packaged run, and was fixed after it.** The run read GRAND 12,196 passed, 1 failed: the app footer sits inside `domdiff`'s Withdrawal capture, and its years label changed from *"· 2026 ·"* to *"· 2026–2027 ·"* (a change made after the build review, later than the last full development run). `domdiff` now sets that one label aside for the v6.48 → v6.49 pair only, and a new check requires it exactly once a side, the old on v6.48 only and the new on v6.49 only; the rest of the tab must still be byte-identical, and is. `domdiff` was re-run on the same packaged run folder: 35 passed, 0 failed (34 → 35, the new check). No app file and no other suite changed; the totals above carry the re-run.
+
+**Controls.** `qa/tools/controls_v649_ty2027.py`, run on a copy of the run folder: **13 of 13 as expected** — C0 unmutated (`t99` 84 passed, 0 failed); K1–K12 each fire their named `t99` checks (a 2027 table not held, each kind of figure mistyped or left at 2026's, the copy reading the 2026 table, the §13 note removed, the Verify intro and the 402(g) line put back); every file restored and hash-checked. ⚠ The first pass found **K1 and K3 killing the suite instead of failing it by name** — `t99` read a missing 2027 table directly and threw. `t99` now reads a missing table as empty, so each check on it fails by name; the second pass, recorded here, is on that `t99`.
+
+**The review.** An agent that had not seen the build read the source diff, the suites and the documents. It was read-only and ran no suite. It found no transcription error and no engine site still reading the 2026 table. It recomputed every surcharge and every METHODOLOGY figure, and found these, all taken:
+- three sentences of copy (above);
+- two of CMS's 2026 monthlies mistyped in `t99`'s rule check, where rounding to $10 hid the error;
+- `t112` C-3 and `t16`, which could not tell the 2026 and 2027 tables apart within their tolerances;
+- no test for the new 402(g) branch;
+- no 2027 checks in the Node constants validator;
+- `t13`'s bundle-path argument.
+
+**Disclosed, not changed.**
+- **The 402(g) line uses the plan's as-of year.** My Data's line names the limit of the table held for that year, so a plan dated 2026 is warned at $24,500 even for contributions made in 2027. The line names its year.
+- **Three Verify rows test the newest table under the "(2026)" heading.** They are the IRMAA indexing rows. One of them types its base ($112,000), so the 2028 refresh re-types it.
+- **The QCD slider's top is twice 2027's cap.** A 2026 row is still capped at 2026's $111,000 by the engines.
+- **Found, not fixed: `validation/check_constants.mjs` fails four of its state-module checks.** They are the partial-Social-Security states, Illinois, Georgia and West Virginia, written against an older shape of the state table. The same four fail on v6.48 (44 passed, 4 failed); nothing in this release touched them. Its 28 new 2027 checks pass. Offered as a small fix of its own.
+- **DT-5's five state corrections are deferred** (above).
+
+**Provenance.** Source `f9d223cbd36b67272c417bba4fb8170e` · built `index.html` `55c4513bf0eb58827b01af5bbcabdb9f` (vite 5.4.21, `npm ci`) · `smoke_built` 22 of 22 on the packaged page.
+
 ## ops 2026-11-16 — two findings filed (F-37, D-79) and D-78 scoped
 
 **KIND: ops** — documents and one tooling comment; **v6.48 stays current** (source `9d4df8545dc2ea58a04559b71fa91ee2`, built
