@@ -516,8 +516,8 @@ export function census(G) {
   // ── v6.33 (D-67 — SCOPE_TY2027_REFRESH_V633_V634) · the condition that hid it (§K1) ─────────────────────────────────────────────────────
   // 22. THE AS-OF YEAR IS THE TABLE'S YEAR. Through v6.32 every engine indexed the published tables (brackets, deductions, IRMAA tiers and
   //    surcharges, the wage base) from the plan's as-of year, as if they had been published that year. Where the as-of year IS the year of
-  //    the federal table the plan's first row reads, the two bases are the same number and D-67 moves nothing — the example is dated 2026
-  //    and reads 2026's table. ON when they are equal. The table's year is the leg's own accessor (`fedTableYear`, v6.33); a leg without it
+  //    the federal table the plan's first row reads, the two bases are the same number and D-67 moves nothing — through v6.48 the example
+  //    (dated 2026) read 2026's table; from v6.49 its first row (2029) reads 2027's, so it is clear. ON when they are equal. The table's year is the leg's own accessor (`fedTableYear`, v6.33); a leg without it
   //    indexes from the as-of year by construction, so on it every household is ON — the defect, seen from the census.
   { const _first = tl.targetRetireYear, _as = tl.asOfYear;
     const _ty = typeof G.fedTableYear === "function" ? G.fedTableYear(_first) : _as;

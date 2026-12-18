@@ -15,6 +15,10 @@
 //   "v538" — the scope §3 design: the ACA-premium sale grosses up for its own LTCG,
 //            the gain's tax is charged, the contraction estimates the grossed-up sale,
 //            and the gain (whole-sale) enters the IRMAA lookback (decision 1).
+//   "v649" — v6.30's mode with the 2027 tables (v6.49, the 2027 tax figures): every year from 2027 reads the 2027 table, indexed from
+//            2027 — Rev. Proc. 2026-35 (brackets, LTCG, standard deduction and §63(f) extra, AMT), SSA's $192,300 wage base, CMS's 2027
+//            IRMAA tiers and surcharges, Rev. Proc. 2026-26's 2027 ACA percentages. A year before 2027 reads 2026's, as v630. Each figure
+//            typed below from its document (read 2026-12-07); the selection rule is the scope's DT-2 (docs/SCOPE_TY2027_REFRESH_V633_V634.md).
 //   "v630" — v5.38's rules in v6.30's dollar units (D-60, docs/SCOPE_D60_DOLLAR_UNITS_V630.md), written from the scope's
 //            decisions, not from the engine: every year in its own dollars on one clock from the as-of year. Social Security
 //            × (1+i)^(yr − as-of); the pension and the built-in work fixed; today's balances carried to retirement ×
@@ -49,6 +53,17 @@ const ACA_TBL = [ // Rev. Proc. 2025-25 applicable-percentage table (current law
   [0, 1.33, 0.021, 0.021], [1.33, 1.5, 0.0314, 0.0419], [1.5, 2.0, 0.0419, 0.066],
   [2.0, 2.5, 0.066, 0.0844], [2.5, 3.0, 0.0844, 0.0996], [3.0, 4.0, 0.0996, 0.0996]];
 const ACA_CLIFF = 4.0, ACA_FLOOR = 1.0;
+// v6.49 — the 2027 tables (mode "v649" only).
+const MFJ_BR_27 = [[0.10, 25600], [0.12, 104050], [0.22, 218250], [0.24, 416650], [0.32, 529100], [0.35, 793650], [0.37, Infinity]];  // RP 2026-35 §3.01
+const MFJ_LTCG_27 = [[0.0, 102100], [0.15, 633600], [0.20, Infinity]];                                                              // §3.03
+const MFJ_STD_27 = 33200, SENIOR_MFJ_EACH_27 = 1700;                                                                                // §3.15
+const AMT_EX_27 = 144700, AMT_PH_27 = 1031900, AMT28_27 = 252500;                                                                   // §3.11
+const IRMAA_MFJ_27 = [224000, 282000, 354000, 424000, 750000, Infinity];   // CMS 2027 (17 Nov 2026)
+const IRMAA_SUR_27 = [0, 1190, 2990, 4790, 6590, 7190];                    // (Part B add-on + Part D) × 12, to $10
+const SS_WAGE_BASE_27 = 192300;                                            // SSA 2027
+const ACA_TBL_27 = [ // Rev. Proc. 2026-26 §3.01 (coverage year 2027)
+  [0, 1.33, 0.0215, 0.0215], [1.33, 1.5, 0.0323, 0.043], [1.5, 2.0, 0.043, 0.0678],
+  [2.0, 2.5, 0.0678, 0.0866], [2.5, 3.0, 0.0866, 0.1022], [3.0, 4.0, 0.1022, 0.1022]];
 const EXPECTED_INFL = 0.45 * 0.028 + 0.20 * 0.02 + 0.15 * 0.035 + 0.10 * 0.01 + 0.07 * 0.065 + 0.03 * 0.0;
 const ACA_TREND = EXPECTED_INFL + 0.02;  // household inflation + 2pt medical trend
 const GROWTH = 0.045, HEIR = 0.22;
@@ -64,9 +79,13 @@ const WORK_TAPER = [20000, 18000, 15000]; // the app's built-in demo taper (acti
 // MODE is set per ledger() call — v630 swaps the rates, every other mode keeps the 2% proxy exactly as validated.
 let MODE = "v537";
 const CHAINED_GAP = 0.0025;   // CBO Budget Options, 12 December 2024
-const idx = (v, yr, asOf) => v === Infinity ? Infinity : v * Math.pow(MODE === "v630" || MODE === "v631" ? 1 + EXPECTED_INFL - CHAINED_GAP : IDX, yr - asOf);
-const cpi = (v, yr, asOf) => v === Infinity ? Infinity : v * Math.pow(MODE === "v630" || MODE === "v631" ? 1 + EXPECTED_INFL : IDX, yr - asOf);
-const kY = (yr, asOf) => MODE === "v630" || MODE === "v631" ? Math.pow(1 + EXPECTED_INFL, yr - asOf) : 1;
+const UNITS = () => MODE === "v630" || MODE === "v631" || MODE === "v649";
+// v6.49: the year a table is indexed from — 2027 for a year from 2027 in mode v649 (its own table), otherwise the as-of year (2026, as validated).
+const H27 = (yr) => MODE === "v649" && yr >= 2027;
+const fromYr = (yr, asOf) => H27(yr) ? 2027 : asOf;
+const idx = (v, yr, asOf) => v === Infinity ? Infinity : v * Math.pow(UNITS() ? 1 + EXPECTED_INFL - CHAINED_GAP : IDX, yr - asOf);
+const cpi = (v, yr, asOf) => v === Infinity ? Infinity : v * Math.pow(UNITS() ? 1 + EXPECTED_INFL : IDX, yr - asOf);
+const kY = (yr, asOf) => UNITS() ? Math.pow(1 + EXPECTED_INFL, yr - asOf) : 1;
 const rmdStartAge = (dob) => dob <= 1950 ? 72 : dob <= 1959 ? 73 : 75;
 const rmdDiv = (age) => RMD_DIV[age] ?? 6.4;
 
@@ -86,7 +105,8 @@ function progressive(ti, yr, asOf, table) {
 // LTCG stacked on ordinary: tax(ord+g) − tax(ord) over the LTCG schedule.
 function ltcgStacked(g, ord, yr, asOf) {
   if (g <= 0) return 0;
-  return progressive(ord + g, yr, asOf, MFJ_LTCG) - progressive(ord, yr, asOf, MFJ_LTCG);
+  const T = H27(yr) ? MFJ_LTCG_27 : MFJ_LTCG, b = fromYr(yr, asOf);
+  return progressive(ord + g, yr, b, T) - progressive(ord, yr, b, T);
 }
 // IRC §86 worksheet, own formulation.
 function taxableSS(ss, other) {
@@ -100,19 +120,19 @@ function fplFor(coverageYr, size) {
   const gy = coverageYr - 1;
   if (FPL[gy]) return FPL[gy][0] + FPL[gy][1] * (size - 1);
   const lastGy = Math.max(...Object.keys(FPL).map(Number));
-  return (FPL[lastGy][0] + FPL[lastGy][1] * (size - 1)) * Math.pow(1 + (MODE === "v630" || MODE === "v631" ? EXPECTED_INFL : FPL_PROXY), gy - lastGy);
+  return (FPL[lastGy][0] + FPL[lastGy][1] * (size - 1)) * Math.pow(1 + (UNITS() ? EXPECTED_INFL : FPL_PROXY), gy - lastGy);
 }
-function applicablePct(ratio) { // current regime only
+function applicablePct(ratio, coverageYr) { // current regime only; v6.49: the 2027 table for coverage from 2027 in mode v649
   if (ratio < ACA_FLOOR) return null;
   if (ratio > ACA_CLIFF) return null;
-  for (const [lo, hi, p0, p1] of ACA_TBL)
+  for (const [lo, hi, p0, p1] of (H27(coverageYr) ? ACA_TBL_27 : ACA_TBL))
     if (ratio >= lo && (ratio < hi || hi === ACA_CLIFF))
       return p0 + (p1 - p0) * Math.min(1, (ratio - lo) / (hi - lo));
   return null;
 }
 function subsidy(magi, coverageYr, size, benchAnnual) {
   if (!(benchAnnual > 0)) return 0;
-  const pct = applicablePct(magi / fplFor(coverageYr, size));
+  const pct = applicablePct(magi / fplFor(coverageYr, size), coverageYr);
   if (pct === null) return 0;
   return Math.max(0, benchAnnual - pct * magi);
 }
@@ -123,16 +143,17 @@ function sellFromPool(sale, pool, basis) {
 }
 function irmaaThreshold(upper, isTop, premiumYr, asOf) {
   if (!Number.isFinite(upper)) return upper;
-  const n = isTop ? Math.max(0, premiumYr - IRMAA_TOP_FROZEN_THROUGH) : premiumYr - asOf;
-  return upper * Math.pow(MODE === "v630" || MODE === "v631" ? 1 + EXPECTED_INFL : IDX, n);
+  const n = isTop ? Math.max(0, premiumYr - IRMAA_TOP_FROZEN_THROUGH) : premiumYr - fromYr(premiumYr, asOf);
+  return upper * Math.pow(UNITS() ? 1 + EXPECTED_INFL : IDX, n);
 }
 function irmaaSurcharge(lookbackMagi, premiumYr, asOf, persons) {
   if (lookbackMagi == null || persons <= 0) return 0;
-  let tier = IRMAA_MFJ.length - 1;
-  for (let i = 0; i < IRMAA_MFJ.length; i++) {
-    if (lookbackMagi <= irmaaThreshold(IRMAA_MFJ[i], i === IRMAA_MFJ.length - 2, premiumYr, asOf)) { tier = i; break; }
+  const UP = H27(premiumYr) ? IRMAA_MFJ_27 : IRMAA_MFJ, SUR = H27(premiumYr) ? IRMAA_SUR_27 : IRMAA_SUR;
+  let tier = UP.length - 1;
+  for (let i = 0; i < UP.length; i++) {
+    if (lookbackMagi <= irmaaThreshold(UP[i], i === UP.length - 2, premiumYr, asOf)) { tier = i; break; }
   }
-  return IRMAA_SUR[Math.min(tier, IRMAA_SUR.length - 1)] * persons * kY(premiumYr, asOf);
+  return SUR[Math.min(tier, SUR.length - 1)] * persons * kY(premiumYr, fromYr(premiumYr, asOf));
 }
 
 // ── THE LEDGER ────────────────────────────────────────────────────────────────────
@@ -142,7 +163,7 @@ export function ledger(P, convAmount, baselineSub, mode) {
       (P.annShareA || 0) !== 0 || (P.annShareB || 0) !== 0)
     throw new Error("fixture outside sim scope");
   MODE = mode;
-  const v630 = mode === "v630" || mode === "v631";
+  const v630 = mode === "v630" || mode === "v631" || mode === "v649";   // v649 = v630 with the 2027 tables
   // v6.30: today's balances carried to the retirement year; the basis opened on TODAY's pool and left nominal.
   const RB = kY(P.retireYr, P.asOfYr);
   // DU-7 (a): the holdings carried, the planned-contribution accrual at FACE value (the v5.10 rule; P's acc* fields, 0 when absent). The
@@ -170,9 +191,10 @@ export function ledger(P, convAmount, baselineSub, mode) {
     const rmd = rmdA + rmdB;
     const div_y = Math.round(Math.max(0, taxBal) * (P.taxYieldPct / 100));
     const base = pen + work + rmd;
-    const ded = Math.round(idx(MFJ_STD, yr, P.asOfYr))
-      + (ageA >= 65 ? Math.round(idx(SENIOR_MFJ_EACH, yr, P.asOfYr)) : 0)
-      + (ageB >= 65 ? Math.round(idx(SENIOR_MFJ_EACH, yr, P.asOfYr)) : 0);
+    const fy = fromYr(yr, P.asOfYr), STD_Y = H27(yr) ? MFJ_STD_27 : MFJ_STD, SEN_Y = H27(yr) ? SENIOR_MFJ_EACH_27 : SENIOR_MFJ_EACH;
+    const ded = Math.round(idx(STD_Y, yr, fy))
+      + (ageA >= 65 ? Math.round(idx(SEN_Y, yr, fy)) : 0)
+      + (ageB >= 65 ? Math.round(idx(SEN_Y, yr, fy)) : 0);
     // Fixed conversion inside the per-person windows
     const headA = yr <= P.ladderEnd ? Math.max(0, tradA - rmdA) : 0;
     const headB = yr <= P.ladderEnd ? Math.max(0, tradB - rmdB) : 0;
@@ -191,15 +213,15 @@ export function ledger(P, convAmount, baselineSub, mode) {
     const ssT = taxableSS(ss, ord + div_y);
     const grossOrd = ord + ssT;
     const taxableOrd = Math.max(0, grossOrd - ded);
-    const fed = progressive(taxableOrd, yr, P.asOfYr, MFJ_BR);
+    const fed = progressive(taxableOrd, yr, fy, H27(yr) ? MFJ_BR_27 : MFJ_BR);
     const qdcgTax = ltcgStacked(div_y, taxableOrd, yr, P.asOfYr);
     const magi = grossOrd + div_y;
     const niit = Math.round(NIIT_RATE * Math.min(div_y, Math.max(0, magi - NIIT_THR)));
-    const exEff = Math.max(0, idx(AMT_EX, yr, P.asOfYr) - AMT_PH_RATE * Math.max(0, magi - idx(AMT_PH, yr, P.asOfYr)));
-    const amtBase = Math.max(0, grossOrd - exEff), brk = idx(AMT28, yr, P.asOfYr);
+    const exEff = Math.max(0, idx(H27(yr) ? AMT_EX_27 : AMT_EX, yr, fy) - AMT_PH_RATE * Math.max(0, magi - idx(H27(yr) ? AMT_PH_27 : AMT_PH, yr, fy)));
+    const amtBase = Math.max(0, grossOrd - exEff), brk = idx(H27(yr) ? AMT28_27 : AMT28, yr, fy);
     const tmt = Math.min(amtBase, brk) * 0.26 + Math.max(0, amtBase - brk) * 0.28 + ltcgStacked(div_y, amtBase, yr, P.asOfYr);
     const amt = Math.max(0, Math.round(tmt - (fed + qdcgTax)));
-    const fica = work > 0 ? Math.min(work, cpi(SS_WAGE_BASE, yr, P.asOfYr)) * 0.062 + work * 0.0145 : 0;
+    const fica = work > 0 ? Math.min(work, cpi(H27(yr) ? SS_WAGE_BASE_27 : SS_WAGE_BASE, yr, fy)) * 0.062 + work * 0.0145 : 0;
     const tax = fed + qdcgTax + niit + amt + 0 /* state */ + fica;
     // IRMAA (both alive, MFJ throughout; persons = spouses 65+ this premium year)
     magiHist[yr] = magi;
