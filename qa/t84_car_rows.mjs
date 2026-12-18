@@ -27,14 +27,14 @@ console.error = () => {}; console.warn = () => {};
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const VER = process.argv[2] || "v621";
-const KNOWN_VERSIONS = ["v620", "v621", "v622", "v623", "v624", "v625", "v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650"];
+const KNOWN_VERSIONS = ["v620", "v621", "v622", "v623", "v624", "v625", "v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651"];
 if (!KNOWN_VERSIONS.includes(VER)) {
   console.log(`\n  ✗ FATAL: version tag "${VER}" is not registered in this suite.`);
   console.log("    Registered: " + KNOWN_VERSIONS.join(", "));
   process.exit(1);
 }
-const POST = ["v621", "v622", "v623", "v624", "v625", "v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650"].includes(VER);   // an array, so the next registration widens it
-const POST_D49 = ["v623", "v624", "v625", "v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650"].includes(VER);   // v6.23 (D-49): H-2's taper sentence. An array, so the registrar widens it
+const POST = ["v621", "v622", "v623", "v624", "v625", "v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651"].includes(VER);   // an array, so the next registration widens it
+const POST_D49 = ["v623", "v624", "v625", "v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651"].includes(VER);   // v6.23 (D-49): H-2's taper sentence. An array, so the registrar widens it
 // The differential's pair — constants, NOT `VER === "v621"`, so the registrar cannot widen them (t76 records why).
 const D_PRIOR = "v620", D_CUR = "v621";
 const require = createRequire(import.meta.url);
@@ -349,17 +349,20 @@ console.log("  G — rendered (Income, Social Security, Stress, Roth, Monte Carl
   T("G-4: the Stress table rendered, and its headers show 80% / 120% (the values; A-7 checks they come from GUARDRAILS)", stReady && /Lower \(80%\)/.test(st) && /Upper \(120%\)/.test(st));
   if (POST) T("G-5: its note says Planned is the engine's own deterministic path", /Planned is the engine's own deterministic path/.test(st) && !/auto-replacement/i.test(st));
   else T(`G-5 ${KD}: its note says the run has auto-replacement`, /auto-replacement/.test(st));
+  // v6.51 (F-37, DN-1 (a)): the Roth ladder computes federal tax only, so its rules box says where the state's is charged; through v6.50
+  // it said "as on the Taxes tab". Each leg asserts its own wording (an array, so the next registration widens it).
+  const STW = ["v651"].includes(VER) ? "charged on the Taxes tab and by the comparator below; this ladder's tax is federal" : "as on the Taxes tab";
   // A Georgia plan: the Roth tab's line follows the plan.
   // "Use example data" stores no portfolio (only the meta key), so each plan below is written from the live one.
   { const P = clone(DG.PORTFOLIO()); P.stateCode = "GA"; P.stateName = "Georgia";
     window.localStorage.setItem(PREFIX + K.portfolio, JSON.stringify(P)); await revisit("roth");
-    if (POST) T("G-7: a Georgia plan's Roth tab says Georgia, with its own income tax — not Florida", /Georgia — its own state income tax, as on the Taxes tab/.test(txt()) && !/Florida — no state income tax/.test(txt()));
+    if (POST) T("G-7: a Georgia plan's Roth tab says Georgia, with its own income tax — not Florida", txt().includes(`Georgia — its own state income tax, ${STW}`) && !/Florida — no state income tax/.test(txt()));
     else T(`G-7 ${KD}: a Georgia plan's Roth tab still says "Florida — no state income tax"`, /Florida — no state income tax/.test(txt())); }
   // A plan with no state chosen but a named flat rate (My Data's name and rate fields): the line names it and its rate.
   { const P = clone(DG.PORTFOLIO()); P.stateCode = null; P.stateName = "Ohio"; P.stateTaxRate = 0.035;
     window.localStorage.setItem(PREFIX + K.portfolio, JSON.stringify(P)); await revisit("roth");
     if (POST) T("G-7b: a plan taxed at a flat 3.5% in \"Ohio\" (no state chosen) — the Roth tab names it and the rate, as the Taxes tab does",
-      /Ohio — a flat 3\.50% state tax on taxable income, as on the Taxes tab/.test(txt()) && !/Florida/.test(txt().match(/SS taxation[\s\S]{0,400}/)[0]));
+      txt().includes(`Ohio — a flat 3.50% state tax on taxable income, ${STW}`) && !/Florida/.test(txt().match(/SS taxation[\s\S]{0,400}/)[0]));
     else T(`G-7b ${KD}: the same plan's Roth tab still says "Florida — no state income tax"`, /Florida — no state income tax/.test(txt())); }
   if (POST) {
     // A plan saved before v6.21: the stored portfolio without the field, the stored table without the rows.
@@ -385,7 +388,7 @@ console.log("  G — rendered (Income, Social Security, Stress, Roth, Monte Carl
     // harmless: My Data's save stores it as null (checked here); a backup import or restore can store the list itself, which the next load
     // recomputes.
     // v6.24 (D-52 fixed): My Data keeps each row's months, so the four rows stay in March. An array, so the registrar widens it.
-    const _carMo = ["v624", "v625", "v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650"].includes(VER) ? "03" : "06";
+    const _carMo = ["v624", "v625", "v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651"].includes(VER) ? "03" : "06";
     T(`G-11: Save & Apply stores the field (and no list of added rows) and the table with the four rows${_carMo === "03" ? ", in March, where v6.21 dated them" : " — [KNOWN DEFECT 2026-10-19, D-52] re-dated June"}`,
       !!P1 && P1.carRowsV621 === true && !P1._carRowsAdded && Array.isArray(X1)
       && X1.filter(e => /Replacement car \(added by v6\.21/.test(e.label)).map(e => e.start).join() === ["2037", "2045", "2053", "2061"].map(y => `${y}-${_carMo}`).join(), JSON.stringify(X1 && X1.filter(e => /Replacement/.test(e.label)).map(e => e.start)));

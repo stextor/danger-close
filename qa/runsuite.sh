@@ -526,6 +526,12 @@ tally "t112-$CUR"   node t112_roth_cards_rate.mjs "$CUR"
 # the folder) the example and every fixture bit-identical to v6.49. Both legs — the v6.49 leg pins each defect. T113_SECTIONS is the controls' only.
 tally "t113-$PRIOR" node t113_claim_at_62.mjs "$PRIOR"
 tally "t113-$CUR"   node t113_claim_at_62.mjs "$CUR"
+# t114 (v6.51) — the Roth ladder's rules text (F-37, D-56's 5-year lines) and Backtest's pension (D-79): the source by AST, the Roth tab rendered on
+# six plans (the example, single, Georgia, a flat-rate state, no state, spouse B's RMDs first), and (where dom_v650.cjs is in the folder) Backtest
+# against v6.50's — identical with no pension or a factor of 1, lower otherwise — and every other tab identical. Both legs — the v6.50 leg pins each
+# defect. T114_SECTIONS is the controls' only.
+tally "t114-$PRIOR" node t114_roth_rules_backtest_pen.mjs "$PRIOR"
+tally "t114-$CUR"   node t114_roth_rules_backtest_pen.mjs "$CUR"
 echo "== TOOLING (not counted in APP TOTAL) =="
 tally "t21" node t21_tools.mjs
 tally "domdiff" node domdiff_withdrawal.mjs "$PRIOR" "$CUR"

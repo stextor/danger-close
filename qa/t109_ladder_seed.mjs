@@ -43,14 +43,14 @@ console.error = () => {}; console.warn = () => {};
 const HERE = dirname(fileURLToPath(import.meta.url));
 const VER = process.argv[2] || "v645";
 const DUMP = process.argv[3] === "--dumpdom";
-const KNOWN_VERSIONS = ["v644", "v645", "v646", "v647", "v648", "v649", "v650"];
+const KNOWN_VERSIONS = ["v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651"];
 if (!KNOWN_VERSIONS.includes(VER)) {
   console.log(`\n  ✗ FATAL: version tag "${VER}" is not registered in this suite.`);
   console.log("    Registered: " + KNOWN_VERSIONS.join(", "));
   process.exit(1);
 }
-const POST = ["v645", "v646", "v647", "v648", "v649", "v650"].includes(VER);   // an array, so the next registration widens it
-const CARDS648 = ["v648", "v649", "v650"].includes(VER);   // v6.48 (F-34): the parameter cards print the ladder's carried start — an array, so the registrar widens it
+const POST = ["v645", "v646", "v647", "v648", "v649", "v650", "v651"].includes(VER);   // an array, so the next registration widens it
+const CARDS648 = ["v648", "v649", "v650", "v651"].includes(VER);   // v6.48 (F-34): the parameter cards print the ladder's carried start — an array, so the registrar widens it
 const C_PRIOR = "v644";                // §C's prior module — a constant, so the registrar cannot widen it
 const KD = "[KNOWN DEFECT 2026-11-04, D-76 — flips at v6.45]";
 const require = createRequire(import.meta.url);
@@ -233,7 +233,9 @@ console.log("  A — the source");
     "DangerCloseMain ?: 9999": [1, "the break-even 'never' sentinel"],
     "DangerCloseMain ?: 500000": [1, "home value — disclosed in-app (`_fb`, 'Showing baked-in defaults', ⚠ rows)"],
     "DangerCloseMain ?: 150000": [1, "mortgage balance — disclosed in-app (`_fb`)"],
-    "DangerCloseMain || 1963": [1, "spouse A's birth year in the RMD line — dead: the timeline always sets it"],
+    // v6.51 (F-37, docs/SCOPE_F37_D56_D79.md): the Roth box's RMD line reads the timeline's birth years and RMD ages (`_rmdAR`, `_rmdBR`), so its
+    // dead `|| 1963` is gone from v6.51 — the list is literal (not widened by the registrar): the builds that still carry it.
+    "DangerCloseMain || 1963": [["v644", "v645", "v646", "v647", "v648", "v649", "v650"].includes(VER) ? 1 : 0, "spouse A's birth year in the RMD line — dead: the timeline always sets it (removed at v6.51, F-37)"],
   };
   const exp = { ...Object.fromEntries(Object.entries(ALLOW).map(([k, [c]]) => [k, c])) };
   if (!POST) { exp["DangerCloseMain ?: 1340645"] = 1; exp["DangerCloseMain ?: 356813"] = 1; }

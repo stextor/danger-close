@@ -42,13 +42,13 @@ console.error = () => {}; console.warn = () => {};
 const HERE = dirname(fileURLToPath(import.meta.url));
 const VER = process.argv[2] || "v650";
 const DUMP = process.argv[3] === "--dumpdom";
-const KNOWN_VERSIONS = ["v649", "v650"];
+const KNOWN_VERSIONS = ["v649", "v650", "v651"];
 if (!KNOWN_VERSIONS.includes(VER)) {
   console.log(`\n  ✗ FATAL: version tag "${VER}" is not registered in this suite.`);
   console.log("    Registered: " + KNOWN_VERSIONS.join(", "));
   process.exit(1);
 }
-const POST = ["v650"].includes(VER);   // an array, so the next registration widens it
+const POST = ["v650", "v651"].includes(VER);   // an array, so the next registration widens it
 const C_PRIOR = "v649";                // §D's prior leg — a constant, so the registrar cannot widen it
 const KD = "[KNOWN DEFECT 2026-12-18, D-78 — flips at v6.50]";
 const require = createRequire(import.meta.url);
@@ -378,8 +378,10 @@ if (!ON("F")) SKIP("F"); else {
       && /reduced for 59 months/.test(para) && /move only when the claim crosses into January/.test(para));
     const notes = [...DOCS.matchAll(/<li><strong>[^<]*\((v\d\.\d\d)\)\.?<\/strong>/g)].map(m => m[1]);
     const n650 = DOCS.indexOf("<li><strong>A claim at 62 (v6.50).</strong>"), li = n650 < 0 ? "" : DOCS.slice(n650, DOCS.indexOf("</li>", n650));
-    T(`F-2 §13's v6.50 note is its first release note and names the sources and the example unchanged (first: ${notes[0]})`,
-      notes[0] === "v6.50" && /POMS RS 00201\.001/.test(li) && /RS 00202\.010/.test(li) && /neither does the example/.test(li));
+    // v6.51: a later release's note goes above it — the v6.50 note is first among the notes of v6.50 and earlier.
+    const at650 = notes.indexOf("v6.50");
+    T(`F-2 §13's v6.50 note is its first release note (or follows only later releases' notes) and names the sources and the example unchanged (first: ${notes[0]})`,
+      at650 >= 0 && notes.slice(0, at650).every(v => v > "v6.50") && /POMS RS 00201\.001/.test(li) && /RS 00202\.010/.test(li) && /neither does the example/.test(li));
     if (METH) { const i = METH.indexOf("## A claim at 62 (v6.50)"), sec = i < 0 ? "" : METH.slice(i, METH.indexOf("\n## ", i + 5));
       T("F-3 METHODOLOGY has the rule, its sources, the decisions and the measurement", i > 0 && /RS 00201\.001/.test(sec) && /404\.311/.test(sec) && /DM-1/.test(sec) && /DM-2/.test(sec) && /Measured/.test(sec)); }
   } else T(`F-1 ${KD}: the Field Manual does not state the rule`, fm < 0);
