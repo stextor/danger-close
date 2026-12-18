@@ -521,6 +521,11 @@ tally "t111-$CUR"   node t111_spousal.mjs "$CUR"
 # for the cards and the $0-taxable RATE cells. Both legs — the v6.47 leg pins each defect.
 tally "t112-$PRIOR" node t112_roth_cards_rate.mjs "$PRIOR"
 tally "t112-$CUR"   node t112_roth_cards_rate.mjs "$CUR"
+# t113 (v6.50) — a claim at 62 is paid from the first month the claimant is 62 throughout (D-78): the timeline's claim dates against a calendar
+# oracle on every day of every month, twin plans (the 2nd and the 3rd; December; a spousal top-up), and (where app_v649.mjs and dom_v649.cjs are in
+# the folder) the example and every fixture bit-identical to v6.49. Both legs — the v6.49 leg pins each defect. T113_SECTIONS is the controls' only.
+tally "t113-$PRIOR" node t113_claim_at_62.mjs "$PRIOR"
+tally "t113-$CUR"   node t113_claim_at_62.mjs "$CUR"
 echo "== TOOLING (not counted in APP TOTAL) =="
 tally "t21" node t21_tools.mjs
 tally "domdiff" node domdiff_withdrawal.mjs "$PRIOR" "$CUR"

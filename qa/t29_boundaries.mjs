@@ -34,7 +34,7 @@ let _s = 42; Math.random = () => { _s = (_s * 1103515245 + 12345) & 0x7fffffff; 
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const VER = process.argv[2] || "v546";
-const KNOWN_VERSIONS = ["v546", "v547", "v548", "v549", "v550", "v551", "v552", "v553", "v554", "v555", "v556", "v557", "v558", "v559", "v560", "v561", "v562", "v563", "v564", "v565", "v566", "v567", "v568", "v569", "v570", "v571", "v572", "v573", "v574", "v575", "v576", "v577", "v578", "v579", "v580", "v581", "v582", "v583", "v584", "v585", "v586", "v587", "v588", "v589", "v590", "v591", "v593", "v594", "v595", "v596", "v597", "v598", "v599", "v600", "v601", "v602", "v603", "v604", "v605", "v606", "v607", "v608", "v609", "v610", "v611", "v612", "v613", "v614", "v615", "v616", "v617", "v618", "v619", "v620", "v621", "v622", "v623", "v624", "v625", "v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649"];
+const KNOWN_VERSIONS = ["v546", "v547", "v548", "v549", "v550", "v551", "v552", "v553", "v554", "v555", "v556", "v557", "v558", "v559", "v560", "v561", "v562", "v563", "v564", "v565", "v566", "v567", "v568", "v569", "v570", "v571", "v572", "v573", "v574", "v575", "v576", "v577", "v578", "v579", "v580", "v581", "v582", "v583", "v584", "v585", "v586", "v587", "v588", "v589", "v590", "v591", "v593", "v594", "v595", "v596", "v597", "v598", "v599", "v600", "v601", "v602", "v603", "v604", "v605", "v606", "v607", "v608", "v609", "v610", "v611", "v612", "v613", "v614", "v615", "v616", "v617", "v618", "v619", "v620", "v621", "v622", "v623", "v624", "v625", "v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650"];
 if (!KNOWN_VERSIONS.includes(VER)) {
   console.log(`\n  \u2717 FATAL: version tag "${VER}" is not registered in this suite.`);
   console.log("    Registered: " + KNOWN_VERSIONS.join(", "));
@@ -83,7 +83,7 @@ T("A-2: row ids are unique \u2014 a duplicate id would make every lookup below a
 for (const id of ["filing", "dobA_month", "dobB_month", "rmd_age_A", "rmd_age_B", "ssA_claim",
                   "ssB_claim", "ssA_band", "ssB_band", "state_tax", "income_streams", "stream_kinds",
                   "ladder_windows", "oth_ira_rmd", "d_conv_cap", "oth_roth", "crossover", "payroll", "self_employed", "home_move", "car_rows", "demo_prompt", "example_work", "ltc_row", "cut_rows", "ltc_disability", "ss_claim_after_gap",
-                  "clock_coincide", "niit_year", "irmaa_year", "aca_subsidy", "irmaa_in_mc", "qcd_survivor", "survivor_benefit_b", "pre_retire_once", "work_magi", "ss_claim_a_planned_67", "ss_claim_b_at_retire", "income_covers_spend", "ai_account_types", "single_b_owned", "b_contrib_after_first_retire", "single_b_income", "ladder_start_roth", "ladder_convertible", "ss_fra_source", "spousal_topup"])
+                  "clock_coincide", "niit_year", "irmaa_year", "aca_subsidy", "irmaa_in_mc", "qcd_survivor", "survivor_benefit_b", "pre_retire_once", "work_magi", "ss_claim_a_planned_67", "ss_claim_b_at_retire", "income_covers_spend", "ai_account_types", "single_b_owned", "b_contrib_after_first_retire", "single_b_income", "ladder_start_roth", "ladder_convertible", "ss_fra_source", "spousal_topup", "ss_claim_62_day"])
   T(`A-3: row '${id}' is present`, ids.includes(id));
 T("A-4: every row carries a verdict and a note", example.every(r => typeof r.onBoundary === "boolean" && r.note));
 
@@ -166,7 +166,7 @@ T("B-27: the example's spouse A has the larger benefit — the larger-benefit su
 // household is ON there, by construction).
 // v6.49 (the 2027 tax figures): the build holds 2027's table, so the example's first row (2029) reads it while the plan is dated 2026 — it
 // reads CLEAR from v6.49, and the base-year rule D-67 fixed is exercised by the example itself. An array, so the next registration widens it.
-const POST649_B = ["v649"].includes(VER);
+const POST649_B = ["v649", "v650"].includes(VER);
 T(POST649_B ? "B-28: the example, dated 2026, reads the 2027 federal table from its first row (2029) — clear: D-67's base year is exercised here"
             : "B-28: the example is dated in its federal table's year — D-67's base-year change moves nothing here",
   POST649_B ? !by(example, "asof_table_year").onBoundary && by(example, "asof_table_year").value === "2026 vs 2027" : by(example, "asof_table_year").onBoundary,
@@ -187,6 +187,7 @@ T("B-38: the example holds Roth money at the retirement year — the ladder's ze
 T("B-39: the example's ladder has convertible money — the nothing-converts path is unexercised on it, so D-76's Traditional half was invisible (v6.45)", by(example, "ladder_convertible").onBoundary && by(example, "ladder_convertible").value === "$1,391,600 at the start + $0 of B's later pre-tax", by(example, "ladder_convertible").value);
 T("B-40: both of the example's Social Security benefits at 67 come from a table — the SS tab's planned-amount and no-benefit paths are unexercised, so D-56's $1,944 was invisible on it (v6.46)", by(example, "ss_fra_source").onBoundary && by(example, "ss_fra_source").value === "A table, B table", by(example, "ss_fra_source").value);
 T("B-41: on the example neither spouse's benefit at 67 is below half the other's — SSA's spousal top-up is owed to neither, so every projection's top-up path is unexercised (v6.47; v6.46's spousal_warning row re-pointed)", by(example, "spousal_topup").onBoundary && by(example, "spousal_topup").value === "½ × A $1,650 vs B $1,800; ½ × B $900 vs A $3,300", by(example, "spousal_topup").value);
+T("B-42: no spouse on the example claims at 62 (A at 67, B at 63) — the claim-at-62 month rule is unexercised, so D-78 was invisible on it (v6.50)", by(example, "ss_claim_62_day").onBoundary && by(example, "ss_claim_62_day").value === "A 67, B 63", by(example, "ss_claim_62_day").value);
 T("B-6: the example household sits on more boundaries than it clears", onBoundary(example).length > example.length / 2,
   `${onBoundary(example).length} of ${example.length}`);
 
@@ -200,19 +201,19 @@ for (const [name, spec] of Object.entries(HOUSEHOLDS)) {
     const before = by(example, id), after = by(rows, id);
     // v6.08 (D-34): the IRA-RMD row reads Engine D's `rmdSleeve_y`, which builds before v6.08 do not publish — there it reads "n/a" on
     // every household, so the flip cannot happen and that is asserted instead (a gate, not a skip).
-    if (id === "oth_ira_rmd" && !["v608", "v609", "v610", "v611", "v612", "v613", "v614", "v615", "v616", "v617", "v618", "v619", "v620", "v621", "v622", "v623", "v624", "v625", "v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649"].includes(VER)) {
+    if (id === "oth_ira_rmd" && !["v608", "v609", "v610", "v611", "v612", "v613", "v614", "v615", "v616", "v617", "v618", "v619", "v620", "v621", "v622", "v623", "v624", "v625", "v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650"].includes(VER)) {
       T(`C-${name}/${id} (pre-v6.08 build): the row reads n/a on both households — the IRA's RMD is not published here`,
         !!after && before.value.startsWith("n/a") && after.value.startsWith("n/a"), after ? after.value : "row missing");
       continue;
     }
     // v6.16 (D-36): the self-employment row reads `SE_MIN_NET`, which builds before v6.16 do not have — "n/a" on every household there.
-    if (id === "self_employed" && !["v616", "v617", "v618", "v619", "v620", "v621", "v622", "v623", "v624", "v625", "v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649"].includes(VER)) {
+    if (id === "self_employed" && !["v616", "v617", "v618", "v619", "v620", "v621", "v622", "v623", "v624", "v625", "v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650"].includes(VER)) {
       T(`C-${name}/${id} (pre-v6.16 build): the row reads n/a on both households — self-employment is not modelled here`,
         !!after && before.value.startsWith("n/a") && after.value.startsWith("n/a"), after ? after.value : "row missing");
       continue;
     }
     // v6.17 (D-38): the home-move row reads the accessor, which builds before v6.17 do not have — "n/a" on every household there.
-    if (id === "home_move" && !["v617", "v618", "v619", "v620", "v621", "v622", "v623", "v624", "v625", "v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649"].includes(VER)) {
+    if (id === "home_move" && !["v617", "v618", "v619", "v620", "v621", "v622", "v623", "v624", "v625", "v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650"].includes(VER)) {
       T(`C-${name}/${id} (pre-v6.17 build): the row reads n/a on both households — the cash is a constant here`,
         !!after && before.value.startsWith("n/a") && after.value.startsWith("n/a"), after ? after.value : "row missing");
       continue;
@@ -251,9 +252,9 @@ T("C-reverse: 'ladder_windows' goes from clear to ON when both spouses share a b
 // -- C-se . the v6.16 row reads the §1402(b)(2) floor, not merely "a self-employed row exists": $430 of profit is $397.11 net, under $400.
 {
   const fl = by(at("selfEmployedFloor"), "self_employed");
-  T(["v616", "v617", "v618", "v619", "v620", "v621", "v622", "v623", "v624", "v625", "v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649"].includes(VER) ? "C-se-1: a self-employed row under the $400 floor leaves the row ON — the floor is read, not just the flag"
+  T(["v616", "v617", "v618", "v619", "v620", "v621", "v622", "v623", "v624", "v625", "v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650"].includes(VER) ? "C-se-1: a self-employed row under the $400 floor leaves the row ON — the floor is read, not just the flag"
                            : "C-se-1 (pre-v6.16 build): the row reads n/a under the floor too",
-    !!fl && fl.onBoundary && (["v616", "v617", "v618", "v619", "v620", "v621", "v622", "v623", "v624", "v625", "v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649"].includes(VER) ? /^0 yr/.test(fl.value) : fl.value.startsWith("n/a")), fl ? fl.value : "row missing");
+    !!fl && fl.onBoundary && (["v616", "v617", "v618", "v619", "v620", "v621", "v622", "v623", "v624", "v625", "v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650"].includes(VER) ? /^0 yr/.test(fl.value) : fl.value.startsWith("n/a")), fl ? fl.value : "row missing");
 }
 
 // -- C-car . the v6.21 row clears when the table's cars differ from the old schedule: none at all, and one moved by a year.
@@ -263,7 +264,7 @@ T("C-reverse: 'ladder_windows' goes from clear to ON when both spouses share a b
     G.applyLoadedData({ portfolio: JSON.parse(JSON.stringify(BASE)), expenses: JSON.parse(JSON.stringify(X0)) }); return by(r, "car_rows"); };
   const none = withTable(X0.filter(e => !/\bcars?\b/i.test(String(e.label || "")) || e.freq !== "once"));
   const moved = withTable(X0.map(e => e.freq === "once" && e.start === "2037-03" && /\bcars?\b/i.test(String(e.label || "")) ? { ...e, start: "2038-03", end: "2038-03" } : e));
-  const POST621 = ["v621", "v622", "v623", "v624", "v625", "v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649"].includes(VER);
+  const POST621 = ["v621", "v622", "v623", "v624", "v625", "v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650"].includes(VER);
   T(POST621 ? "C-car-1: a table with no car reads clear (none is charged), and one with a car a year later reads clear (the household's own)"
             : "C-car-1 (pre-v6.21 build): the row reads n/a whatever the table holds",
     !!none && !!moved && (POST621 ? !none.onBoundary && /^0 one-time car rows/.test(none.value) && !moved.onBoundary
@@ -274,7 +275,7 @@ T("C-reverse: 'ladder_windows' goes from clear to ON when both spouses share a b
 {
   G.applyLoadedData({ portfolio: JSON.parse(JSON.stringify(BASE)), expenses: JSON.parse(JSON.stringify(G.EXPENSES())) });   // no prompt passed
   const r = by(census(G), "demo_prompt");
-  const POST622 = ["v622", "v623", "v624", "v625", "v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649"].includes(VER);   // an array, so the next registration widens it
+  const POST622 = ["v622", "v623", "v624", "v625", "v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650"].includes(VER);   // an array, so the next registration widens it
   T(POST622 ? "C-prompt-1: a household loaded without a master prompt holds none — the row reads clear"
             : "C-prompt-1 [KNOWN DEFECT 2026-10-20, D-53 — flips at v6.22]: a household loaded without a prompt keeps the example's — the row stays ON",
     !!r && (POST622 ? !r.onBoundary && r.value === "none" : r.onBoundary), r && r.value);
@@ -289,7 +290,7 @@ T("C-reverse: 'ladder_windows' goes from clear to ON when both spouses share a b
   G.applyLoadedData({ portfolio: P1, expenses: JSON.parse(JSON.stringify(X0)) });
   const r = by(census(G), "example_work");
   G.applyLoadedData({ portfolio: JSON.parse(JSON.stringify(BASE)), expenses: JSON.parse(JSON.stringify(X0)), useDefaults: true });
-  const POST623 = ["v623", "v624", "v625", "v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649"].includes(VER);   // an array, so the next registration widens it
+  const POST623 = ["v623", "v624", "v625", "v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650"].includes(VER);   // an array, so the next registration widens it
   T(POST623 ? "C-work-1: a household whose holdings are not the example's is paid no built-in work — the row reads clear"
             : "C-work-1 [KNOWN DEFECT 2026-10-20, D-49 — flips at v6.23]: a household whose holdings are not the example's is still paid the built-in work — the row stays ON",
     !!r && (POST623 ? !r.onBoundary && r.value === "none" : r.onBoundary), r && r.value);
@@ -309,7 +310,7 @@ T("C-reverse: 'ladder_windows' goes from clear to ON when both spouses share a b
   const disT = [...X0.filter(e => !/ltc|long.?term/i.test(String(e.label || ""))), { category: "Insurance", label: "Long-term disability", amount: 90, startDate: "2026-01", endDate: "2040-12", kind: "monthly" }];
   const dis = withTable(disT, "ltc_disability"), ltcD = withTable(disT, "ltc_row");
   T("C-dis-1: a table with a \"Long-term disability\" row reads clear on the new row (reachable)", !!dis && !dis.onBoundary && /Long-term disability/.test(dis.value), dis && dis.value);
-  const POST628 = ["v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649"].includes(VER);
+  const POST628 = ["v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650"].includes(VER);
   T(POST628 ? "C-dis-2: on that table the LTC row reads none — a disability row is not long-term care"
             : "C-dis-2 [KNOWN DEFECT 2026-10-21, F-24 — flips at v6.28]: on that table the v6.27 test counts the disability row as an LTC row",
     !!ltcD && (POST628 ? !ltcD.onBoundary && ltcD.value === "none" : ltcD.onBoundary && /Long-term disability/.test(ltcD.value)), ltcD && ltcD.value);
@@ -318,14 +319,14 @@ T("C-reverse: 'ladder_windows' goes from clear to ON when both spouses share a b
 // -- C-hm . the v6.17 row clears at $0 too: "no move" is a figure of the household's own, not the old constant.
 {
   const z = by(at("homeMoveNone"), "home_move");
-  T(["v617", "v618", "v619", "v620", "v621", "v622", "v623", "v624", "v625", "v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649"].includes(VER) ? "C-hm-1: a plan with no home move ($0) reads clear — it differs from the old constant"
+  T(["v617", "v618", "v619", "v620", "v621", "v622", "v623", "v624", "v625", "v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650"].includes(VER) ? "C-hm-1: a plan with no home move ($0) reads clear — it differs from the old constant"
                            : "C-hm-1 (pre-v6.17 build): the row reads n/a at $0 too",
-    !!z && (["v617", "v618", "v619", "v620", "v621", "v622", "v623", "v624", "v625", "v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649"].includes(VER) ? !z.onBoundary && /^\$0 at retirement/.test(z.value) : z.onBoundary && z.value.startsWith("n/a")), z ? z.value : "row missing");
+    !!z && (["v617", "v618", "v619", "v620", "v621", "v622", "v623", "v624", "v625", "v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650"].includes(VER) ? !z.onBoundary && /^\$0 at retirement/.test(z.value) : z.onBoundary && z.value.startsWith("n/a")), z ? z.value : "row missing");
 }
 
 // -- C-irmaa . v6.31 (D-51): the example filed single (nothing else changed) puts surcharges in the schedule — the row clears on v6.31; on v6.30 it reads n/a (ON).
 {
-  const POST631 = ["v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649"].includes(VER);   // an array, so the next registration widens it
+  const POST631 = ["v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650"].includes(VER);   // an array, so the next registration widens it
   // built here, not in tools/fixture (every suite that iterates the fixture households would grow by one): the example with single = true
   G.applyLoadedData({ portfolio: { ...JSON.parse(JSON.stringify(BASE)), single: true } }); const r = by(census(G), "irmaa_in_mc"); reset();
   T(POST631 ? "C-irmaa-1: the example filed single reads clear — nine premium years with a surcharge, from 2031 (reachable)"
@@ -348,11 +349,11 @@ T("C-reverse: 'ladder_windows' goes from clear to ON when both spouses share a b
 // -- C-table . v6.33 (D-67): the example dated 2027-01-15 (nothing else changed) reads clear on v6.33 — dated 2027, reading the 2026 table;
 // on v6.32 it is ON: that leg indexes from the as-of year, so the census cannot separate the two bases (the defect, seen from the census).
 {
-  const POST633 = ["v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649"].includes(VER);   // an array, so the next registration widens it
+  const POST633 = ["v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650"].includes(VER);   // an array, so the next registration widens it
   G.applyLoadedData({ portfolio: { ...JSON.parse(JSON.stringify(BASE)), asOf: "2027-01-15" } }); const r = by(census(G), "asof_table_year"); reset();
   // v6.49: dated 2027, the example's first row reads the 2027 table — its own year, so ON again, now because the table IS the as-of year's
   // (B-28 above is the example's clear reading). An array, so the next registration widens it.
-  const POST649 = ["v649"].includes(VER);
+  const POST649 = ["v649", "v650"].includes(VER);
   T(POST649 ? "C-table-1: the example dated 2027 reads ON — dated 2027, reading the 2027 table (held from v6.49)"
     : POST633 ? "C-table-1: the example dated 2027 reads clear — dated 2027, reading the 2026 table (D-67 reachable)"
             : "C-table-1 [KNOWN DEFECT 2026-10-26, D-67 — flips at v6.33]: the example dated 2027 still reads ON — the leg indexes from the as-of year",
@@ -363,7 +364,7 @@ T("C-reverse: 'ladder_windows' goes from clear to ON when both spouses share a b
 // A one-time row in May 2027 clears pre_retire_once on both legs (on v6.34 the row reads the table directly); workMagi set clears work_magi on
 // v6.35 only — on v6.34 there is no field (n/a, ON), the defect seen from the census.
 {
-  const POST635 = ["v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649"].includes(VER);   // an array, so the next registration widens it
+  const POST635 = ["v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650"].includes(VER);   // an array, so the next registration widens it
   const X0 = JSON.parse(JSON.stringify(G.EXPENSES()));
   G.applyLoadedData({ portfolio: JSON.parse(JSON.stringify(BASE)), expenses: [...JSON.parse(JSON.stringify(X0)), { cat: "Retirement Life", name: "t29 row", amount: 30000, freq: "once", start: "2027-05", end: "2027-05" }] });
   const p = by(census(G), "pre_retire_once");
@@ -507,6 +508,23 @@ T("C-reverse: 'ladder_windows' goes from clear to ON when both spouses share a b
     `${r(a, "ss_fra_source").value} | ${r(a, "spousal_topup").value}`);
   T("C-d77-1: spouse A with no benefit reads the top-up owed to A — ½ × B $900 vs A $0 (v6.47: F-36's other spouse)",
     !r(z, "spousal_topup").onBoundary && r(z, "spousal_topup").value === "½ × A $0 vs B $1,800; ½ × B $900 vs A $0", r(z, "spousal_topup").value);
+}
+
+// -- C-d78 . v6.50 (D-78): a claim at 62 reads clear on a birthday after the 2nd and on a date of birth with no day; ON on the 2nd (SSA pays
+// that one from the birth month). Both legs: the row reads the plan.
+{
+  const X0 = JSON.parse(JSON.stringify(G.EXPENSES())), P0 = JSON.parse(JSON.stringify(BASE));
+  const ld = P => { G.applyLoadedData({ portfolio: JSON.parse(JSON.stringify(P)), expenses: JSON.parse(JSON.stringify(X0)) }); return census(G); };
+  const at62 = (k, dob, dk) => { const Q = JSON.parse(JSON.stringify(P0)); Q[dk] = dob; Q.incomeSources[k] = { ...Q.incomeSources[k], plannedAge: 62 }; return Q; };
+  const a15 = ld(at62("ssA", "1964-01-15", "dobA")), a2 = ld(at62("ssA", "1964-01-02", "dobA")), bNo = ld(at62("ssB", "1966-06", "dobB"));
+  G.applyLoadedData({ portfolio: JSON.parse(JSON.stringify(BASE)), expenses: JSON.parse(JSON.stringify(X0)) });
+  const r = (rows, id) => by(rows, id) || { onBoundary: null, value: "row missing" };
+  T("C-d78-1: spouse A claiming at 62, born on the 15th, reads clear — paid from the month after the birth month",
+    !r(a15, "ss_claim_62_day").onBoundary && r(a15, "ss_claim_62_day").value === "A 62 (day 15), B 63", r(a15, "ss_claim_62_day").value);
+  T("C-d78-2: born on the 2nd it reads ON — SSA pays a claim at 62 from the birth month on the 1st or 2nd",
+    r(a2, "ss_claim_62_day").onBoundary && r(a2, "ss_claim_62_day").value === "A 62 (day 2), B 63", r(a2, "ss_claim_62_day").value);
+  T("C-d78-3: spouse B claiming at 62 with a date of birth stored without a day (the guided setup's \"YYYY-06\") reads clear",
+    !r(bNo, "ss_claim_62_day").onBoundary && r(bNo, "ss_claim_62_day").value === "A 67, B 62 (no day)", r(bNo, "ss_claim_62_day").value);
 }
 
 // ── §D · the branch-report rows, which cannot flip within one household ──────────────────
