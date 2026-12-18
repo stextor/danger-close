@@ -1,5 +1,108 @@
 # Changelog
 
+## v6.51 — the Roth ladder's rules text (F-37, D-56's 5-year lines) and Backtest's pension (D-79)
+
+**Two presentation fixes on the Roth tab, and one modelling change on Backtest.** Scoped in `docs/SCOPE_F37_D56_D79.md` (DN-1 to DN-5 (a);
+retired by this release). Steve, 2026-11-16: *"As recommended"*; the build, 2026-12-18: *"Let's do F-37 + D-56's 5-year lines + D-79"*.
+Built on v6.50 (source `3ac609e8…`).
+
+**What was wrong (v6.50).**
+- **The ladder said it charged state tax.** Its header read *"State tax per My Data"* and its rules box said the plan's state tax was charged
+  *"as on the Taxes tab"*. The ladder's tax is federal only: state tax is charged on the Taxes tab and by the strategy comparator lower on the
+  tab.
+- **The header's RMD year was the later spouse's.** It printed spouse A's RMD age beside the year after the household's ladder end: *"RMDs at
+  75 (2041)"* on the example, where spouse A's RMDs start in 2039.
+- **Two lines claimed Roth five-year clocks for every plan:** *"Roth 401K 5-year rule: satisfied"* and *"Roth IRA 5-year clock: started
+  (example)"*. The model keeps no such clock.
+- **Backtest counted a fixed pension at its face amount** in a projection that starts in today's dollars at the retirement date, so the
+  pension was counted high by the inflation from the as-of year to retirement. What Breaks, in the same frame, has divided by that since v6.30.
+
+**What changed.**
+- **The header** reads *"Federal tax only (state tax: Taxes tab, and the comparator below)"* and names each spouse's first RMD:
+  *"RMDs: Spouse A at 75 (2039), Spouse B at 75 (2041)"* on the example; one for a single plan (DN-1, DN-2 (a)).
+- **The rules box's state line** ends *"charged on the Taxes tab and by the comparator below; this ladder's tax is federal"*. A state with no
+  income tax, and a plan with no state, read as before. Its RMD line names both spouses' first years and ages.
+- **One line replaces the two five-year lines:** *"Roth 5-year rules: not modelled — every Roth withdrawal is treated as qualified (no tax, no
+  penalty)"* (DN-3 (a)). The simplification METHODOLOGY has always stated is now on the tab.
+- **Backtest's pension** is divided by the plan's inflation from the as-of year to retirement — `planDollarFactor(_retireYr, asOfYear)`, the
+  expression What Breaks uses (DN-4 (a)). On the example ($400 a month, retiring 2029, default BULL-LEANING) it enters at $4,452.71 a year, not
+  $4,800: $347 less.
+- **Copy:** §13 of the Field Manual has a v6.51 note. Its state-tax section said state tax reached *"v5.84 (Roth ladder)"*; v5.84 changed the
+  strategy comparator, and it now says so. METHODOLOGY has a new section; §2's backtest paragraph and the pension-at-face simplification are
+  updated. The four version sites read v6.51.
+
+**Measured** (Backtest's rendered figures, v6.50 → v6.51; METHODOLOGY has the table):
+
+| Plan | Before → after |
+|---|---|
+| The example | median end $3.84M → $3.82M; worst start (1966) $1.40M → $1.39M; every infamous-year end $0.01M–$0.02M lower |
+| The example retiring in 2035 | median $3.70M → $3.67M; worst $1.25M → $1.24M; ends $0.01M–$0.05M lower |
+| The example, single | median $2.28M → $2.27M; worst $0.61M → $0.60M |
+| No pension; or dated in its retirement year | unchanged — the tab's text is identical |
+
+No start's survival changed. Nothing else moved: every module-level declaration (where the engines live) is identical to v6.50's, and the
+Withdrawal, Taxes, IRMAA, What Breaks, Income, Social Security and Monte Carlo tabs read exactly as v6.50's on the example and a single plan
+(`t114` §D). MC parity: no intended difference.
+
+**Found during the build.**
+- ⚠ **Three suites the scope's census did not name needed re-gating**, each for a reason the change makes true:
+  - `t81` E-5 pins Backtest's worst start: $1.40M → $1.39M on the example. On the fixture without the car rows, the worst start moves from 1957
+    ($1.62M) to 1966 ($1.61M).
+  - `t109` A-3's allowlist held the rules box's dead `|| 1963` fallback, which the new RMD line removed.
+  - `t113` F-2 required v6.50's note to be §13's first.
+- **Backtest's coverage line is not changed** — left for Steve. Shown when survival is 90% or more, it reads *"Social Security and the pension
+  (≈ $XK/yr) cover about N%"* and still adds the pension at face. The scope put the Income and Monte Carlo tabs' lines of this kind out of
+  scope but did not name this one. On the example it moves at most a last digit. Disclosed in METHODOLOGY, with the Dashboard's spending floor,
+  the Survivor tab and the Stress tab's survivor sentence, which also add the pension at face.
+
+**Tests.**
+- **`t114_roth_rules_backtest_pen.mjs` (new, both legs).** The v6.50 leg pins each defect as `[KNOWN DEFECT 2026-12-18, … — flips at v6.51]`.
+  - **§A:** the source, by AST (extinction checks for the old texts and the ladder-end year; Backtest's divisor is What Breaks' expression).
+  - **§B:** the Roth tab rendered on six plans — the example; single; Georgia; a flat-rate state with none chosen; no state; spouse B's RMDs first.
+  - **§C:** Backtest against v6.50's rendered tab: identical with no pension or a factor of 1; on the example and a plan retiring in 2035, no
+    figure higher, some lower, more for the later plan.
+  - **§D:** every module-level declaration identical to v6.50's; seven tabs' text identical.
+  - **§E:** the copy.
+- **Re-gated:** `t81` E-5, `t84` G-7/G-7b, `t109` A-3, `t113` F-2 (above).
+- **Registered.** `v651` by an AST registration (345 array entries, 184 gate extensions). By hand: `t1`'s and `t4`'s version maps, `t33`
+  PINS (values unchanged), `t93`'s prior map, and `t45`/`t47`/`t48`. `runsuite.sh` lists `t114`; `qa-baseline/dom_entry_v651.jsx` is new.
+
+**Counts**, from the full suite run from the packaged copies:
+- **12,207 app checks across 113 app suites, 0 failed, 0 DIED**: 6,664 current-leg, 5,060 prior-leg (v6.50), 235 and 238 in the two attribution runs, MC parity 10/10 (no intended difference).
+- Tooling: `t21` 64, `domdiff` 32, `sets` 12 + 12. GRAND **12,327**, 0 failed.
+- Against v6.50, the current leg (+17):
+  - `t114` new (21; 7 on the v6.50 leg);
+  - `t113` 34 → 30: its §D compares with v6.49's module and runs only where `app_v649.mjs` and `dom_v649.cjs` are in the folder; a v6.50 → v6.51 folder has none (it prints its skip).
+  - Every other current-leg count is unchanged; the four re-gates changed no count. The prior leg's +31 is `t114`'s 7 and `t113`'s v6.50 leg (30, against 6 on v6.49's). Per-suite figures are on `TESTING.md`'s v6.51 line.
+
+**Controls.** `qa/tools/controls_v651_rothrules.py`, run on a copy of the run folder: **11 of 11 as expected**. C0 was silent; K1–K10 each
+fired its named checks: the header's state text back; the box's state line back; the five-year lines back; spouse B's RMD year from A's birth
+year; Backtest's pension at face; multiplied, not divided; the box naming spouse A only; a single plan given a spouse-B RMD; §13's note
+removed; a module-level constant moved (D-0).
+
+**The review.** An agent that had not seen the build read the source diff, the suite, the controls and the documents. It was read-only and
+ran no suite. It found the source right: the RMD year matches every engine's first RMD year (birth year + RMD age), every input is always
+defined, and `annualPen` has one caller, through which every Backtest figure flows. No must-fix.
+
+What it found, and what became of each:
+- **Taken:**
+  - the Field Manual's *"v5.84 (Roth ladder)"* (above);
+  - METHODOLOGY: $4,452.72 corrected to $4,452.71 (the scope's §3 has the same slip, noted in its §8); the single plan's 2000 start, which did
+    not move; a cross-reference that pointed at no heading; a table row that was two plans;
+  - the scope's departures in `t114`, recorded in its §8.4 (the later plan retires in 2035, not twelve years out; §D's engine identity by
+    declaration, not by running every fixture);
+  - the other steady-state lines that add the pension at face, named in METHODOLOGY's simplification.
+- **Left for Steve:** Backtest's coverage line (above).
+- **Not done:** `t114` A-5 matches the old `_ladderEnd + 1` only as written; §B pins the rendered years, which is what catches a wrong one.
+
+**Disclosed, not changed.**
+- **The ladder still computes federal tax only** (DN-1 (b), adding state tax, is a modelling release of its own).
+- **The Roth five-year rules are not modelled**; every Roth withdrawal is treated as qualified — optimistic for a plan converting shortly
+  before it withdraws.
+- **Backtest's coverage line** and the other steady-state lines quote the pension at face (above).
+
+**Provenance.** Source `4faed3d6de6834a3161b1ad472f97527` · built `index.html` `39aab5ff538c1ab8912b6f452d7eeae2` (vite 5.4.21, `npm ci`) · `smoke_built` 22 of 22 on the packaged page.
+
 ## v6.50 — a claim at 62 starts the month after the birth month, for most birthdays (D-78)
 
 **A modelling release, for one narrow set of plans.** Scoped in `docs/SCOPE_D78_CLAIM_AT_62.md` (DM-1 to DM-3 (a); retired by this release).

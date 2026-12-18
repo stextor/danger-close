@@ -80,7 +80,10 @@ Design decisions worth knowing:
 Rolling-start backtests against S&P 500 total return, 10-year Treasury, 3-month T-bill, and CPI
 from **1871 forward** (Damodaran/NYU Stern return series + BLS CPI; public data). The user's
 current asset mix is held constant with annual rebalancing. Purpose: a reality anchor for the
-deliberately conservative Monte Carlo prior.
+deliberately conservative Monte Carlo prior. The projection starts in today's dollars at the retirement date, so its guaranteed income is
+in today's dollars too: Social Security as entered, and — from v6.51 — a fixed pension at its real worth at retirement (the amount paid,
+divided by the plan's inflation from the as-of year to the retirement year), as What Breaks has counted it since v6.30. Through v6.50 Backtest
+counted the pension at its face amount, high by that inflation (*The Roth ladder's rules text, and Backtest's pension (v6.51)*, below).
 
 ## 3. Mortality
 
@@ -2968,7 +2971,8 @@ paid less, and every figure that reads income falls.
 **Simplifications, stated.**
 - **The placeholders remain the engines' values** until the user enters a fact; My Data names them.
 - **Example-valued defaults that remain (D-56):** the as-of date when a plan has none, Spouse B's claim age 63 when none is set, the 2029
-  placeholder, and the Roth tab's 5-year-rule lines.
+  placeholder, and the Roth tab's 5-year-rule lines (*corrected at v6.51:* those two lines are gone — one line now says the five-year rules
+  are not modelled).
 - **The example is recognised by its holdings** (tickers and balances). A plan that carries the example's demo text and exactly the
   example's holdings is read as the example, and its facts come from that text where its own fields are missing — which is right for the
   example, and for anything else would need a plan that kept the example's holdings to the dollar.
@@ -3180,8 +3184,10 @@ re-measure that ranking beyond the suites' pins.
 - **The C-CPI-U gap is a fixed 0.25 point** under every preset; history has varied around it.
 - **A plan whose retirement year is already past** (the app allows it): the carry factor is then below 1, so today's holdings are
   deflated to the retirement year — the same real value, as through v6.29, but undisclosed in the app and not separately tested.
-- **What Breaks values a fixed pension at its real worth on the retirement date** (it projects in real terms from there); the Income and
-  Monte Carlo tabs' steady-state draw line still quotes the pension at face. Neither is a tax figure.
+- **What Breaks values a fixed pension at its real worth on the retirement date** (it projects in real terms from there), and so does
+  Backtest from v6.51; the Income and Monte Carlo tabs' steady-state draw line, and Backtest's coverage line (*"Social Security and the
+  pension (≈ $XK/yr) cover about N%"*, shown at 90% survival or more), still quote the pension at face, as do the other steady-state lines that add it to Social Security (the Dashboard's spending floor, the
+  Survivor tab's income before and after, the Stress tab's survivor sentence). None is a projection or a tax figure.
 - **Not D-60's mechanism, found by its scope and filed** (MissingFeatures **D-64**): Engine D's balances do not carry the planned-contribution
   accrual, while its Traditional share does — on a plan far from retirement the share passes 100%; What Breaks starts from the same balance.
 
@@ -3961,3 +3967,47 @@ household are bit-identical to v6.49 (`t113` §D).
 string, and no engine ever pays that benefit; a claim age with a fraction (65.4) starts in the next whole year. Both pre-date this release,
 and the engines behave as before; `ssClaimDate` moves only a whole-number 62. The five screens that now read the plan's claim age show
 `"65"` as 65 and 65.4 as 65.4, where v6.49 printed the claim date's year less the birth year (194501 and 65.40000000000009).
+
+## The Roth ladder's rules text, and Backtest's pension (v6.51)
+
+`docs/SCOPE_F37_D56_D79.md`, DN-1 to DN-5 (a) (Steve, 2026-11-16: *"As recommended"*; the build, 2026-12-18). UsabilityFlaws **F-37** fixed;
+MissingFeatures **D-56**'s 5-year lines closed; **D-79** closed. Two presentation fixes on the Roth tab and one modelling change on Backtest.
+
+**The ladder's state tax (DN-1 (a)).** The ladder computes federal tax only — its TAX and RATE columns and their total walk the federal
+brackets. Its header said *"State tax per My Data"*, and the rules box said the plan's state tax was charged *"as on the Taxes tab"*. The
+header now reads *"Federal tax only (state tax: Taxes tab, and the comparator below)"* and the box's state line ends *"charged on the Taxes tab
+and by the comparator below; this ladder's tax is federal"*. A state with no income tax, and a plan with no state, read as before. Adding
+state tax to the ladder (DN-1 (b)) is not done; nothing the ladder computes changed.
+
+**The RMD year (DN-2 (a)).** The header printed spouse A's RMD age beside the year after the household's ladder end — the later spouse's
+first RMD year (*"RMDs at 75 (2041)"* on the example, where spouse A's RMDs start in 2039). The header and the box now give each spouse's first
+RMD year and age, from the timeline's birth years and RMD ages: *"RMDs: Spouse A at 75 (2039), Spouse B at 75 (2041)"*; a single plan has one.
+The box's dead fallback (`dobA?.year || 1963`) went with it.
+
+**The five-year rules (DN-3 (a)).** Two lines told every plan *"Roth 401K 5-year rule: satisfied"* and *"Roth IRA 5-year clock: started
+(example)"*. The model keeps no five-year clock — it has no record of when a Roth account was opened or a conversion made — and treats every
+Roth withdrawal as qualified. One line now says so: *"Roth 5-year rules: not modelled — every Roth withdrawal is treated as qualified (no tax,
+no penalty)"*. For a plan that converts in its last years before a withdrawal, or opened its first Roth recently, that is optimistic; it is the
+simplification this file has always stated, now stated on the tab.
+
+**Backtest's pension (DN-4 (a)).** Backtest projects in today's dollars from the retirement date, and through v6.50 counted a fixed pension
+at its face amount there, so a pension was counted high by the plan's inflation from the as-of year to retirement. It now divides by
+`planDollarFactor(_retireYr, asOfYear)` — What Breaks' expression since v6.30 (D-60). On the example ($400 a month from 2029, dated April
+2026) the factor under the default BULL-LEANING preset is 1.077994: the pension enters at $4,452.71 a year, not $4,800 — $347 less. A plan
+dated in its retirement year (factor 1), and a plan with no pension, are unchanged; for a plan whose retirement year is already past the
+factor is below 1 and the pension rises, as What Breaks'. Backtest's coverage line still quotes the pension at face (the simplifications list
+of *One dollar unit and one inflation clock for the tax engines (v6.30)*, above).
+
+**Measured** (Backtest's rendered figures, v6.50 → v6.51, BULL-LEANING, real dollars at the tab's $0.01M):
+
+| Plan | Median end | Worst start (1966) | The infamous-years table |
+|---|---|---|---|
+| The example | $3.84M → $3.82M | $1.40M → $1.39M | every end $0.01M–$0.02M lower (1929 $1.84M → $1.83M; 1982 $9.25M → $9.23M); survival unchanged |
+| The example retiring in 2035 (factor 1.252706: the pension enters at $3,832 a year, $968 less) | $3.70M → $3.67M | $1.25M → $1.24M | $0.01M–$0.05M lower (1937 $2.46M → $2.42M; 1982 $10.20M → $10.15M) |
+| The example, single | $2.28M → $2.27M | $0.61M → $0.60M | none higher; most $0.01M–$0.02M lower (2000 unchanged at $1.27M) |
+| The example with no pension | unchanged | unchanged | unchanged — the tab's text is identical |
+| The example dated in its retirement year (2029-01-15) | unchanged | unchanged | unchanged — the tab's text is identical |
+
+No start's survival changed, and no other tab moved: the Withdrawal, Taxes, IRMAA, What Breaks, Income, Social Security and Monte Carlo
+tabs read exactly as v6.50's on the example and a single plan, and so does the Roth tab but for the texts above (`t114` §C–§D).
+
