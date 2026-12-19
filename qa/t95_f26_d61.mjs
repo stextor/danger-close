@@ -42,13 +42,13 @@ console.error = () => {}; console.warn = () => {};
 const HERE = dirname(fileURLToPath(import.meta.url));
 const VER = process.argv[2] || "v632";
 const DUMP = process.argv.includes("--roth-dump");
-const KNOWN_VERSIONS = ["v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651"];
+const KNOWN_VERSIONS = ["v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652"];
 if (!KNOWN_VERSIONS.includes(VER)) {
   console.log(`\n  ✗ FATAL: version tag "${VER}" is not registered in this suite.`);
   console.log("    Registered: " + KNOWN_VERSIONS.join(", "));
   process.exit(1);
 }
-const POST = ["v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651"].includes(VER);   // an array, so the next registration widens it
+const POST = ["v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652"].includes(VER);   // an array, so the next registration widens it
 const KQ = "[KNOWN DEFECT 2026-10-25, D-61 — flips at v6.32]";
 const KF = "[KNOWN DEFECT 2026-10-25, F-26 — flips at v6.32]";
 dom.reconfigure({ url: "https://stextor.github.io/danger-close/" }); globalThis.location = window.location;   // the self-hosted branch
@@ -363,7 +363,11 @@ if (POST) {
       else T(`B-8 ${lab}: no years alone, so no survivor sentence — the run still includes the LTC charges`,
         !early.includes("The survivor keeps") && early.includes("The run includes Scenario 3's one-time care charges") && !/income after/.test(early), early.slice(0, 300));
       if (e.alone === 0) continue;
-      const ss = Math.max(P.incomeSources.ssA.planned, P.incomeSources.ssB.planned), pen = (P.incomeSources.pension && P.incomeSources.pension.amount) || 0;
+      // v6.52 (D-81): the pension in today's dollars in the year the survivor is alone from — the plan's pension ÷ (1 + the plan's inflation)^(that
+      // year − the as-of year), to the dollar, computed here from the plan; through v6.51 the sentence (which says "in today's dollars") gave it at face.
+      const pen0 = (P.incomeSources.pension && P.incomeSources.pension.amount) || 0, _G = window.__g, _tl = _G.PLAN_TIMELINE();
+      const ss = Math.max(P.incomeSources.ssA.planned, P.incomeSources.ssB.planned), pen = ["v652"].includes(VER) && pen0 > 0   // an array, so the next registration widens it
+        ? Math.round(pen0 / Math.pow(1 + _G.expectedInflation(), Math.max(e.from, _tl.asOfYear) - _tl.asOfYear)) : pen0;
       const str = Math.round(streamsAt(P, e.from, e.survivorIsA, !e.survivorIsA)), tot = ss + pen + str;
       const line = between(early, `${sv}'s income after ${dc}'s death`, "The rest of spending");
       T(`B-9 ${lab}: the income line is ${sv}'s — Social Security ${money(ss)} (the larger) + pension ${money(pen)}${str ? ` + other ${money(str)}` : ""} = ~${money(tot)}/mo`,

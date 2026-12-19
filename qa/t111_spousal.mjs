@@ -38,13 +38,13 @@ console.error = () => {}; console.warn = () => {};
 const HERE = dirname(fileURLToPath(import.meta.url));
 const VER = process.argv[2] || "v647";
 const DUMP = process.argv[3] === "--dumpdom";
-const KNOWN_VERSIONS = ["v646", "v647", "v648", "v649", "v650", "v651"];
+const KNOWN_VERSIONS = ["v646", "v647", "v648", "v649", "v650", "v651", "v652"];
 if (!KNOWN_VERSIONS.includes(VER)) {
   console.log(`\n  ✗ FATAL: version tag "${VER}" is not registered in this suite.`);
   console.log("    Registered: " + KNOWN_VERSIONS.join(", "));
   process.exit(1);
 }
-const POST = ["v647", "v648", "v649", "v650", "v651"].includes(VER);   // an array, so the next registration widens it
+const POST = ["v647", "v648", "v649", "v650", "v651", "v652"].includes(VER);   // an array, so the next registration widens it
 const C_PRIOR = "v646";                // §D's prior leg — a constant, so the registrar cannot widen it
 const KD = "[KNOWN DEFECT 2026-11-05, D-77 — flips at v6.47]";
 const require = createRequire(import.meta.url);
@@ -394,19 +394,24 @@ if (!ON("F")) SKIP("F/G"); else if (POST) {
   if (!app) app = await mountApp(VER);
   const V = {}; for (const nm of ["noSSB", "noSSA", "smallB", "smallB_70", "bothZero", "missingB"]) V[nm] = await app.visit(SHAPES[nm](app.DP0), ["ss", "income", "grade", "ranking", "dashboard", "survivor", "exit plan", "my data", "ask ai", "taxes"]);
   const ss = V.noSSB.ss;
+  // v6.52 (D-81, docs/SCOPE_D81_PENSION_TODAYS_DOLLARS.md): the $400 pension in today's dollars in the year each figure describes, at the rendered
+  // app's BULL-LEANING inflation (2.535%; as-of 2026), by hand: every check started (2031) $400 ÷ 1.02535⁵ = $353; the payments' end (2034)
+  // $400 ÷ 1.02535⁸ = $327. Through v6.51 every figure here counted the $400 at face.
+  const D81 = ["v652"].includes(VER);   // an array, so the next registration widens it
+  const P31 = D81 ? 353 : 400, P34 = D81 ? 327 : 400, fm = n => n.toLocaleString("en-US");
   T("F-1 noSSB: B's card carries the line \"+ $1,386/mo spousal benefit on Spouse A's record from Jan 2031 (when Spouse A files) │ total $1,386/mo\"",
     /SPOUSE B SS @ AGE 63 \$ ?0 ?\/mo[^|]*?\+ \$ ?1,386 ?\/mo spousal benefit on Spouse A ?'s record from Jan 2031 \(when Spouse A files\) │ total \$ ?1,386 ?\/mo/.test(ss));
-  T("F-2 noSSB: combined income $5,086 (3,300 + 1,386 + the $400 pension) and the shortfall $2,534 (7,620 − 400 − 3,300 − 1,386)",
-    /Combined income \(all SS\) \$ ?5,086 ?\/mo/.test(ss) && /Shortfall after [^$]*?\$ ?2,534 ?\/mo/.test(ss));
+  T(`F-2 noSSB: combined income $${fm(3300 + 1386 + P31)} (3,300 + 1,386 + the pension, $${P31} in 2031) and the shortfall $${fm(7620 - P34 - 3300 - 1386)} (7,620 − ${P34} − 3,300 − 1,386)`,
+    new RegExp(`Combined income \\(all SS\\) \\$ ?${fm(3300 + 1386 + P31)} ?\\/mo`).test(ss) && new RegExp(`Shortfall after [^$]*?\\$ ?${fm(7620 - P34 - 3300 - 1386)} ?\\/mo`).test(ss));
   T("F-3 noSSB: the modelled note replaces the warning, says why it is paid (\"entered as $0/mo (claim age 63)\") and what the plan pays",
     /SSA ?'s spousal benefit, modelled: Spouse B ?'s own benefit at 67 \(\$ ?0 ?\/mo\) is less than half of Spouse A ?'s \(\$ ?1,650 ?\/mo\)/.test(ss)
     && /entered as \$ ?0 ?\/mo \(claim age 63 ?\)/.test(ss) && /\+\$1,386\/mo from Jan 2031\)/.test(ss) && !/NOT MODELED/.test(ss));
   T("F-4 noSSB: the no-benefit sentence says the spousal benefit is shown; the grid's best, A at 69, ties for B at 62–67 (her top-up starts at his filing, January 2033, whenever she files by then) — it names B at 67, the latest, and says six cells tie",
     /This plan holds no Social Security of Spouse B ?'s own/.test(ss) && /The model's best cell under those assumptions: Spouse A at 69 \/ Spouse B at 67 → \$\d+K — 6 cells tie on that score/.test(ss));
   const sA = V.noSSA.ss;
-  T("F-5 noSSA (the mirror, F-36): A's card \"+ $900/mo spousal benefit on Spouse B's record from Jan 2031\", the note for A, combined $2,650 (900 + 1,350 + 400)",
+  T(`F-5 noSSA (the mirror, F-36): A's card "+ $900/mo spousal benefit on Spouse B's record from Jan 2031", the note for A, combined $${fm(900 + 1350 + P31)} (900 + 1,350 + ${P31})`,
     /SPOUSE A SS @ AGE 67 \$ ?0 ?\/mo[^|]*?\+ \$ ?900 ?\/mo spousal benefit on Spouse B ?'s record from Jan 2031 │/.test(sA) && /modelled: Spouse A ?'s own benefit at 67/.test(sA)
-    && /Combined income \(all SS\) \$ ?2,650 ?\/mo/.test(sA));
+    && new RegExp(`Combined income \\(all SS\\) \\$ ?${fm(900 + 1350 + P31)} ?\\/mo`).test(sA));
   T("F-6 smallB: B's card $750 and \"+ $546/mo … from Jan 2031 (when Spouse A files)\"; smallB_70: \"+ $410/mo … from Jan 2036\", her own filing (no \"when\")",
     /SPOUSE B SS @ AGE 63 \$ ?750 ?\/mo[^|]*?\+ \$ ?546 ?\/mo spousal benefit on Spouse A ?'s record from Jan 2031 \(when Spouse A files\)/.test(V.smallB.ss)
     && /SPOUSE B SS @ AGE 70 \$ ?1,240 ?\/mo[^|]*?\+ \$ ?410 ?\/mo spousal benefit on Spouse A ?'s record from Jan 2036 │/.test(V.smallB_70.ss));
@@ -426,11 +431,12 @@ if (!ON("F")) SKIP("F/G"); else if (POST) {
     T(`F-9 the claiming grid's cell for the plan (A 67 / B 63) is ${cell} — the top-up from ${tY} while both are alive (\"Your current plan … scores ${cell}\")`, ss.includes(`( Spouse A 67 / Spouse B 63 ) scores ${cell}`), (ss.match(/Your current plan[^.]*/) || [""])[0]); }
   // §G — the other figures that sum Social Security, noSSB: 3,300 + 1,386 + 400 = $5,086
   const G_ = V.noSSB;
-  T("G-1 the Income tab: TOTAL (all flowing) $5,086, a spousal-benefit row of $1,386 from Jan 2031, and the event \"Spouse B's spousal benefit begins\"",
-    /TOTAL \(all flowing\) \$ ?5,086 ?\/mo/.test(G_.income) && /Spouse B's spousal benefit \(on Spouse A's record\) Jan 2031 \$ ?1,386 ?\/mo/.test(G_.income) && /Spouse B's spousal benefit begins/.test(G_.income));
-  T("G-2 the Grade tab's Income Floor: \"Social Security and the pension: $5,086/mo\"", /Social Security and the pension: \$5,086\/mo/.test(G_.grade));
+  const G5 = fm(3300 + 1386 + P31);
+  T(`G-1 the Income tab: TOTAL (all flowing${D81 ? ", today's dollars" : ""}) $${G5}, a spousal-benefit row of $1,386 from Jan 2031, and the event "Spouse B's spousal benefit begins"`,
+    new RegExp(`TOTAL \\(all flowing${D81 ? ", today's dollars" : ""}\\) \\$ ?${G5} ?\\/mo`).test(G_.income) && /Spouse B's spousal benefit \(on Spouse A's record\) Jan 2031 \$ ?1,386 ?\/mo/.test(G_.income) && /Spouse B's spousal benefit begins/.test(G_.income));
+  T(`G-2 the Grade tab's Income Floor: "Social Security and the pension: $${G5}/mo${D81 ? " in today's dollars" : ""}"`, G_.grade.includes(`Social Security and the pension: $${G5}/mo${D81 ? " in today's dollars" : ""}`));
   T("G-3 the Dashboard's floor and Ask AI's context count it (\"… + Spouse B's spousal benefit on Spouse A's record $1,386 (Jan 2031) = $5,086/mo\")",
-    /guaranteed income covers \$ ?5,086 ?\/mo/.test(G_.dashboard) && /\+ Spouse B's spousal benefit on Spouse A's record \$1,386 \(Jan 2031\) = \$5,086\/mo/.test(G_["ask ai"]), `${(G_.dashboard.match(/guaranteed income.{0,60}/) || ["(no floor sentence)"])[0]} | ${(G_["ask ai"].match(/spousal benefit on.{0,60}/) || ["(none)"])[0]}`);
+    new RegExp(`guaranteed income ${D81 ? "in today's dollars " : ""}covers \\$ ?${G5} ?\\/mo`).test(G_.dashboard) && /\+ Spouse B's spousal benefit on Spouse A's record \$1,386 \(Jan 2031\) = \$5,086\/mo/.test(G_["ask ai"]), `${(G_.dashboard.match(/guaranteed income.{0,60}/) || ["(no floor sentence)"])[0]} | ${(G_["ask ai"].match(/spousal benefit on.{0,60}/) || ["(none)"])[0]}`);
   T("G-4 the Exit Plan's line for B and My Data's (DL-7 (a): \"paid because Spouse B's own benefit is entered as $0/mo at age 63\")",
     /SSA's spousal benefit on Spouse A's record \(the model's \$1,386\/mo\) starts Jan 2031/.test(G_["exit plan"]) && /It is paid because Spouse B ?'s own benefit is entered as \$ ?0 ?\/mo at age 63/.test(G_["my data"]));
   const ex = await app.visit(clone(app.DP0), ["income", "my data", "exit plan", "ask ai"]);

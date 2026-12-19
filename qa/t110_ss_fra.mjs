@@ -36,16 +36,16 @@ console.error = () => {}; console.warn = () => {};
 const HERE = dirname(fileURLToPath(import.meta.url));
 const VER = process.argv[2] || "v646";
 const DUMP = process.argv[3] === "--dumpdom";
-const KNOWN_VERSIONS = ["v645", "v646", "v647", "v648", "v649", "v650", "v651"];
+const KNOWN_VERSIONS = ["v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652"];
 if (!KNOWN_VERSIONS.includes(VER)) {
   console.log(`\n  ✗ FATAL: version tag "${VER}" is not registered in this suite.`);
   console.log("    Registered: " + KNOWN_VERSIONS.join(", "));
   process.exit(1);
 }
-const POST = ["v646", "v647", "v648", "v649", "v650", "v651"].includes(VER);   // an array, so the next registration widens it
+const POST = ["v646", "v647", "v648", "v649", "v650", "v651", "v652"].includes(VER);   // an array, so the next registration widens it
 // v6.47 (D-77 — SSA's spousal benefit modelled): from this leg each card, the combined income and the shortfall include the top-up, the
 // warning is replaced by the modelled note, and the no-benefit sentence changes where a top-up is paid. An array, so the registrar widens it.
-const TOP = ["v647", "v648", "v649", "v650", "v651"].includes(VER);
+const TOP = ["v647", "v648", "v649", "v650", "v651", "v652"].includes(VER);
 const C_PRIOR = "v645";                // §D's prior module — a constant, so the registrar cannot widen it
 const KD = "[KNOWN DEFECT 2026-11-05, D-56 — flips at v6.46]";
 const require = createRequire(import.meta.url);
@@ -237,8 +237,15 @@ if (POST) {
 console.log("  C — rendered");
 const app = await mountApp(VER);
 const P0 = app.DP0, R = {}, PL = {};
-for (const [nm, f] of Object.entries(SHAPES)) { _src = mulberry(110); PL[nm] = f(P0); R[nm] = grab(await app.visit(PL[nm])); R[nm].pp = (app.DG.postPayments() || {}).monthly; R[nm].ppFrom = (app.DG.postPayments() || {}).from; }
+for (const [nm, f] of Object.entries(SHAPES)) { _src = mulberry(110); PL[nm] = f(P0); R[nm] = grab(await app.visit(PL[nm])); R[nm].pp = (app.DG.postPayments() || {}).monthly; R[nm].ppFrom = (app.DG.postPayments() || {}).from;
+  R[nm].inf = app.DG.expectedInflation(); R[nm].asOf = app.DG.PLAN_TIMELINE().asOfYear; R[nm].retire = app.DG.PLAN_TIMELINE().targetRetireYear;
+  R[nm].tlDobA = app.DG.PLAN_TIMELINE().dobA; R[nm].tlDobB = app.DG.PLAN_TIMELINE().dobB; R[nm].single = !!app.DG.PLAN_TIMELINE().single; }
 const pen = P => Number((P.incomeSources.pension || {}).amount) || 0;
+// v6.52 (D-81): the SS tab counts the pension in today's dollars in the year each figure describes — the plan's pension ÷ (1 + its inflation)^(year −
+// the as-of year), to the dollar, computed here: the combined card at the later of retirement and the claims at the sliders' ages; the shortfall
+// when the payments end. Through v6.51 at face.
+const D81 = ["v652"].includes(VER);   // an array, so the next registration widens it
+const penAt = (nm, y) => { const p = pen(PL[nm]), r = R[nm]; return D81 && p > 0 ? Math.round(p / Math.pow(1 + r.inf, Math.max(y, r.asOf) - r.asOf)) : p; };
 // the oracle for one shape at the sliders' ages, from the plan's fields
 // v6.47 (D-77): each spouse's top-up at the sliders' ages, from the suite's oracle; none on a single plan or on the loader's placeholder
 // (missingB: the backup has no spouse-B block, so the loader inserts one — DL-7 (a)).
@@ -251,7 +258,8 @@ const expect = nm => { const P = PL[nm], r = R[nm], fA = fraOf(P, "A"), fB = fra
   const tA = spTop(nm, "A"), tB = spTop(nm, "B"), ppF = r.ppFrom ? ymAbs(r.ppFrom.year, r.ppFrom.month) : null;
   const by = t => t.monthly > 0 && ppF !== null && ppF >= t.start ? t.monthly : 0;
   const notes = TOP ? ["A", "B"].filter(w => !P.single && !(w === "B" && nm === "missingB") && 0.5 * fraOf(P, w === "A" ? "B" : "A") - fraOf(P, w) > 0) : [];
-  return { fA, fB, a, b, tA: tA.monthly, tB: tB.monthly, notes, comb: a + b + pen(P) + tA.monthly + tB.monthly, short: Math.max(0, r.pp - b - pen(P) - a - by(tA) - by(tB)),
+  const yAll = Math.floor(Math.max(ymAbs(r.retire, 1), ymAbs(r.tlDobA.year + r.ageA, r.tlDobA.month || 1), r.single || !r.ageB ? 0 : ymAbs(r.tlDobB.year + r.ageB, r.tlDobB.month || 1)) / 12);   // the timeline's dates of birth
+  return { fA, fB, a, b, tA: tA.monthly, tB: tB.monthly, notes, comb: a + b + penAt(nm, yAll) + tA.monthly + tB.monthly, short: Math.max(0, r.pp - b - penAt(nm, r.ppFrom ? r.ppFrom.year : 0) - a - by(tA) - by(tB)),
     warn: !TOP && !P.single && half > fB, gap: Math.max(0, half - fB),
     grid: [Math.max(ben(fA, 62), b), Math.max(fA, b), Math.max(ben(fA, 70), b)] }; };
 if (POST) {
@@ -306,15 +314,18 @@ await app.unmount();
 console.log("  E — hand pins");
 {
   // The example: A $3,300 at 67, B $1,800 at 67 claiming at 63 — 48 months early: 36 × 5/9 % + 12 × 5/12 % = 25%, $1,350; pension $400.
-  T(`E-1 the example, both legs: EST. FRA $1,800, B's card $1,350, combined $5,050 (= 3,300 + 1,350 + 400), no warning ($1,650 ≤ $1,800) (got ${R.example.estFra}, ${R.example.cardB}, ${R.example.comb}, ${R.example.warn})`,
-    R.example.estFra === 1800 && R.example.cardB === 1350 && R.example.comb === 5050 && !R.example.warn);
+  // v6.52 (D-81): the pension in today's dollars, by hand at the rendered app's BULL-LEANING 2.535% from 2026 — once every check has started (2031)
+  // $400 ÷ 1.02535⁵ = $353; when the payments end (2034) $400 ÷ 1.02535⁸ = $327.
+  const [PC, PS] = D81 ? [353, 327] : [400, 400];
+  T(`E-1 the example, both legs: EST. FRA $1,800, B's card $1,350, combined $${(3300 + 1350 + PC).toLocaleString("en-US")} (= 3,300 + 1,350 + ${PC}), no warning ($1,650 ≤ $1,800) (got ${R.example.estFra}, ${R.example.cardB}, ${R.example.comb}, ${R.example.warn})`,
+    R.example.estFra === 1800 && R.example.cardB === 1350 && R.example.comb === 3300 + 1350 + PC && !R.example.warn);
   if (POST) {
     // noSSB: B $0; the post-payment spending $7,620 − $0 − the $400 pension − A's $3,300 = $3,920; the warning's gap ½ × 3,300 − 0 = $1,650.
     if (TOP) {
       // v6.47 (D-77): B (born 1 Jan 1966) reaches 67 in December 2032 (20 CFR 404.102); the top-up starts in January 2031 when A files, 23
       // months early: ½ × 3,300 × (144 − 23)/144 = 1,650 × 121/144 = $1,386.46 → $1,386. Combined 3,300 + 1,386 + 400 = $5,086; shortfall 3,920 − 1,386 = $2,534.
-      T(`E-2 noSSB: B's card shows + $1,386/mo, combined $5,086, shortfall $2,534, no warning, the modelled note for B (got ${R.noSSB.topB}, ${R.noSSB.comb}, ${R.noSSB.short}, ${R.noSSB.warn}, ${R.noSSB.notes})`,
-        R.noSSB.topB === 1386 && R.noSSB.comb === 5086 && R.noSSB.short === 2534 && !R.noSSB.warn && JSON.stringify(R.noSSB.notes) === '["B"]' && R.noSSB.pp === 7620);
+      T(`E-2 noSSB: B's card shows + $1,386/mo, combined $${(3300 + 1386 + PC).toLocaleString("en-US")}, shortfall $${(7620 - PS - 3300 - 1386).toLocaleString("en-US")}, no warning, the modelled note for B (got ${R.noSSB.topB}, ${R.noSSB.comb}, ${R.noSSB.short}, ${R.noSSB.warn}, ${R.noSSB.notes})`,
+        R.noSSB.topB === 1386 && R.noSSB.comb === 3300 + 1386 + PC && R.noSSB.short === 7620 - PS - 3300 - 1386 && !R.noSSB.warn && JSON.stringify(R.noSSB.notes) === '["B"]' && R.noSSB.pp === 7620);
     } else
     T(`E-2 noSSB: combined $3,700, shortfall $3,920, the warning with a $1,650/mo ($19,800/yr) gap (got ${R.noSSB.comb}, ${R.noSSB.short}, ${R.noSSB.gap}, ${R.noSSB.gapYr})`,
       R.noSSB.comb === 3700 && R.noSSB.short === 3920 && R.noSSB.warn && R.noSSB.gap === 1650 && R.noSSB.gapYr === 19800 && R.noSSB.pp === 7620);

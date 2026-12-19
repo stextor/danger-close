@@ -41,18 +41,21 @@ console.error = () => {}; console.warn = () => {};
 const HERE = dirname(fileURLToPath(import.meta.url));
 const VER = process.argv[2] || "v638";
 const DUMP = process.argv.includes("--dump");
-const KNOWN_VERSIONS = ["v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651"];
+const KNOWN_VERSIONS = ["v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652"];
 if (!KNOWN_VERSIONS.includes(VER)) {
   console.log(`\n  ✗ FATAL: version tag "${VER}" is not registered in this suite.`);
   console.log("    Registered: " + KNOWN_VERSIONS.join(", "));
   process.exit(1);
 }
-const POST = ["v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651"].includes(VER);   // an array, so the next registration widens it
+const POST = ["v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652"].includes(VER);   // an array, so the next registration widens it
 const F30B = Number(VER.slice(1)) >= 641;   // v6.41 (F-30 second part, F-31 — docs/SCOPE_F30B_PHONE_V641.md): nine more grids reuse each class, the stream row
                                             // wraps at every width (one rule outside the phone block), and §13's desktop item is reworded
-const F30 = ["v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651"].includes(VER);   // v6.40 (F-30 — docs/SCOPE_F30_ROTH_STRESS_PHONE_V640.md): the Roth and Stress tabs reuse two of these classes, and §13's desktop item is reworded
+const F30 = ["v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652"].includes(VER);   // v6.40 (F-30 — docs/SCOPE_F30_ROTH_STRESS_PHONE_V640.md): the Roth and Stress tabs reuse two of these classes, and §13's desktop item is reworded
 const B_PRIOR = "v637";                // §B's prior leg — a constant, so the registrar cannot widen it (t76 records why)
 const KD = "[KNOWN DEFECT 2026-10-29, F-20 — flips at v6.38]";
+// v6.52 (D-81, docs/SCOPE_D81_PENSION_TODAYS_DOLLARS.md): the tab counts the pension in today's dollars at the date each figure describes (the
+// pension ÷ (1 + the plan's inflation)^(year − the as-of year), to the dollar). The model below computes it from the plan — never from the tab.
+const D81 = ["v652"].includes(VER);   // an array, so the next registration widens it
 dom.reconfigure({ url: "https://stextor.github.io/danger-close/" }); globalThis.location = window.location;
 
 let pass = 0, fail = 0, finished = false;
@@ -74,7 +77,7 @@ const SRCOF = n => SRC.slice(n.range[0], n.range[1]);
 // v6.42 (F-32, docs/SCOPE_F32_UI_SIZE_V642.md): the phone rules moved from the window's media query to the class .dc-narrow on the app's
 // zoomed root (the layout width), and the 699 px rule to .dc-sub700w. From v6.42 PHONE reads the .dc-narrow rules with that prefix taken off and
 // SUB700 the .dc-sub700w rule, so every check below reads the same rules on every leg; t106 holds the move itself (EXTINCTION of the media query).
-const NARROWKEY = ["v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651"].includes(VER);   // an array, so the next registration widens it
+const NARROWKEY = ["v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652"].includes(VER);   // an array, so the next registration widens it
 const keyed = (css, key) => css.split("\n").map(l => l.trim()).filter(l => l.startsWith(key + " "))
   .map(l => l.split(", ").map(x => x.startsWith(key + " ") ? x.slice(key.length + 1) : x).join(", ")).join("\n");
 const unkeyed = css => css.split("\n").filter(l => !l.trim().startsWith(".dc-narrow ") && !l.trim().startsWith(".dc-sub700w ")).join("\n");
@@ -117,11 +120,12 @@ if (!DUMP) {
       SUBS.length === 1 && inRound(SUBS[0]) && PP.length === 1 && inRound(PP[0])
       && all(AST, n => n.type === "VariableDeclarator" && ["_shortSteady", "_shortPost"].includes(n.id.name)).length === 2, `${SUBS.length} / ${PP.length}`);
     const ppd = all(AST, n => n.type === "VariableDeclarator" && n.id.name === "_ppInc");
-    T("A-3b the after-payments income counts the streams running on the date the payments end (POST_PAYMENTS.from), not at the last Medicare month",
-      ppd.length === 1 && SRCOF(ppd[0].init).replace(/\s+/g, "") === "POST_PAYMENTS?totalIncome+_stAt(POST_PAYMENTS.from.year*12+POST_PAYMENTS.from.month):0", ppd[0] && SRCOF(ppd[0].init));
+    T("A-3b the after-payments income counts the streams running on the date the payments end (POST_PAYMENTS.from), not at the last Medicare month" + (D81 ? " — and the pension in today's dollars then (D-81)" : ""),
+      ppd.length === 1 && SRCOF(ppd[0].init).replace(/\s+/g, "") === (D81 ? "POST_PAYMENTS?_incAt(POST_PAYMENTS.from.year*12+POST_PAYMENTS.from.month)+_stAt(POST_PAYMENTS.from.year*12+POST_PAYMENTS.from.month):0"
+        : "POST_PAYMENTS?totalIncome+_stAt(POST_PAYMENTS.from.year*12+POST_PAYMENTS.from.month):0"), ppd[0] && SRCOF(ppd[0].init));
     const cov = all(AST, n => n.type === "VariableDeclarator" && n.id.name === "_preAInc");
     T("A-4 the coverage metric's income is the gap card's rule: spouse B only from B's claim month, the pension, the streams at retirement",
-      cov.length === 1 && SRCOF(cov[0].init).replace(/\s+/g, "") === "(ssBYM<=retireYM?spouseBSS:0)+pension+_stAt(retireYM)", cov[0] && SRCOF(cov[0].init));
+      cov.length === 1 && SRCOF(cov[0].init).replace(/\s+/g, "") === (D81 ? "(ssBYM<=retireYM?spouseBSS:0)+_penAt(retireYM)+_stAt(retireYM)" : "(ssBYM<=retireYM?spouseBSS:0)+pension+_stAt(retireYM)"), cov[0] && SRCOF(cov[0].init));
   } else {
     T(`A-1 ${KD} no phone rule reaches the Income tab`, !/dc-stack-phone|dc-two-phone|dc-streamrow/.test(CSS));
     T(`A-3 ${KD} six expressions print spending less the steady-state income unguarded`, SUBS.length === 6, `${SUBS.length}`);
@@ -173,22 +177,30 @@ const model = () => { const tl = DG.PLAN_TIMELINE(), single = !!tl.single; const
   const R = tl.targetRetireYear, retireYM = R * 12 + 1, ssAYM = ym(tl.ssA_date), ssBYM = single ? Infinity : tl.ssB_date.year * 12 + (tl.ssB_date.month || 1);
   const last = single ? ym(tl.medicareA) : ym(tl.medicareB), ph3 = Math.max(retireYM, last);
   const A = DG.getSSA(), B = single ? 0 : DG.getSSB(), pen = DG.getPension(), st = y => Math.round(DG.streamsMonthlyAt(y, 1));
-  const steady = A + B + pen + st(Math.floor((ph3 - 1) / 12)); const S = DG.snapshots(), pp = DG.postPayments ? DG.postPayments() : null;
-  return { tl, single, R, retireYM, ssAYM, ssBYM, A, B, pen, steady, full: S.full, early: S.early, pp, gap: Math.max(0, ssAYM - retireYM),
-    preA: (ssBYM <= retireYM ? B : 0) + pen + st(R) }; };
+  const inf = DG.expectedInflation(), penAt = y => D81 && pen > 0 ? Math.round(pen / Math.pow(1 + inf, Math.max(y, tl.asOfYear) - tl.asOfYear)) : pen;   // v6.52 (D-81)
+  const y3 = Math.floor((ph3 - 1) / 12);
+  const yAll = Math.max(R, tl.ssA_date.year, single ? 0 : tl.ssB_date.year);   // v6.52 (D-81): the steady state's pension year is the later of the
+  const steady = A + B + penAt(Math.max(y3, yAll)) + st(y3);                    // last Medicare month and the year every check has started (build review)
+  const S = DG.snapshots(), pp = DG.postPayments ? DG.postPayments() : null;
+  const ppInc = pp ? A + B + penAt(pp.from.year) + st(pp.from.year) : 0;
+  return { tl, single, R, retireYM, ssAYM, ssBYM, A, B, pen, penR: penAt(R), steady, ppInc, full: S.full, early: S.early, pp, gap: Math.max(0, ssAYM - retireYM),
+    preA: (ssBYM <= retireYM ? B : 0) + penAt(R) + st(R) }; };
 
 // ── §B · the example ────────────────────────────────────────────────────────────────────────────────────────────────────────────
 console.log("  B — the example");
 { const m = model();
-  T("B-1 the example's figures, typed: income $5,000 against $8,020; $3,020 short once all income flows, $2,620 after the car payment",
-    m.steady === 5000 && m.full === 8020 && !!m.pp && m.pp.monthly === 7620, `${m.steady} ${m.full} ${m.pp && m.pp.monthly}`);
+  // v6.52 (D-81): by hand at the rendered app's BULL-LEANING 2.535% from 2026 — the pension $400 ÷ 1.02535⁵ = $353 once all income flows (2031),
+  // $400 ÷ 1.02535⁸ = $327 when the car payment ends (2034): income $4,953 (short $3,067, $36,804/yr) and $4,927 against $7,620 (short $2,693, $32,316/yr).
+  const [I1, SH, SY, SP, SPY] = D81 ? [4953, "3,067", "36,804", "2,693", "32,316"] : [5000, "3,020", "36,240", "2,620", "31,440"];
+  T(`B-1 the example's figures, typed: income ${money(I1)} against $8,020; $${SH} short once all income flows, $${SP} after the car payment`,
+    m.steady === I1 && m.full === 8020 && !!m.pp && m.pp.monthly === 7620 && m.pp.monthly - m.ppInc === +SP.replace(",", ""), `${m.steady} ${m.full} ${m.pp && m.pp.monthly} ${m.ppInc}`);
   T("B-2 the shortfall copy stands on the example, where the shortfall is positive (t84 G-1's wording kept)",
-    /Monthly Shortfall \(steady state\)\s*-\$3,020\s*\$36,240\/yr from portfolio/.test(EX_TXT) && /Monthly Shortfall \(after Car Payment ends\)\s*-\$2,620\s*\$31,440\/yr from portfolio, from May 2034/.test(EX_TXT)
-    && /Steady-state draw\s*\$36,240\/yr\s*\$3,020\/mo shortfall × 12/.test(EX_TXT) && /Draw after Car Payment ends\s*\$31,440\/yr\s*\$2,620\/mo shortfall × 12, from May 2034/.test(EX_TXT)
-    && /The \$3,020\/mo shortfall comes from portfolio withdrawals/.test(EX_TXT), "");
+    new RegExp(`Monthly Shortfall \\(steady state\\)\\s*-\\$${SH}\\s*\\$${SY}\\/yr from portfolio`).test(EX_TXT) && new RegExp(`Monthly Shortfall \\(after Car Payment ends\\)\\s*-\\$${SP}\\s*\\$${SPY}\\/yr from portfolio, from May 2034`).test(EX_TXT)
+    && new RegExp(`Steady-state draw\\s*\\$${SY}\\/yr\\s*\\$${SH}\\/mo shortfall × 12`).test(EX_TXT) && new RegExp(`Draw after Car Payment ends\\s*\\$${SPY}\\/yr\\s*\\$${SP}\\/mo shortfall × 12, from May 2034`).test(EX_TXT)
+    && EX_TXT.includes(`The $${SH}/mo shortfall comes from portfolio withdrawals`), "");
   if (POST) {
     T("B-3 the floor's sentences are spaced: \"of expenses. The\" and \"at its mix. From May 2034\" (through v6.37 the second read \"mix.From\")",
-      /of expenses\. The \$3,020\/mo shortfall/.test(EX_TXT) && /at its mix\. From May 2034, after Car Payment ends, the shortfall is \$2,620\/mo/.test(EX_TXT));
+      EX_TXT.includes(`of expenses. The $${SH}/mo shortfall`) && EX_TXT.includes(`at its mix. From May 2034, after Car Payment ends, the shortfall is $${SP}/mo`));
     const dom637 = join(HERE, `dom_${B_PRIOR}.cjs`), src637 = join(HERE, "..", `${B_PRIOR}.jsx`);
     if (existsSync(dom637) && existsSync(src637)) {
       const r = spawnSync(process.execPath, [fileURLToPath(import.meta.url), B_PRIOR, "--dump"], { cwd: HERE, encoding: "utf8", timeout: 600000, maxBuffer: 1 << 26 });
@@ -210,7 +222,7 @@ const NEG = /-\$-\d|\$-\d/;
 // $13,600 ($5,580; $5,980); a $3,020 rental gives exactly $8,020 ($0; $400).
 const covered = async (label, P, sur, surP) => {
   await seed(P, clone(EXE)); await go("income"); const t = incomeText(), m = model();
-  T(`C-${label}-0 SETUP: income ${money(m.full + sur)} against ${money(m.full)}; after the payments end ${money(m.pp.monthly)}`, m.steady === m.full + sur && m.full === 8020 && t.length > 2000, `${m.steady} ${m.full}`);
+  T(`C-${label}-0 SETUP: income ${money(m.full + sur)} against ${money(m.full)}; after the payments end ${money(m.pp.monthly)}`, m.steady === m.full + sur && m.full === 8020 && m.ppInc - m.pp.monthly === surP && t.length > 2000, `${m.steady} ${m.full} ${m.ppInc}`);
   if (POST) {
     T(`C-${label}-1 no negative figure anywhere on the Income tab`, !NEG.test(t), (t.match(/.{40}(-\$-\d|\$-\d).{20}/) || [""])[0]);
     const say = d => d > 0 ? `income exceeds spending by ${money(d)}/mo` : "income equals spending";
@@ -227,9 +239,12 @@ const covered = async (label, P, sur, surP) => {
   }
   return t;
 };
-const TA = await covered("a", { ...clone(EXP), incomeStreams: rental(9000) }, 5980, 6380);
-{ const P = clone(EXP); P.incomeSources.pension = { ...P.incomeSources.pension, amount: 9000 }; await covered("b", P, 5580, 5980); }
-await covered("c", { ...clone(EXP), incomeStreams: rental(3020) }, 0, 400);
+// v6.52 (D-81): the pension in today's dollars, by hand (2.535% from 2026): $400 → $353 (2031) and $327 (2034); $9,000 → $9,000 ÷ 1.02535⁵ = $7,941
+// and ÷ 1.02535⁸ = $7,366.6 → $7,367. So a: $13,953 ($5,933; $6,307 after); b: $12,541 ($4,521; $4,347); c, a rental of $3,067 so income still
+// equals spending: $8,020 ($0; $374).
+const TA = await covered("a", { ...clone(EXP), incomeStreams: rental(9000) }, ...(D81 ? [5933, 6307] : [5980, 6380]));
+{ const P = clone(EXP); P.incomeSources.pension = { ...P.incomeSources.pension, amount: 9000 }; await covered("b", P, ...(D81 ? [4521, 4347] : [5580, 5980])); }
+await covered("c", { ...clone(EXP), incomeStreams: rental(D81 ? 3067 : 3020) }, 0, D81 ? 374 : 400);
 // The gap, when income covers it (the $9,000 rental: $1,300 + $400 + $9,000 = $10,700 at retirement against $8,170): nothing is drawn.
 if (POST) {
   T("C-a-5 the gap card, the first phase card and the floor say income covers the gap — none says the portfolio draws it",
@@ -243,10 +258,12 @@ if (POST) {
 // $14,000 against $7,620 — a surplus of $6,380, where v6.37 kept the consulting and printed $8,880.
 { const P = { ...clone(EXP), incomeStreams: [...rental(9000), { label: "Consulting", kind: "work", owner: "A", monthly: 2500, startYear: 2029, endYear: 2032, cola: false, tax: "ordinary" }] };
   await seed(P, clone(EXE)); await go("income"); const t = incomeText(), m = model();
-  T("C-d-0 SETUP: both streams counted once all Social Security flows ($16,500)", m.steady === 16500, m.steady);
+  const [CD0, CD1] = D81 ? [16453, "6,307"] : [16500, "6,380"];   // v6.52 (D-81): $353 and $327 for the pension, as above
+  T(`C-d-0 SETUP: both streams counted once all Social Security flows (${money(CD0)})`, m.steady === CD0, m.steady);
   if (POST) {
-    T("C-d-1 after the car payment ends the tab counts the streams running then: income exceeds spending by $6,380/mo (not $8,880)",
-      /Monthly Shortfall \(after Car Payment ends\)\s*\$0\s*income exceeds spending by \$6,380\/mo, from May 2034/.test(t) && /after Car Payment ends, income exceeds spending by \$6,380\/mo\./.test(t) && !/8,880/.test(t), "");
+    T(`C-d-1 after the car payment ends the tab counts the streams running then: income exceeds spending by $${CD1}/mo (not $8,880, nor $8,807)`,
+      new RegExp(`Monthly Shortfall \\(after Car Payment ends\\)\\s*\\$0\\s*income exceeds spending by \\$${CD1}\\/mo, from May 2034`).test(t)
+      && new RegExp(`after Car Payment ends, income exceeds spending by \\$${CD1}\\/mo\\.`).test(t) && !/8,880|8,807/.test(t), "");
     T("C-d-2 the floor names the first counted stream that ends", t.includes("The figures above count Consulting, which ends in 2032; after that this tab's income is lower."), "");
   } else {
     T(`C-d-1 ${KD} the after-payments figure still counts a stream that ended in 2032 ($-8,880)`, /\$-8,880/.test(t), "");
@@ -255,9 +272,12 @@ if (POST) {
 // Cents (a CSV import can carry them): a $400.40 pension leaves a $3,019.60 shortfall, printed as a whole dollar.
 { const P = clone(EXP); P.incomeSources.pension = { ...P.incomeSources.pension, amount: 400.4 };
   await seed(P, clone(EXE)); await go("income"); const t = incomeText();
-  if (POST) T("C-e-1 a shortfall with cents prints to the dollar everywhere on the tab's draw figures: -$3,020, $36,235/yr, $6,470/mo × 24 = $155,280 in the gap, the phase cards' −$6,470/mo",
-    /Monthly Shortfall \(steady state\)\s*-\$3,020(?![\d.])/.test(t) && /\$36,235\/yr/.test(t) && /\$3,020\/mo shortfall × 12/.test(t) && /\$155,280\$6,470\/mo × 24 months/.test(t)
-    && /DRAW −\$6,470\/mo/.test(t) && !/[−-]\$[\d,]+\.\d|[\d,]+\.\d\/mo shortfall|[\d,]+\.\d\/mo ×|\$[\d,]+\.\d\/yr from portfolio|155,270/.test(t), (t.match(/.{30}([−-]\$[\d,]+\.\d|[\d,]+\.\d\/mo (shortfall|×)).{10}/) || [""])[0]);   // the plan's own $400.40 pension may print as entered
+  // v6.52 (D-81): the pension in today's dollars is rounded to the dollar first — $400.40 ÷ 1.02535⁵ = $353.29 → $353 (2031), ÷ 1.02535³ = $371.43 →
+  // $371 (retirement) — so the figures are the $400 pension's: -$3,067, $36,804/yr, $6,499/mo × 24 = $155,976 in the gap.
+  const [E1, E2, E3, E4] = D81 ? ["3,067", "36,804", "155,976", "6,499"] : ["3,020", "36,235", "155,280", "6,470"];
+  if (POST) T(`C-e-1 a shortfall with cents prints to the dollar everywhere on the tab's draw figures: -$${E1}, $${E2}/yr, $${E4}/mo × 24 = $${E3} in the gap, the phase cards' −$${E4}/mo`,
+    new RegExp(`Monthly Shortfall \\(steady state\\)\\s*-\\$${E1}(?![\\d.])`).test(t) && t.includes(`$${E2}/yr`) && t.includes(`$${E1}/mo shortfall × 12`) && t.includes(`$${E3}$${E4}/mo × 24 months`)
+    && t.includes(`DRAW −$${E4}/mo`) && !/[−-]\$[\d,]+\.\d|[\d,]+\.\d\/mo shortfall|[\d,]+\.\d\/mo ×|\$[\d,]+\.\d\/yr from portfolio|155,270/.test(t), (t.match(/.{30}([−-]\$[\d,]+\.\d|[\d,]+\.\d\/mo (shortfall|×)).{10}/) || [""])[0]);   // the plan's own $400.40 pension may print as entered
   else T(`C-e-1 ${KD} a shortfall with cents prints them: -$3,019.6`, /-\$3,019\.6/.test(t), ""); }
 
 // ── §D · the coverage metric before spouse A's Social Security ──────────────────────────────────────────────────────────────────
@@ -265,17 +285,19 @@ console.log("  D — coverage before spouse A's Social Security");
 const covLine = t => (t.match(/Income Coverage \(pre-Spouse A SS\)\s*(.{0,90})/) || ["", ""])[1];
 const pct = (a, b) => `${((a / b) * 100).toFixed(0)}%`;
 { await seed(clone(EXP), clone(EXE)); await go("income"); const m = model(), c = covLine(incomeText());
-  T("D-1 the example: B claims at retirement, so both rules give 21%, $1,700 of $8,170/mo (computed: B + pension, no stream)",
-    m.gap === 24 && m.preA === 1700 && m.early === 8170 && c.startsWith(`${pct(1700, 8170)}$1,700 of $8,170/mo`), c); }
+  const D1 = D81 ? 1671 : 1700;   // v6.52 (D-81): the pension in today's dollars at retirement, $400 ÷ 1.02535³ = $371
+  T(`D-1 the example: B claims at retirement, so both rules give ${pct(D1, 8170)}, ${money(D1)} of $8,170/mo (computed: B + pension, no stream)`,
+    m.gap === 24 && m.preA === D1 && m.early === 8170 && c.startsWith(`${pct(D1, 8170)}${money(D1)} of $8,170/mo`), c); }
 { await seed({ ...clone(EXP), incomeStreams: rental(1200) }, clone(EXE)); await go("income"); const m = model(), c = covLine(incomeText());
-  if (POST) T("D-2 a $1,200 rental running at retirement counts: $2,900 of $8,170/mo (35%)", m.preA === 2900 && c.startsWith(`${pct(2900, 8170)}$2,900 of $8,170/mo`), c);
+  const D2 = D81 ? 2871 : 2900;
+  if (POST) T(`D-2 a $1,200 rental running at retirement counts: ${money(D2)} of $8,170/mo (${pct(D2, 8170)})`, m.preA === D2 && c.startsWith(`${pct(D2, 8170)}${money(D2)} of $8,170/mo`), c);
   else T(`D-2 ${KD} the rental running at retirement is left out: still $1,700 of $8,170/mo`, c.startsWith("21%$1,700 of $8,170/mo"), c); }
 { const P = clone(EXP); P.incomeSources.ssB = { ...P.incomeSources.ssB, plannedAge: 64, planned: P.incomeSources.ssB.tableByAge[64] };
   await seed(P, clone(EXE)); await go("income"); const m = model(), c = covLine(incomeText());
   const bYM = m.ssBYM, bWhen = `${["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][(bYM - 1) % 12]} ${Math.floor((bYM - 1) / 12)}`;
   T("D-3 SETUP: spouse B at 64 claims after retirement and before spouse A", m.ssBYM > m.retireYM && m.ssBYM < m.ssAYM && m.B > 0, `${m.ssBYM} ${m.retireYM} ${m.ssAYM}`);
-  if (POST) T(`D-3 spouse B claiming after retirement is not counted at retirement: ${money(m.pen)} of $8,170/mo, and the line says when B's check starts`,
-    m.preA === m.pen && c.startsWith(`${pct(m.pen, 8170)}${money(m.pen)} of $8,170/mo at retirement; Spouse B's SS from ${bWhen}`), c);
+  if (POST) T(`D-3 spouse B claiming after retirement is not counted at retirement: ${money(m.penR)} of $8,170/mo, and the line says when B's check starts`,
+    m.preA === m.penR && c.startsWith(`${pct(m.penR, 8170)}${money(m.penR)} of $8,170/mo at retirement; Spouse B's SS from ${bWhen}`), c);
   else T(`D-3 ${KD} spouse B's check is counted before B claims`, c.startsWith(`${pct(m.B + m.pen, m.early)}${money(m.B + m.pen)} of`), c); }
 { const P = clone(EXP); P.incomeSources.ssA = { ...P.incomeSources.ssA, plannedAge: 62, planned: P.incomeSources.ssA.tableByAge[62] ?? DG.genSSTable(3300, 67)[62] };
   await seed(P, clone(EXE)); await go("income"); const m = model(), t = incomeText(), c = covLine(t);

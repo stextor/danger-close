@@ -37,19 +37,20 @@ console.error = () => {}; console.warn = () => {};
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const VER = process.argv[2] || "v637";
-const KNOWN_VERSIONS = ["v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651"];
+const KNOWN_VERSIONS = ["v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652"];
 // v6.47 (D-77): the tab's draw series carries each spouse's spousal top-up from its month, spouse B's depending on which of spouse A's claims
 // the column takes. Several plans here reach one (spouse A's benefit at 67 above twice spouse B's $1,800 — the reported plan's $3,833 among
 // them), so from v6.47 the oracle adds it, from the suite's own oracle (tools/spousal_oracle.mjs), and §C's hand pins are restated with it.
 // An array, so the next registration widens it.
-const TOP = ["v647", "v648", "v649", "v650", "v651"].includes(VER);
-const D56 = ["v646", "v647", "v648", "v649", "v650", "v651"].includes(VER);   // v6.46 (D-56): the oracle's new rule — an array, so the next registration widens it
+const TOP = ["v647", "v648", "v649", "v650", "v651", "v652"].includes(VER);
+const D56 = ["v646", "v647", "v648", "v649", "v650", "v651", "v652"].includes(VER);   // v6.46 (D-56): the oracle's new rule — an array, so the next registration widens it
 if (!KNOWN_VERSIONS.includes(VER)) {
   console.log(`\n  ✗ FATAL: version tag "${VER}" is not registered in this suite.`);
   console.log("    Registered: " + KNOWN_VERSIONS.join(", "));
   process.exit(1);
 }
-const POST = ["v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651"].includes(VER);   // an array, so the next registration widens it
+const D81 = ["v652"].includes(VER);   // v6.52 (D-81): an array, so the next registration widens it
+const POST = ["v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652"].includes(VER);   // an array, so the next registration widens it
 const D_PRIOR = "v636";                // §D's prior module — a constant, so the registrar cannot widen it (t76 records why)
 const KD = "[KNOWN DEFECT 2026-10-29, F-29 — flips at v6.37]";
 dom.reconfigure({ url: "https://stextor.github.io/danger-close/" }); globalThis.location = window.location;   // the self-hosted branch
@@ -158,7 +159,7 @@ const model = () => { const P = DG.PORTFOLIO(), tl = DG.PLAN_TIMELINE(), single 
   const fraA = D56 ? _fra(P.incomeSources.ssA, 67) : (P.incomeSources.ssA.tableByAge[67] || DG.getSSA()),
     fraB = single ? 0 : (D56 ? _fra(P.incomeSources.ssB, 63) : (P.incomeSources.ssB.tableByAge[67] || 1944));
   return { P, tl, single, fraA, fraB, planA: Math.min(70, Math.max(62, P.incomeSources.ssA.plannedAge || 67)), planB: Math.min(70, Math.max(62, P.incomeSources.ssB.plannedAge || 67)),
-    E: DG.snapshots().early, pen: DG.getPension(), R: tl.targetRetireYear, medB: tl.medicareB.year, dobA: tl.dobA, dobB: tl.dobB, pp: DG.postPayments ? DG.postPayments() : null }; };
+    E: DG.snapshots().early, pen: DG.getPension(), inf: DG.expectedInflation(), asOf: tl.asOfYear, R: tl.targetRetireYear, medB: tl.medicareB.year, dobA: tl.dobA, dobB: tl.dobB, pp: DG.postPayments ? DG.postPayments() : null }; };
 const series = (m, selA, selB) => {   // month index = year × 12 + month
   const yrOf = i => Math.floor((i - 1) / 12);
   // v6.47: the top-ups at these ages — none on a single plan; the date of birth's day only when the plan holds one (as the app reads it)
@@ -171,7 +172,10 @@ const series = (m, selA, selB) => {   // month index = year × 12 + month
   const aPlanM = (m.dobA.year + m.planA) * 12 + (m.dobA.month || 1), aSelM = (m.dobA.year + selA) * 12 + (m.dobA.month || 1);
   const bM = (m.dobB.year + selB) * 12 + (m.dobB.month || 1);
   const aPlan = atAge(m.fraA, m.planA), aSel = atAge(m.fraA, selA), bBen = m.single ? 0 : atAge(m.fraB, selB);
-  const E = i => m.E + (yrOf(i) >= m.medB ? 475 : 0), inc = (i, plan) => (!m.single && i >= bM ? bBen : 0) + at(plan ? tBp : tBs, i) + m.pen;
+  // v6.52 (D-81): the pension in today's dollars in the month's year — the plan's pension ÷ (1 + its inflation)^(year − the as-of year), to the dollar,
+  // computed here from the plan; through v6.51 at face.
+  const penAt = i => D81 && m.pen > 0 ? Math.round(m.pen / Math.pow(1 + m.inf, Math.max(yrOf(i), m.asOf) - m.asOf)) : m.pen;
+  const E = i => m.E + (yrOf(i) >= m.medB ? 475 : 0), inc = (i, plan) => (!m.single && i >= bM ? bBen : 0) + at(plan ? tBp : tBs, i) + penAt(i);
   const aP = i => (i >= aPlanM ? aPlan : 0) + at(tAp, i), aS = i => (i >= aSelM ? aSel : 0) + at(tAs, i);
   const draw = (i, plan) => Math.max(0, E(i) - (inc(i, plan) + (plan ? aP(i) : aS(i))));
   const retM = m.R * 12 + 1, later = Math.max(aPlanM, aSelM);
@@ -179,7 +183,7 @@ const series = (m, selA, selB) => {   // month index = year × 12 + month
   const endYr = Math.max(m.R + 8, yrOf(later)), rows = [];
   for (let y = m.R; y <= endYr; y++) { let dp = 0, ds = 0; for (let mo = 1; mo <= 12; mo++) { const i = y * 12 + mo; dp += draw(i, true); ds += draw(i, false); } rows.push({ y, dp, ds, d: ds - dp }); }
   const ppM = m.pp ? m.pp.from.year * 12 + m.pp.from.month : null;
-  const shortfall = m.pp ? Math.max(0, m.pp.monthly - (!m.single && ppM >= bM ? bBen : 0) - at(tBs, ppM) - m.pen - aS(ppM)) : null;
+  const shortfall = m.pp ? Math.max(0, m.pp.monthly - (!m.single && ppM >= bM ? bBen : 0) - at(tBs, ppM) - penAt(ppM) - aS(ppM)) : null;
   return { aPlan, aSel, bBen, delta, rows, later, laterYr: yrOf(later), perm: (aSel + tAs.monthly + tBs.monthly) - (aPlan + tAp.monthly + tBp.monthly), shortfall, endYr, retM,
     tops: [tAp.monthly, tBp.monthly, tAs.monthly, tBs.monthly] };
 };

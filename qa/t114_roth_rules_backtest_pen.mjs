@@ -35,13 +35,13 @@ console.error = () => {}; console.warn = () => {};
 const HERE = dirname(fileURLToPath(import.meta.url));
 const VER = process.argv[2] || "v651";
 const DUMP = process.argv[3] === "--dumpdom";
-const KNOWN_VERSIONS = ["v650", "v651"];
+const KNOWN_VERSIONS = ["v650", "v651", "v652"];
 if (!KNOWN_VERSIONS.includes(VER)) {
   console.log(`\n  ✗ FATAL: version tag "${VER}" is not registered in this suite.`);
   console.log("    Registered: " + KNOWN_VERSIONS.join(", "));
   process.exit(1);
 }
-const POST = ["v651"].includes(VER);   // an array, so the next registration widens it
+const POST = ["v651", "v652"].includes(VER);   // an array, so the next registration widens it
 const C_PRIOR = "v650";                // §C/§D's prior leg — a constant, so the registrar cannot widen it
 const KD = id => `[KNOWN DEFECT 2026-12-18, ${id} — flips at v6.51]`;
 const require = createRequire(import.meta.url);
@@ -271,7 +271,9 @@ if (!ON("E")) SKIP("E"); else {
   if (POST) {
     const li = i < 0 ? "" : DOCS.slice(i, DOCS.indexOf("</li>", i));
     const notes = [...DOCS.matchAll(/<li><strong>[^<]*\((v\d\.\d\d)\)\.?<\/strong>/g)].map(m => m[1]);
-    T(`E-1 §13's v6.51 note is its first release note and names all three (first: ${notes[0]})`, notes[0] === "v6.51" && /federal tax only/.test(li) && /first RMD year/.test(li) && /not modelled/.test(li) && /What Breaks has since v6\.30/.test(li));
+    // v6.52: a later release's note goes above it — the v6.51 note is first among the notes of v6.51 and earlier.
+    const at651 = notes.indexOf("v6.51");
+    T(`E-1 §13's v6.51 note is its first release note (or follows only later releases' notes) and names all three (first: ${notes[0]})`, at651 >= 0 && notes.slice(0, at651).every(v => v > "v6.51") && /federal tax only/.test(li) && /first RMD year/.test(li) && /not modelled/.test(li) && /What Breaks has since v6\.30/.test(li));
     if (METH) { const s = METH.indexOf("## The Roth ladder's rules text, and Backtest's pension (v6.51)"), sec = s < 0 ? "" : METH.slice(s, METH.indexOf("\n## ", s + 5));
       const bt = METH.slice(METH.indexOf("## 2. Historical backtest"), METH.indexOf("## 3. Mortality"));
       T("E-2 METHODOLOGY: the new section (DN-1 to DN-4, measured) and §2 Historical backtest's pension at its real worth at retirement", s > 0 && /DN-1/.test(sec) && /DN-4/.test(sec) && /Measured/.test(sec) && /real worth at retirement/.test(bt)); }

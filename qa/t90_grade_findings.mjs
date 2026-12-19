@@ -24,13 +24,13 @@ import { spawnSync } from "child_process";
 const HERE = dirname(fileURLToPath(import.meta.url));
 const VER = process.argv[2] || "v628";
 const DUMP = process.argv.includes("--dump");
-const KNOWN_VERSIONS = ["v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651"];
+const KNOWN_VERSIONS = ["v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652"];
 if (!KNOWN_VERSIONS.includes(VER)) {
   console.log(`\n  ✗ FATAL: version tag "${VER}" is not registered in this suite.`);
   console.log("    Registered: " + KNOWN_VERSIONS.join(", "));
   process.exit(1);
 }
-const POST = ["v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651"].includes(VER);   // an array, so the next registration widens it
+const POST = ["v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652"].includes(VER);   // an array, so the next registration widens it
 const KD = "[KNOWN DEFECT 2026-10-21, F-22 — flips at v6.27]";
 
 // ── TRAP 1 (t11's; do not "simplify" away): seed Math.random BEFORE the bundle loads — d3-random captures it at module load ──
@@ -253,7 +253,7 @@ if (POST) {
       && ["Monte Carlo Success", "Income Floor", "Sequence Protection", "Cost Structure", "Estate Readiness"].every(n => !/Fixed in this build|Graded from two fixed/.test(r.cats[n].seg))));
   T(`B-5b: the ceiling is stated under the overall grade and in the footnote, and it is the source's own (${ladder(CEIL)})`,
     Object.values(R).every(r => r.text.includes(`Highest any plan can score here: ${ladder(CEIL)}`) && r.text.includes(`the highest overall grade any plan can reach is ${ladder(CEIL)}`)));
-  T("B-5c: the footnote explains both marks", Object.values(R).every(r => /† Fixed in this build — the same grade for every plan/.test(r.text) && (["v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651"].includes(VER) ? /‡ Graded from the first expense row labelled “golf” and the first labelled “Amazon” \(any case\)/ : /‡ Graded from expense rows labelled exactly “golf” and “Amazon”/).test(r.text)));
+  T("B-5c: the footnote explains both marks", Object.values(R).every(r => /† Fixed in this build — the same grade for every plan/.test(r.text) && (["v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652"].includes(VER) ? /‡ Graded from the first expense row labelled “golf” and the first labelled “Amazon” \(any case\)/ : /‡ Graded from expense rows labelled exactly “golf” and “Amazon”/).test(r.text)));
   T("B-9: the equity share stays, as a fact, and says what IS graded (Sequence Protection reads the cash-and-bond share)",
     Object.values(R).every(r => /Current equity share\d+\.\d%Of retirement accounts, as held\. The equity share is not graded on its own; Sequence Protection reads the cash-and-bond share\./.test(r.text)));
   T("B-10: no plan shows the false or example-only sentences", FALSE_TXT.every(re => allText.every(t => !re.test(t))), FALSE_TXT.filter(re => allText.some(t => re.test(t))).map(String).join(", "));
@@ -296,9 +296,21 @@ if (POST) {
     const line = (r.stdout || "").split("\n").find(l => l.startsWith("DUMP:"));
     const prev = line ? JSON.parse(line.slice(5)) : null;
     T(`B-8: SETUP — the ${prior} leg dumped its five plans`, !!prev && Object.keys(prev).length === 5, (r.stdout || "").slice(-300) + (r.stderr || "").slice(-200));
-    if (prev) for (const k of Object.keys(summary))
-      T(`B-8 (${k}): no grade moves — overall ${summary[k].grade} ${summary[k].gpa} and every category grade equal ${prior}'s`, JSON.stringify(summary[k]) === JSON.stringify(prev[k]),
+    // v6.52 (D-81, DP-2 (a)): the Income Floor counts the pension in today's dollars in the year every check has started, so ONE grade moves, and it
+    // is reported: the single plan (Ann's $2,800 at 67 from 2032 and a $900 pension against $6,000) — by hand, $900 ÷ 1.02535⁶ = $774.5 → $774, and
+    // $3,574 ÷ $6,000 = 59.6%, below the 60% line (v6.51: $3,700, 61.7%) — Income Floor B (3.0) → B- (2.7), and the overall GPA falls by 0.3 × its
+    // weight ÷ the weights' sum. The couple plans stay above their lines (the $8,500 plan: $5,137 ÷ $8,500 = 60.4%, B). Every other grade is equal.
+    const D81 = ["v652"].includes(VER) && prior === "v651";   // an array, so the next registration widens it; the move is between these two legs only
+    const wIF = (CATS.find(c => c.name === "Income Floor") || {}).weight;
+    if (prev) for (const k of Object.keys(summary)) {
+      if (D81 && k === "single") {
+        const want = JSON.parse(JSON.stringify(prev[k])); want.cats["Income Floor"] = "B-/2.7";
+        const got = JSON.parse(JSON.stringify(summary[k])), dg = +(prev[k].gpa - got.gpa).toFixed(4);
+        T(`B-8 (single): the one grade that moves — Income Floor ${prev[k].cats["Income Floor"]} → B-/2.7 ($3,574 of $6,000, 59.6%), the overall GPA ${prev[k].gpa} → ${got.gpa} (0.3 × ${wIF} ÷ ${W} = ${(0.3 * wIF / W).toFixed(3)}), every other category equal`,
+          prev[k].cats["Income Floor"] === "B/3" && JSON.stringify({ ...got, gpa: 0 }) === JSON.stringify({ ...want, gpa: 0 }) && Math.abs(dg - 0.3 * wIF / W) < 0.006, `${JSON.stringify(prev[k])} → ${JSON.stringify(summary[k])}`);
+      } else T(`B-8 (${k}): no grade moves — overall ${summary[k].grade} ${summary[k].gpa} and every category grade equal ${prior}'s`, JSON.stringify(summary[k]) === JSON.stringify(prev[k]),
         `${JSON.stringify(prev[k])} → ${JSON.stringify(summary[k])}`);
+    }
   }
 }
 

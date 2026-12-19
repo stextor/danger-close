@@ -532,6 +532,12 @@ tally "t113-$CUR"   node t113_claim_at_62.mjs "$CUR"
 # defect. T114_SECTIONS is the controls' only.
 tally "t114-$PRIOR" node t114_roth_rules_backtest_pen.mjs "$PRIOR"
 tally "t114-$CUR"   node t114_roth_rules_backtest_pen.mjs "$CUR"
+# t115 (v6.52) — the pension in today's dollars on the display lines (D-81): the source by AST (the helper; no pension at face added to a figure on the
+# eight tabs), the helper by arithmetic, and (where dom_v651.cjs is in the folder) the eight tabs against v6.51's — each figure moved by exactly the
+# pension's loss in its own year, a plan with no pension identical — and every other tab identical. Both legs — the v6.51 leg pins the defect.
+# T115_SECTIONS is the controls' only.
+tally "t115-$PRIOR" node t115_pension_todays_dollars.mjs "$PRIOR"
+tally "t115-$CUR"   node t115_pension_todays_dollars.mjs "$CUR"
 echo "== TOOLING (not counted in APP TOTAL) =="
 tally "t21" node t21_tools.mjs
 tally "domdiff" node domdiff_withdrawal.mjs "$PRIOR" "$CUR"
