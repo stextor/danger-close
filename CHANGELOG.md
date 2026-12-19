@@ -1,5 +1,125 @@
 # Changelog
 
+## v6.52 — the pension in today's dollars on the display lines (D-81)
+
+**A modelling change to displayed figures on eight tabs; no engine changes.** Scoped in `docs/SCOPE_D81_PENSION_TODAYS_DOLLARS.md`
+(DP-1 to DP-4 (a); retired by this release). Steve, 2026-12-19: *"as recommended"*. Built on v6.51 (source `4faed3d6…`).
+
+**What was wrong (v6.51).** A pension is a fixed amount: it does not rise with inflation (`PENSION_HAS_COLA` is false). Eight tabs added it,
+at the amount paid, to Social Security and set the total against the expense table — both in today's dollars — so it was counted high by
+the plan's inflation from the as-of year to the year each line describes:
+- **Income tab:** the phases, the gap draw, the coverage figures, the steady-state and after-payments shortfalls, the fixed-income total.
+- **Social Security tab:** the draw comparison, the shortfall card, the combined-income card.
+- **Grade tab:** the Income Floor (a grade input).
+- **Ranking tab:** income replacement.
+- **Dashboard:** the spending floor.
+- **Backtest:** the coverage line (the v6.51 build's open item).
+- **Survivor tab:** the income before and after a death.
+- **Stress tab:** the survivor sentence, which said *"in today's dollars"*.
+
+What Breaks (v6.30) and Backtest's projection (v6.51) already held the pension in today's dollars.
+
+**What changed.**
+- **One helper,** `pensionTodayAt(year)`: the pension ÷ `planDollarFactor(year, as-of year)`, to the dollar; a year at or before the as-of
+  year is today, the amount paid. A second, `allChecksYear`, gives the first year every Social Security check and the pension are paid.
+- **Each line reads it at the year it describes (DP-1 (a)):** the Income tab's phases at their starts, its gap at retirement, its steady
+  state at the last Medicare month; the SS tab month by month; Grade, Ranking, Dashboard and Backtest once every check has started; the
+  Survivor tab in the year of the death; the Stress tab in the year the survivor is alone from. The Grade and Ranking tabs are included
+  (DP-2 (a)).
+- **Wording (DP-3 (a)):** the changed lines say *"in today's dollars"*. Where a line shows the pension's own figure it also gives the amount
+  as paid (the Income tab's pension row, the SS tab's pension line, the Survivor tab's pension sentence), so the rows still add up.
+- **Copy:** §13 of the Field Manual has a v6.52 note; METHODOLOGY a new section, and its pension simplification rewritten as done. The four
+  version sites read v6.52.
+
+**Measured** (the example, BULL-LEANING 2.535% from 2026; METHODOLOGY has the full table):
+
+| Line | Pension in today's dollars | Before → after |
+|---|---|---|
+| Income total, Grade, Ranking, Dashboard floor (2031) | $353 | $5,000 → $4,953 a month |
+| Income: steady-state shortfall (2031) | $353 | $3,020 → $3,067 a month |
+| Social Security: combined income (2031) | $353 | $5,050 → $5,003 a month |
+| Backtest: the coverage line (2031) | $353 | ≈ $60K → ≈ $59K a year |
+| Survivor: spouse A dies at the plan-to age (2044) | $255 | before and after each $145 lower |
+| Stress: the survivor's income (2034) | $327 | $3,700 → $3,627 a month |
+
+- **The example's grades are unchanged:** its Income Floor reads 61.8% (printed 62%), still B.
+- **One grade moves on the suite's plans:** the Grade tab's single-plan fixture falls from 61.7% to 59.6% and from Income Floor B to B-; its GPA goes from 2.96 to 2.92 (`t90` B-8 reports it).
+- **A plan with no pension is unchanged** but for the words *"in today's dollars"*.
+- **No engine moved:** every module-level declaration but the component, the Field Manual and the two new helpers is identical to v6.51's. The Withdrawal, Taxes, IRMAA, What Breaks, Monte Carlo, Roth and Expenses tabs read exactly as v6.51's (`t115` §D).
+- **MC parity:** no intended difference.
+
+**Found during the build.**
+- ⚠ **Income streams entered without a COLA have the same problem** on the Income tab and in the Stress sentence (`streamsMonthlyAt(year, 1)` keeps them flat nominal). Steve chose to keep this release to the pension (*"File it separately"*): MissingFeatures **D-82**, filed.
+- **Five departures from the scope**, recorded in its §8.2:
+  - **The Income tab's pension row** shows the today's-dollar figure and the amount as paid, so the list still adds to its total. The scope had kept that row at the amount paid.
+  - **The Survivor tab reads the death year for both the before and the after figures,** so the drop is the death's alone. The scope had named the year before for the "before" figure.
+  - **The helper rounds to the dollar and reads a past year as today.**
+  - **The Income tab's steady state reads the later of the last Medicare month and the year every check has started** (found by the review). On a plan whose claim comes after the last Medicare month, the Medicare month read the pension high against the total beside it. The example is unchanged (2031 both).
+  - **The Ranking tab's card, row and sentence also say "in today's dollars"** (found by the review).
+- ⚠ **The first full run's eight `t45` failures were caused by this build.** Other DOM suites were run beside it, against the project's rule. Run alone on the same page, `t45` passed 446 of 446.
+- **Suites re-gated, each to a figure computed from the plan:** `t6`, `t90`, `t92`, `t95`, `t101`, `t102`, `t110`, `t111` and `t114`.
+  - `t101` and `t110` are the Social Security tab's oracles, which the scope's string census did not name. `t114` needed only its "first note" check.
+  - `t74`, `t84`, `t86`, `t91`, `t66` and `t4`, which the scope did list, needed no change.
+- **`qa-baseline/shim.txt`** exposes the two helpers in `__test`.
+
+**Tests.**
+- **`t115_pension_todays_dollars.mjs` (new, both legs).** The v6.51 leg pins the defect.
+  - **§A, the source by AST:** the helper; **extinction** — no pension read at face is added to or subtracted from a figure in the eight tabs' blocks; each block reads the helper and no engine does.
+  - **§B:** the helper, by arithmetic and by hand.
+  - **§C:** the eight tabs against v6.51's rendered text — each figure moved by exactly the pension's loss in its year; a single plan; a plan with no pension.
+  - **§D:** engine identity; seven other tabs identical.
+  - **§E:** the copy.
+- **Re-gated:** the nine suites above.
+- **Registered.** `v652` by an AST registration (349 array entries, 184 gate extensions). By hand: `t1`'s and `t4`'s version maps, `t33` PINS (values unchanged), `t93`'s prior map, `t45`/`t47`/`t48`. `runsuite.sh` lists `t115`; `qa-baseline/dom_entry_v652.jsx` is new.
+
+**Counts**, from the full suite run from the packaged copies:
+- **12,254 app checks across 114 app suites, 0 failed, 0 DIED**: 6,692 current-leg, 5,079 prior-leg (v6.51), 235 and 238 in the two attribution runs, MC parity 10/10 (no intended difference).
+- Tooling: `t21` 64, `domdiff` 32, `sets` 12 + 12. GRAND **12,374**, 0 failed.
+- Against v6.51, the current leg (+28):
+  - `t115` new (34; 11 on the v6.51 leg).
+  - `t114` 21 → 15: its §C and §D compare with v6.50's dump and module and run only where `dom_v650.cjs` and `v650.jsx` are in the folder; a v6.51 → v6.52 folder has neither (it prints its skips).
+  - Every other current-leg count is unchanged; the nine re-gates changed no count.
+- The prior leg's +19 is `t115`'s 11 and `t114`'s v6.51 leg (15, against 7 on v6.50's). Per-suite figures are on `TESTING.md`'s v6.52 line.
+
+**Controls.** `qa/tools/controls_v652_pension.py`, run on a copy of the run folder: **18 of 18 as expected**. C0 was silent. K1–K17 each fired its
+named checks:
+- **The helper:** at face, unclamped, unrounded.
+- **Each site at face:** Income (a local wrapper), Social Security (a local wrapper), Dashboard, Stress, Backtest, Grade, Ranking, Survivor (an alias), the Income total, the SS shortfall card.
+- **The Survivor cases a year late.**
+- **An engine (`computeTaxPlan`) reading the helper.**
+- **`allChecksYear` without its single-plan gate.**
+- **§13's note removed.**
+
+The six added after the review (K13–K17, and K11 moved into the engine) ran with the rest.
+
+**The review.** An agent that had not seen the build read the source diff, the suite, the controls and the documents. It was read-only and
+ran no suite. It found the source right on the example: every year matches the line's own text, the month conventions agree, no face sum is
+left on the eight tabs, and no engine reads the helper. Its one must-fix was this CHANGELOG pointing to a scope §8 not yet written.
+
+What it found, and what became of each:
+- **Taken:**
+  - the steady state's year;
+  - the Ranking wording;
+  - `t115`'s extinction check widened (a conditional, `+=`, `Number(…)`/`Math.round(…)`, aliases, local wrappers, `.pension.amount`);
+  - the Survivor and Stress years pinned by hand;
+  - six more controls;
+  - the "as paid" comparisons made on the number (a backup's `"400"`);
+  - a slip in a `t92` comment ($900 ÷ 1.02535⁵ = $794.11, not $793.65);
+  - the Field Manual note's wording;
+  - three METHODOLOGY disclosures (the preset, a past retirement year, Ask AI's sum).
+- **Recorded, not changed:**
+  - an older overlap in the Income tab's phases when a claim follows the last Medicare month;
+  - the Dashboard's `floorCut` reads the pension at the all-checks year, not the cut's year (a few dollars).
+
+**Disclosed, not changed.**
+- **Income streams without a COLA** — D-82.
+- **A line covering a span holds the pension at one year:** the Income tab's two-year gap at the retirement year's figure, a steady state at its first year. The projections erode it year by year.
+- **Ask AI's context and the Exit Plan state the amount paid,** and Ask AI's sum of guaranteed income uses it ($5,000 on the example, where the Income tab's total reads $4,953).
+- **These figures follow the scenario preset's expected inflation,** so the preset can move them, and the Income Floor grade near its line.
+- **A plan whose retirement year is past** reads the pension at the amount paid here, while Backtest's and What Breaks' projections raise it.
+
+**Provenance.** Source `13ca293d145ebde122924d3bb55b461b` · built `index.html` `3554dff99d59de7c453824919aadfa83` (vite 5.4.21, `npm ci`) · `smoke_built` 22 of 22 on the packaged page.
+
 ## ops 2026-12-18 — F-38 filed (the ACA bridge fields), D-81 filed and scoped, two corrections
 
 **KIND: ops** — documents and one tooling comment; **v6.51 stays current** (source `4faed3d6de6834a3161b1ad472f97527`, built

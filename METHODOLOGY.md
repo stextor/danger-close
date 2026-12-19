@@ -3185,14 +3185,11 @@ re-measure that ranking beyond the suites' pins.
 - **A plan whose retirement year is already past** (the app allows it): the carry factor is then below 1, so today's holdings are
   deflated to the retirement year — the same real value, as through v6.29, but undisclosed in the app and not separately tested.
 - **What Breaks values a fixed pension at its real worth on the retirement date** (it projects in real terms from there), and so does
-  Backtest from v6.51. The display lines that add a fixed pension to Social Security and set it against today's-dollar spending still quote
-  it at face: the Income tab's (its phases, gap, coverage and steady-state draw), the Social Security tab's draw comparison, shortfall card
-  and monthly total, the Grade tab's Income Floor, the Ranking tab's income replacement, the Dashboard's spending floor, Backtest's coverage
-  line (*"Social Security and the pension (≈ $XK/yr) cover about N%"*, shown at 90% survival or more), the Survivor tab's income before and
-  after, and the Stress tab's survivor sentence (MissingFeatures **D-81**, scoped). None is a projection or a tax figure; the Income Floor is
-  a grade input. *Corrected 2026-12-18:* through v6.51 this item named a Monte Carlo tab line, and v6.51 added the Dashboard, Survivor and
-  Stress lines; the Monte Carlo tab reads no pension, and the Social Security, Grade and Ranking tabs' lines were missing (a parser census of
-  `getPension`).
+  Backtest from v6.51. From v6.52 the display lines that add the pension to Social Security and set it against today's-dollar spending count
+  it in today's dollars in the year each line describes (MissingFeatures **D-81**; *The pension in today's dollars on the display lines
+  (v6.52)*, below): the Income, Social Security, Grade, Ranking, Dashboard, Backtest (its coverage line), Survivor and Stress tabs. Income
+  streams entered without a COLA are still counted at the amount paid on those lines (MissingFeatures **D-82**). *Corrected 2026-12-18:*
+  through v6.51 this item named a Monte Carlo tab line, which does not exist, and missed the Social Security, Grade and Ranking tabs.
 - **Not D-60's mechanism, found by its scope and filed** (MissingFeatures **D-64**): Engine D's balances do not carry the planned-contribution
   accrual, while its Traditional share does — on a plan far from retirement the share passes 100%; What Breaks starts from the same balance.
 
@@ -4001,7 +3998,7 @@ at its face amount there, so a pension was counted high by the plan's inflation 
 2026) the factor under the default BULL-LEANING preset is 1.077994: the pension enters at $4,452.71 a year, not $4,800 — $347 less. A plan
 dated in its retirement year (factor 1), and a plan with no pension, are unchanged; for a plan whose retirement year is already past the
 factor is below 1 and the pension rises, as What Breaks'. Backtest's coverage line still quotes the pension at face (the simplifications list
-of *One dollar unit and one inflation clock for the tax engines (v6.30)*, above).
+of *One dollar unit and one inflation clock for the tax engines (v6.30)*, above) — *from v6.52 it counts it in today's dollars too (D-81)*.
 
 **Measured** (Backtest's rendered figures, v6.50 → v6.51, BULL-LEANING, real dollars at the tab's $0.01M):
 
@@ -4016,3 +4013,68 @@ of *One dollar unit and one inflation clock for the tax engines (v6.30)*, above)
 No start's survival changed, and no other tab moved: the Withdrawal, Taxes, IRMAA, What Breaks, Income, Social Security and Monte Carlo
 tabs read exactly as v6.50's on the example and a single plan, and so does the Roth tab but for the texts above (`t114` §C–§D).
 
+
+## The pension in today's dollars on the display lines (v6.52)
+
+`docs/SCOPE_D81_PENSION_TODAYS_DOLLARS.md`, DP-1 to DP-4 (a) (Steve, 2026-12-19: *"as recommended"*). MissingFeatures **D-81** closed;
+**D-82** filed. A modelling change to displayed figures on eight tabs; no engine changes.
+
+**What was wrong.** A pension is fixed in nominal dollars (`PENSION_HAS_COLA` is false). Eight tabs added it, at the amount paid, to Social
+Security and set the sum against the expense table — both in today's dollars — so it was counted high by the plan's inflation from the
+as-of year to the year the line describes. What Breaks (v6.30) and Backtest's projection (v6.51) already held it in today's dollars; the
+Stress tab's sentence said *"in today's dollars"* while adding it at face.
+
+**The rule (DP-1 (a)).** `pensionTodayAt(year)` = the pension ÷ `planDollarFactor(year, as-of year)`, to the dollar, with a year at or
+before the as-of year read as today (the amount paid). Each line reads it at the year it describes:
+- **Income tab** — each phase at its start, the gap draw and the coverage before spouse A's Social Security at retirement, the steady state
+  at the later of the last Medicare month and the year every check has started (the build review: a claim after the last Medicare month
+  comes later), the after-payments figures when the payments end, and the fixed-income list's total at the year every check has
+  started (the pension's row gives that figure and the amount as paid, so the rows add up).
+- **Social Security tab** — the draw comparison month by month, the shortfall card when the payments end, the combined-income card at the
+  later of retirement and the sliders' claims.
+- **Grade** (the Income Floor, DP-2 (a)), **Ranking** (income replacement, DP-2 (a)), **Dashboard** (the spending floor) and **Backtest** (its
+  coverage line) — the year every check has started: `allChecksYear`, the later of the retirement year and each spouse's claim year.
+- **Survivor** — the year of the death each case describes, for the income both before and after, so the drop is the death's alone (the
+  scope's table said the year before and the year of the death; one year was chosen at the build so that a year of inflation does not
+  appear as part of the drop).
+- **Stress** — the year the survivor is alone from.
+Where a line shows the pension's own figure it also gives the amount as paid; the "Pension begins" event, the Survivor tab's *"continues in
+full at $X/mo"*, the Exit Plan and Ask AI's summary state the amount paid. The tax engines pay the pension at face in each year's own
+dollars, which is right, and are unchanged (`t115` D-0: every module-level declaration but the component, the Field Manual and the two new
+helpers is identical to v6.51's).
+
+**Wording (DP-3 (a)).** The lines that changed say *"in today's dollars"*: the Income tab's total label and steady-state sentence, the
+Social Security tab's pension line, the Grade evidence, the Ranking tab's figure, card, row and sentence, the Dashboard's floor and
+Backtest's coverage line.
+
+**Measured** (the example, BULL-LEANING 2.535% from 2026; each figure moved by exactly $400 less the pension in its year — `t115` §C, and
+`t102` for the shortfall and gap rows):
+
+| Line | Year | Pension | v6.51 → v6.52 |
+|---|---|---|---|
+| Income: fixed-income total; Grade; Ranking; Dashboard floor | 2031 | $353 | $5,000 → $4,953 a month (coverage 62% → 62%; Grade B unchanged) |
+| Income: steady-state shortfall | 2031 | $353 | $3,020 → $3,067 a month ($36,240 → $36,804 a year) |
+| Income: shortfall after the car payment ends | 2034 | $327 | $2,620 → $2,693 a month |
+| Income: the gap draw (24 months from retirement) | 2029 | $371 | $6,470 → $6,499 a month ($155,280 → $155,976) |
+| Social Security: combined income | 2031 | $353 | $5,050 → $5,003 a month |
+| Backtest: the coverage line | 2031 | $353 | ≈ $60K → ≈ $59K a year |
+| Survivor: spouse A dies at the plan-to age | 2044 | $255 | income before and after each $145 lower |
+| Survivor: spouse B's early-death case (at retirement) | 2029 | $371 | each $29 lower |
+| Stress: the survivor's income | 2034 | $327 | $3,700 → $3,627 a month |
+
+A plan with no pension reads as before but for the words *"in today's dollars"* (`t115` C-11). **One grade moves on the suite's plans:** the
+Grade tab's single-plan fixture ($2,800 at 67 from 2032 and a $900 pension against $6,000) reads $3,574 of $6,000, 59.6%, below the 60% line,
+so its Income Floor goes B → B- and its GPA 2.96 → 2.92 (`t90` B-8). The example's Income Floor stays B (61.8%).
+
+**Disclosed, not changed.**
+- **These figures follow the scenario preset.** The pension's value in today's dollars uses the preset's expected inflation
+  (`expectedInflation()`), so changing the preset moves these lines, and can move the Income Floor grade near its 60% or 70% line.
+- **A plan whose retirement year is already past** reads the pension at the amount paid on these lines (a past year is today), while
+  Backtest's and What Breaks' projections divide by a factor below 1 and so raise it at the retirement date.
+- **Income streams entered without a COLA** are still added at the amount paid on the Income tab and in the Stress sentence
+  (MissingFeatures **D-82**, filed 2026-12-19 — kept out of this release by Steve's choice).
+- **Each line reads the pension at one year.** A line that covers a span — the Income tab's gap, held at the retirement year's figure; a
+  steady state, held at its first year — does not erode it across the span (on the example the gap runs two years). The projections do:
+  What Breaks, Backtest and the Monte Carlo erode it year by year.
+- **Ask AI's context, the Exit Plan and the Survivor tab's pension sentence state the amount paid;** Ask AI's sum of guaranteed income uses
+  it, so it reads $5,000 where the Income tab's total reads $4,953 on the example.
