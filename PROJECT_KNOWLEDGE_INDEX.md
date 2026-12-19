@@ -156,9 +156,9 @@ or a reason here (OPERATIONS §I).
 
 | Pool file | md5 | Repo path |
 |---|---|---|
-| `CHANGELOG.md` | `65009d5a6899ff4f2a9171a6b98fba06` | `CHANGELOG.md` |
+| `CHANGELOG.md` | `128e516f10904bb439436ff0a897bc3b` | `CHANGELOG.md` |
 | `METHODOLOGY.md` | `76bf3742af9b3c363f8e61a38da75f6b` | `METHODOLOGY.md` |
-| `MissingFeatures.md` | `63bb38ab0ec86b76c26503b495d23bb3` | `docs/MissingFeatures.md` |
+| `MissingFeatures.md` | `87c1cbcaf3d8ebf2cdf11ebdff386aee` | `docs/MissingFeatures.md` |
 | `OPERATIONS.md` | `4bd40e0844c9c91e6de4e66c75f5c187` | `docs/OPERATIONS.md` — **rolled 2026-10-31 at the v6.40 ship:** §G's *fifth place* paragraph says `t45`'s §S gates are version comparisons, not lists, and why. *(Previously `7675168d93…`.)* Before that, **rolled 2026-10-27 at the v6.34 ship:** §C4's *An unedited Save & Apply* trap keeps only the as-of move (D-58 closed) and names the save's other normalisations. *(Previously `a127f4a4ff…`.)* Before that, **rolled 2026-10-27 at the v6.33 ship:** §I's *Annual data refreshes* row names the year-keyed tables (a new year's entry, nothing bumped by hand) and §C's OBBBA bullet says `TAX_CONSTANTS_YEAR` is read from `FED_TABLES`. *(Previously `0468ef1e62…`.)* Before that, **rolled 2026-09-09** at the run-folder ops package: §B gained the `mk_runfolder.sh` pointer, and §D gained **D1** (the named existence-only assertion class) and **D2** (the `t29` F-6a/F-6b defect pin). *(Previously `f33c2e0cfd…`.)* |
 | `README.md` | `2757b43ee6b39d0f34496c1cf639d688` | `README.md` |
 | `TESTING.md` | `42dffce90ac048be937046f69f78deda` | `TESTING.md` |
@@ -735,6 +735,18 @@ retired and superseded. They get no row because there is no file. Checked 2026-0
 committed tree, so the next sweep does not re-open them.
 
 ## Retirement list (delete-first; nothing replaces these)
+
+### At the ops package of 2026-12-19 — DELETE THESE FIRST
+
+**3 files replaced, nothing leaves, nothing arrives. Pool stays 16.** v6.52 stays current. D-82 scoped (`docs/SCOPE_D82_STREAMS_TODAYS_DOLLARS.md`, repo-only, OPEN — DQ-1 to DQ-4 Steve's). Count from the Projects listing (OPERATIONS §I, no-mount note).
+
+| Delete | Because |
+|---|---|
+| `CHANGELOG.md` | replaced — the ops entry of 2026-12-19 |
+| `PROJECT_KNOWLEDGE_INDEX.md` | replaced — this block; `MissingFeatures.md`'s and `CHANGELOG.md`'s rows rolled (CHANGELOG last) |
+| `MissingFeatures.md` | replaced — D-82 marked scoped |
+
+**Not changed, stays:** the source, `METHODOLOGY.md`, `TESTING.md`, `UsabilityFlaws.md`, `OPERATIONS.md`, `FlawsToFix-v5_73-Phase2.md`, `ARCHITECTUREIssues.md`, `README.md`, the four scaffold files, `SCOPE_STANDING_AUDIT.md`. **Repo-only:** `docs/SCOPE_D82_STREAMS_TODAYS_DOLLARS.md` (new, OPEN), `qa/tools/package_check.mjs` (the OPEN allowlist gains the D-82 scope). (`docs/MissingFeatures.md` ships to both, under its pool name.)
 
 ### At the v6.52 ship (2026-12-19) — DELETE THESE FIRST
 

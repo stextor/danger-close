@@ -1,5 +1,32 @@
 # Changelog
 
+## ops 2026-12-19 — D-82 scoped (income streams without a COLA)
+
+**KIND: ops.** This package changes documents and one tooling comment only. **v6.52 stays current** (source
+`13ca293d145ebde122924d3bb55b461b`, built `3554dff99d59de7c453824919aadfa83`). No app source, suite logic or figure changes. Steve, after
+the v6.52 ship: *"ok"* to scoping D-82.
+
+**What changed.**
+- **D-82 scoped:** `docs/SCOPE_D82_STREAMS_TODAYS_DOLLARS.md` (repo-only, OPEN — decisions DQ-1 to DQ-4 are Steve's).
+  - **The defect.** An income stream entered without a COLA is a fixed nominal amount, like the pension. Two today's-dollar display lines
+    count it at the amount paid: the Income tab's figures (`_stAt`) and the Stress tab's survivor sentence (`_str`). Both pass
+    `streamsMonthlyAt(year, 1)`.
+  - **The engines are right.** They pass each year's inflation factor.
+  - **Size, on the streams fixture:** the Income tab's steady state reads $16,800 of streams at face and $14,965 in today's dollars, $1,835
+    a month lower. The example has no streams.
+  - **Recommended fix:** one helper beside v6.52's `pensionTodayAt`, read at the years the lines already use, so the pension and the
+    streams on each line share one unit and one year.
+- **MissingFeatures D-82** is marked scoped.
+- **`qa/tools/package_check.mjs`:** the OPEN allowlist gains `SCOPE_D82_STREAMS_TODAYS_DOLLARS.md` (OPEN because undecided, with its
+  expiry).
+
+**Verification.** `package_check` on the zip: **pre-ship** against a fresh clone of `3056f29` and the workspace, **40 passed, 0 failed** (the one skip is the post-upload pool half); **post-upload, simulated** — a clone with this package committed over it, and a pool of the three `knowledge/` files plus the thirteen current pool files the package leaves alone — **51 passed, 0 failed, 0 skipped**. No suite was run, because no app source, suite assertion or harness file changed;
+`node --check` passes on `package_check.mjs`. The scope's census was read from the v6.52 source by parser (`census.cjs` on
+`streamsMonthlyAt`, `streamsAnnualAt` and `getIncomeStreams`).
+
+**Limitations, stated.** The sizes are arithmetic on the fixture's entries at 2.535% and were not rendered. The suite readers named in the
+scope's §4 come from reading the suites, not from a regex-executing census; the build re-runs that census.
+
 ## v6.52 — the pension in today's dollars on the display lines (D-81)
 
 **A modelling change to displayed figures on eight tabs; no engine changes.** Scoped in `docs/SCOPE_D81_PENSION_TODAYS_DOLLARS.md`
