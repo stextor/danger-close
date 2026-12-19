@@ -1,8 +1,10 @@
 # SCOPE — a fixed pension in today's dollars on the display lines (D-81)
 
+> ☑ **RETIRED — FULFILLED AT v6.52 (2026-12-19).** Built as decided (DP-1 to DP-4 (a)); §8 is the build record. Kept in the repo as the record of the decisions.
+
 | Field | Value |
 |---|---|
-| Status | **OPEN — written, not decided.** DP-1 to DP-4 are Steve's (§6). |
+| Status | **RETIRED — FULFILLED AT v6.52** (2026-12-19). DP-1 to DP-4 all (a) (Steve, 2026-12-19: *"as recommended"*). §8 the build record. |
 | Items | MissingFeatures **D-81** (filed with this scope); it carries the v6.51 build review's open item, Backtest's coverage line |
 | Written against | **v6.51** · source `src/DangerClose.jsx` md5 `4faed3d6de6834a3161b1ad472f97527` · repo `5df7aab` |
 | Build against | the next release; re-run the census and re-measure on that build |
@@ -104,6 +106,52 @@ A new suite, both legs (the prior leg pins each site as a dated `[KNOWN DEFECT �
 
 ## §7 · Record
 
+- 2026-12-19: built as v6.52; §8.
+- 2026-12-19: decided — DP-1 to DP-4 all (a) (Steve: *"as recommended"*). At the start of the build, income streams without a COLA were found
+  to be counted at face on the same lines (`streamsMonthlyAt(year, 1)` keeps them flat nominal); Steve chose to keep this release to the
+  pension and file the streams separately (*"File it separately"*) — MissingFeatures **D-82**.
 - 2026-12-18: written (Steve, on the v6.51 build's open item and the recommendation to scope all the lines together: *"OK, go ahead with
   your recommendations"*). Census: `census.cjs` on `getPension`, `_pen`, `pension` (ident and prop); `spousalTopUpsSteady`'s seven callers;
   an acorn walk over `qa/` for the suite strings. No engine run, nothing rendered.
+
+---
+
+## §8 · Build record (v6.52, 2026-12-19)
+
+**Built against** v6.51 (source `4faed3d6de6834a3161b1ad472f97527`, repo `5df7aab`; the ops package of 2026-12-18 on top, `63f36c1`). §1–§2 re-read
+on that source by parser before any edit; the premise held.
+
+**8.1 Built, as decided.** `pensionTodayAt(yr, tl)` and `allChecksYear(tl, retireYr)` beside `planDollarFactor`; the eight tabs read the
+helper at the years in §2's table (DP-1, DP-2 (a)); the changed lines say *"in today's dollars"* (DP-3 (a)); the Field Manual's §13 note, the
+METHODOLOGY section and simplification, the four version sites.
+
+**8.2 Departures from §2–§3, decided at the build.**
+- **The Income tab's pension row** (§1 had kept it at the amount paid) shows the today's-dollar figure with the amount as paid beside it, so
+  the list still adds to its TOTAL.
+- **The Survivor tab** reads the death year for both the before and the after figure (§2 said the year before and the year of), so the drop is
+  the death's alone.
+- **The helper rounds to the dollar and reads a year at or before the as-of year as today** (the amount paid), so no line prints cents and a
+  past year does not raise the pension.
+- **The Income tab's steady state** reads the later of the last Medicare month and the year every check has started (§2 said `ph3Start`);
+  found by the build review on a plan whose claim follows the last Medicare month, where `ph3Start` read the pension $26 high against the
+  TOTAL beside it. The example cannot show it (2031 both). `t115` C-3b pins it (spouse A at 70).
+- **The Ranking tab's card, row and sentence** say *"in today's dollars"* too (the review found only one of its four figures labelled).
+
+**8.3 Found at the build.**
+- **Income streams without a COLA** — the same defect on the Income tab and in the Stress sentence. Steve, at the start of the build: keep
+  this release to the pension (*"File it separately"*). MissingFeatures **D-82**.
+- **Suites, against §4's string census:** re-gated, each to a figure computed from the plan — `t6` (the SS shortfall's source invariant), `t90`
+  (the single fixture's Income Floor B → B-, reported), `t92`, `t95`, `t101` and `t110` (the SS tab's oracles — not in §4's census, which
+  matched strings, not oracles), `t102`, `t111`, and `t114` (its "first note" check). `t74`, `t84`, `t86`, `t91`, `t66` and `t4`, listed in §4,
+  needed no change.
+- **The first full run's `t45` failures (8) were the build's own doing:** other DOM suites were run beside it, against the rule. Run alone on
+  the same page it passed 446 of 446.
+
+**8.4 Review.** An agent that had not seen the build read the diff, the suite, the controls and the documents (read-only, no suite). No
+fault in the source on the example. Taken: this §8 (the CHANGELOG pointed to it before it was written); the steady state's year (8.2); the
+Ranking wording; `t115`'s extinction check widened (a conditional, `+=`, `Number(…)`/`Math.round(…)`, aliases, local wrappers and
+`.pension.amount` — the first draft caught only direct sums); the Survivor and Stress years pinned by hand rather than read from the page;
+six more controls (an engine reading the helper, `allChecksYear`'s single gate, the Ranking, Survivor, Income-total and SS-shortfall sites); the
+"as paid" comparisons on the number (a backup's `"400"`); a slip in a `t92` comment ($794.11, not $793.65); the Field Manual note's wording; three
+disclosures in METHODOLOGY (the preset, a past retirement year, Ask AI's sum).
+
