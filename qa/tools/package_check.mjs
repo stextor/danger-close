@@ -866,8 +866,9 @@ console.log("\nI. Scope status lines \u2014 candidates for retirement (reports, 
     //   Removed at v5.57.1 after re-verifying every premise by content against v5.57.
     const OPEN = new Set([
       "SCOPE_STANDING_AUDIT.md",                  // not a build scope at all (OPERATIONS §K)
-      "SCOPE_D81_PENSION_TODAYS_DOLLARS.md",      // added 2026-12-18 (ops package of that date): D-81, a fixed pension at face on eight
-      //    tabs' today's-dollar lines. WRITTEN, NOT DECIDED: DP-1 to DP-4 Steve's. EXPIRES WHEN BUILT OR DECLINED.
+      // ── REMOVED at the v6.52 ship (2026-12-19): "SCOPE_D81_PENSION_TODAYS_DOLLARS.md" — added 2026-12-18 as OPEN-because-UNDECIDED.
+      //    DP-1 to DP-4 decided (a) on 2026-12-19; v6.52 built it, marked the scope FULFILLED with its §8 build record, and removed this
+      //    entry in the same package, as its own entry required.
       // ── REMOVED at the v6.51 ship (2026-12-18): "SCOPE_F37_D56_D79.md" — added 2026-11-16 as OPEN-because-UNBUILT (DN-1 to DN-5
       //    decided). v6.51 built it, marked the scope FULFILLED with its §8 build record, and removed this entry in the same package, as its
       //    own entry required.
