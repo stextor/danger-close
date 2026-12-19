@@ -215,6 +215,8 @@ export const __test = {
   // `setChainedGap` is a TEST SEAM over the module's `let CHAINED_CPI_GAP` (t93 §C forces the bracket rate to the plan's inflation, so a
   // household of real income must pay the same tax in today's dollars every year); it returns the gap it replaced.
   planDollarFactor: _g("planDollarFactor"),
+  pensionTodayAt: _g("pensionTodayAt"),   // v6.52 (D-81)
+  allChecksYear: _g("allChecksYear"),     // v6.52 (D-81)
   chainedCpiRate: _g("chainedCpiRate"),
   cpiuRate: _g("cpiuRate"),
   inflateTaxConst: _g("inflateTaxConst"),
