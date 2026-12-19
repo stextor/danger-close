@@ -152,9 +152,9 @@ or a reason here (OPERATIONS §I).
 
 | Pool file | md5 | Repo path |
 |---|---|---|
-| `CHANGELOG.md` | `514fd7e3d69e459c9d9cf96cffbdc090` | `CHANGELOG.md` |
-| `METHODOLOGY.md` | `5ada56ed290bda93ad6e32bc0ab65907` | `METHODOLOGY.md` |
-| `MissingFeatures.md` | `f57d4f3f7fccd8c71c3e985fac71ccd0` | `docs/MissingFeatures.md` |
+| `CHANGELOG.md` | `aa92ed437c316fc5f57a0cfec7830e04` | `CHANGELOG.md` |
+| `METHODOLOGY.md` | `7fdbe1c538ec8c836f2d1e3e480977a6` | `METHODOLOGY.md` |
+| `MissingFeatures.md` | `66cc2005244142e0eb71c9288819f8b9` | `docs/MissingFeatures.md` |
 | `OPERATIONS.md` | `4bd40e0844c9c91e6de4e66c75f5c187` | `docs/OPERATIONS.md` — **rolled 2026-10-31 at the v6.40 ship:** §G's *fifth place* paragraph says `t45`'s §S gates are version comparisons, not lists, and why. *(Previously `7675168d93…`.)* Before that, **rolled 2026-10-27 at the v6.34 ship:** §C4's *An unedited Save & Apply* trap keeps only the as-of move (D-58 closed) and names the save's other normalisations. *(Previously `a127f4a4ff…`.)* Before that, **rolled 2026-10-27 at the v6.33 ship:** §I's *Annual data refreshes* row names the year-keyed tables (a new year's entry, nothing bumped by hand) and §C's OBBBA bullet says `TAX_CONSTANTS_YEAR` is read from `FED_TABLES`. *(Previously `0468ef1e62…`.)* Before that, **rolled 2026-09-09** at the run-folder ops package: §B gained the `mk_runfolder.sh` pointer, and §D gained **D1** (the named existence-only assertion class) and **D2** (the `t29` F-6a/F-6b defect pin). *(Previously `f33c2e0cfd…`.)* |
 | `README.md` | `2757b43ee6b39d0f34496c1cf639d688` | `README.md` |
 | `TESTING.md` | `f87dfcb884e5ade075d16b7650889b41` | `TESTING.md` |
@@ -729,6 +729,24 @@ retired and superseded. They get no row because there is no file. Checked 2026-0
 committed tree, so the next sweep does not re-open them.
 
 ## Retirement list (delete-first; nothing replaces these)
+
+### At the ops package of 2026-12-18 — DELETE THESE FIRST
+
+**5 files replaced, nothing leaves, nothing arrives. Pool stays 16.** v6.51 stays current. F-38 filed; D-81 filed and scoped (`docs/SCOPE_D81_PENSION_TODAYS_DOLLARS.md`,
+repo-only, OPEN — DP-1 to DP-4 Steve's); METHODOLOGY's pension-at-face simplification and D-79's v6.51 note corrected. Count from the Projects listing (OPERATIONS §I, no-mount note).
+
+| Delete | Because |
+|---|---|
+| `CHANGELOG.md` | replaced — the ops entry of 2026-12-18 |
+| `PROJECT_KNOWLEDGE_INDEX.md` | replaced — this block; `METHODOLOGY.md`'s, `MissingFeatures.md`'s and `CHANGELOG.md`'s rows rolled (CHANGELOG last) |
+| `METHODOLOGY.md` | replaced — the pension-at-face simplification names the eight tabs (it named a Monte Carlo line that does not exist) and points to D-81 |
+| `UsabilityFlaws.md` | replaced — F-38 filed (census row and §H) |
+| `MissingFeatures.md` | replaced — D-81 filed; D-79's closing note corrected |
+
+**Not changed, stays:** the source, `TESTING.md`, `OPERATIONS.md`, `FlawsToFix-v5_73-Phase2.md`, `ARCHITECTUREIssues.md`, `README.md`, the four
+scaffold files, `SCOPE_STANDING_AUDIT.md`. **Repo-only:** `docs/SCOPE_D81_PENSION_TODAYS_DOLLARS.md` (new, OPEN), `docs/SCOPE_D78_CLAIM_AT_62.md` (a record
+line: the no-day reading stands), `qa/tools/package_check.mjs` (the OPEN allowlist gains the D-81 scope). (`docs/UsabilityFlaws.md` and
+`docs/MissingFeatures.md` ship to both, under their pool names.)
 
 ### At the v6.51 ship (2026-12-18) — DELETE THESE FIRST
 

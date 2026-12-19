@@ -3185,9 +3185,14 @@ re-measure that ranking beyond the suites' pins.
 - **A plan whose retirement year is already past** (the app allows it): the carry factor is then below 1, so today's holdings are
   deflated to the retirement year — the same real value, as through v6.29, but undisclosed in the app and not separately tested.
 - **What Breaks values a fixed pension at its real worth on the retirement date** (it projects in real terms from there), and so does
-  Backtest from v6.51; the Income and Monte Carlo tabs' steady-state draw line, and Backtest's coverage line (*"Social Security and the
-  pension (≈ $XK/yr) cover about N%"*, shown at 90% survival or more), still quote the pension at face, as do the other steady-state lines that add it to Social Security (the Dashboard's spending floor, the
-  Survivor tab's income before and after, the Stress tab's survivor sentence). None is a projection or a tax figure.
+  Backtest from v6.51. The display lines that add a fixed pension to Social Security and set it against today's-dollar spending still quote
+  it at face: the Income tab's (its phases, gap, coverage and steady-state draw), the Social Security tab's draw comparison, shortfall card
+  and monthly total, the Grade tab's Income Floor, the Ranking tab's income replacement, the Dashboard's spending floor, Backtest's coverage
+  line (*"Social Security and the pension (≈ $XK/yr) cover about N%"*, shown at 90% survival or more), the Survivor tab's income before and
+  after, and the Stress tab's survivor sentence (MissingFeatures **D-81**, scoped). None is a projection or a tax figure; the Income Floor is
+  a grade input. *Corrected 2026-12-18:* through v6.51 this item named a Monte Carlo tab line, and v6.51 added the Dashboard, Survivor and
+  Stress lines; the Monte Carlo tab reads no pension, and the Social Security, Grade and Ranking tabs' lines were missing (a parser census of
+  `getPension`).
 - **Not D-60's mechanism, found by its scope and filed** (MissingFeatures **D-64**): Engine D's balances do not carry the planned-contribution
   accrual, while its Traditional share does — on a plan far from retirement the share passes 100%; What Breaks starts from the same balance.
 

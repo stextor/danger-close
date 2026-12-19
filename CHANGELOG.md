@@ -1,5 +1,39 @@
 # Changelog
 
+## ops 2026-12-18 — F-38 filed (the ACA bridge fields), D-81 filed and scoped, two corrections
+
+**KIND: ops** — documents and one tooling comment; **v6.51 stays current** (source `4faed3d6de6834a3161b1ad472f97527`, built
+`39aab5ff538c1ab8912b6f452d7eeae2`). No app source, suite logic or figure changes. Steve, on the three questions left after v6.51: *"OK, go
+ahead with your recommendations"* — file the ACA field finding, keep the date-of-birth reading, and scope every line that counts the pension
+at face, together.
+
+**What changed.**
+- **UsabilityFlaws F-38 filed** (from a user's question about the field). My Data's ACA bridge fields don't say what a couple with one spouse on
+  Medicare should enter: the Roth tab's comparator halves the household benchmark in any year one spouse is 65 or older
+  (`benchY = acaBenchAt(yr) * (acaH / 2)`), so a one-person premium entered there is halved again; *"Household size for FPL"* doesn't say it
+  means the people on the tax return (2 for a joint return, 26 U.S.C. §36B(d)(1)), and 1 on a married plan is taken silently. No double count
+  with an expense row — the field reaches only the Roth tab's comparator. Direction by reading the code: the first is optimistic; the second
+  depends on income. Not measured. Candidate fix a presentation release.
+- **MissingFeatures D-81 filed and scoped:** `docs/SCOPE_D81_PENSION_TODAYS_DOLLARS.md` (repo-only, OPEN — DP-1 to DP-4 Steve's). A fixed
+  pension is added at face to today's-dollar figures on eight tabs — Income, Social Security, Grade (the Income Floor grade), Ranking,
+  Dashboard, Backtest's coverage line (the v6.51 build's open item), Survivor and Stress (whose sentence says *"in today's dollars"*). On the
+  example it is $371 in today's dollars at retirement, $353 once every check has started, $255 in 2044. Recommended: each line deflates it to
+  the date it describes, as the projections already hold it. Census by parser (`getPension` 22 hits); nothing rendered.
+- **Corrected — METHODOLOGY and MissingFeatures D-79.** The pension-at-face simplification named a *"Monte Carlo tab"* steady-state line,
+  and v6.51's widening named three more tabs but missed three: the Monte Carlo tab reads no pension, and the Social Security, Grade and
+  Ranking tabs' lines were not listed. D-79's v6.51 closing note repeated the Monte Carlo naming, and so does the v6.51 CHANGELOG entry
+  (*Found during the build*), which is left as written. Both documents now name the eight tabs and point to D-81.
+- **The D-78 scope's record** notes that the reading of a date of birth with no day (as after the 2nd) stands — Steve's decision.
+- **`qa/tools/package_check.mjs`:** the OPEN allowlist gains `SCOPE_D81_PENSION_TODAYS_DOLLARS.md` (OPEN-because-undecided, with its expiry).
+
+**Verification.** `package_check` on the zip: **pre-ship** against a fresh clone of `5df7aab` and the workspace, **40 passed, 0 failed** (the one skip is the post-upload pool half); **post-upload, simulated** — a clone with this package committed over it, and a pool of the five `knowledge/` files plus the eleven current pool files the package leaves alone — **51 passed, 0 failed, 0 skipped**. No suite run: no app source, suite assertion or harness file changes; `node --check`
+passes on `package_check.mjs`. The findings and the scope's census were read from the v6.51 source by parser (`census.cjs` on `getPension`,
+`_pen` and `pension`; `spousalTopUpsSteady`'s callers; an acorn walk over `qa/` for the suite strings).
+
+**Limitations, stated.** F-38's directions are by reading the code, not measured. D-81's sizes are arithmetic on the example's dates and the
+BULL-LEANING inflation, not rendered; whether the example's Income Floor grade moves is left to the build. The scope's suite census matched
+strings, not regex execution — the build re-runs it.
+
 ## v6.51 — the Roth ladder's rules text (F-37, D-56's 5-year lines) and Backtest's pension (D-79)
 
 **Two presentation fixes on the Roth tab, and one modelling change on Backtest.** Scoped in `docs/SCOPE_F37_D56_D79.md` (DN-1 to DN-5 (a);
