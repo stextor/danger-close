@@ -180,6 +180,9 @@ A new suite (`t113`, both legs; the prior leg pins the defect as a dated `[KNOWN
 
 ## §7 · Record
 
+- 2026-12-18, after the v6.51 ship: **8.3's reading of a date with no day confirmed** — asked after the v6.50 ship whether it should be read as
+  the 1st instead; Steve kept it as built (the conservative reading, as v6.47's spousal rule; *"OK, go ahead with your recommendations"*). No change.
+
 - 2026-11-16: decided — DM-1 (a) the month only, DM-2 (a) a birthday on the 1st at 63–70 left in the birth month, DM-3 (a) its own release after v6.49 (Steve: *"D-78 as recommended"*).
 
 - 2026-11-16: written (ops package of that date). Sources read that day: POMS RS 00201.001, RS 00202.010, 20 CFR 404.311, SSR 83-42a. Census by

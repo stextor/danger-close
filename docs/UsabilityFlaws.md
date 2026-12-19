@@ -56,6 +56,7 @@
 > | F-35 | **FIXED v6.48** — filed at v6.45 (§H) | the Roth ladder's RATE column read 10% in a year with $0 of taxable income (`marginalRate` started at 0.10); from v6.48 it reads 0%. `t112` §C; `docs/SCOPE_F34_F35_V648.md` (DR-2 (a)) |
 > | F-36 | **CLOSED v6.47** — filed at v6.46 (§H) | the Social Security tab's *"SPOUSAL BENEFIT NOT MODELED"* warning checks spouse B only: with spouse A's benefit at $0 and B's at $1,800, A's top-up from B (½ × $1,800 = $900 a month) gets no warning. *Closed at v6.47* (`docs/SCOPE_D77_SPOUSAL_BENEFIT_V647.md`): the warning is gone — the top-up is modelled, and a sentence states it for whichever spouse it reaches; the survivor sentence is not shown when neither spouse has a benefit; the grid names the latest of tied cells and says they tie |
 > | F-37 | **FIXED v6.51** — filed 2026-11-16 (§H); found by the v6.48 build review; fixed under `docs/SCOPE_F37_D56_D79.md` (DN-1, DN-2 (a)), `t114` | the Roth ladder's header reads *"State tax per My Data"* and the *Tax rules applied* box beside it names the plan's state income tax *"as on the Taxes tab"*; the ladder's own tax (its TAX and RATE columns and their total) is federal only, as Field Manual §13 says. The same header prints spouse A's RMD age beside the year after the household's ladder end: *"RMDs at 75 (2041)"* on the example, where the box beside it says spouse A's RMDs start in 2039. Display only |
+> | F-38 | **OPEN** — filed 2026-12-18 (§H); from a user's question about the field | My Data's *ACA BRIDGE* fields do not say what a couple with one spouse on Medicare should enter. The model halves the household benchmark in any year one spouse is 65 or older (`benchY = acaBenchAt(yr) * (acaH / 2)`), so a one-person premium entered there is halved again; *"Household size for FPL"* does not say it means the people on the tax return, and 1 on a married plan is taken silently. Feeds the Roth tab's subsidy figures only |
 > | F-33 | **FIXED v6.42** — filed at v6.41 (§H) | below 360 px at UI SIZE 100% the Monte Carlo tab overlapped (3 pairs at 320) and the Grade and Verify pages were 348 and 358 px wide. Fixed by F-32's narrow rules (the same room): all 26 tabs clean at 320 and 340 px. `t106` B-3, `t45` S-11 (320 px) |
 > | F-29 | **FIXED v6.37** — filed and fixed together; wider than reported | the SS tab's claim-age explorer opened spouse A's slider at 67 for every plan and measured its draw comparison against three different baselines; spouse B's grid, note and shortfall card read her age in the retirement year; a single household's table counted a second check. `t101`; `docs/SCOPE_F29_SS_SLIDER_START.md` (DS-1 to DS-6, all (a)) |
 > | F-15b | **FIXED v6.32** | the Stress table's label reads "Success (>$1.5M)" (`t95` B-1, B-3; folded into F-26 under DF-1) |
@@ -629,6 +630,46 @@ the v6.50 leg pinning the defect), controls `qa/tools/controls_v651_rothrules.py
 **The RMD year.** The same header prints `RMDs at {rmdAgeA} ({_ladderEnd + 1})`, where `_ladderEnd` is the household's ladder end — the later of the two spouses' windows (`buildPlanTimeline` L952) — and the age is spouse A's. On the example (spouse A born 1964, spouse B 1966, both RMD age 75) that is *"RMDs at 75 (2041)"*: 2041 is spouse B's first RMD year, and spouse A's is 2039, which the rules box's *"RMDs start 2039 (… age 75)"* (L11818) says. *Computed from the source's definitions and the example's dates; not rendered in this session.*
 
 **Who it reaches:** every plan with a state income tax (the state half); every couple whose spouses' RMD years differ, the example included (the RMD half). No engine figure is wrong. **Candidate fix (a presentation release, Steve decides):** (a) say what the ladder computes — its tax is federal, and state tax is on the Taxes tab and in the comparator below — and give each spouse's RMD start (age and year); or (b) add state tax to the ladder, a modelling change. Recommended: (a). A build must find, by parser, every suite assertion that reads the header or the box (§B2: a presence assertion becomes a lock once its text is false).
+
+### F-38 · The ACA bridge fields don't say what a couple with one spouse on Medicare should enter — **LOW–MED (labels; the Roth tab's subsidy figures)** — OPEN
+
+**Filed 2026-12-18** (ops package of that date), from a user's question: with a dollar figure in *Benchmark silver premium $/month*, 1 in
+*Household size*, and the same premium as an expense row, was the premium counted twice? It is not (below). Read on v6.51 (source
+`4faed3d6…`) by parser; nothing rendered or run.
+
+**What the fields say.** My Data's *ACA BRIDGE (only if retiring before 65)* block has *"Benchmark silver premium $/month"* and *"Household
+size for FPL (0 = auto)"* (L15538–15539), and a paragraph (L15542): the benchmark is *"the second-lowest-cost silver plan for your household
+from healthcare.gov"*; *"Enter your GROSS premium here; keep your expense rows as what you actually pay"*; the field *"feeds the Roth tab's
+subsidy math only, so nothing double-counts"*; and *"in years where one spouse has reached Medicare, half the household premium is assumed —
+enter a blended figure if that misstates yours"*.
+
+**What the model does.** The two fields reach one engine, the Roth tab's strategy comparator `runRothStrategies` (passed at L7863, L12022,
+L12172; the Ask AI summary at L3154 only states them). There (L5675–5690, L6231–6233):
+- the premium is the household's monthly benchmark in today's dollars, grown at the plan's inflation plus 2 points;
+- for a couple, each bridge year's benchmark is multiplied by the number of spouses retired and under 65, over 2 —
+  `benchY = acaBenchAt(yr) * (P.single ? 1 : acaH / 2)` — so a year with one spouse on Medicare prices half the entered figure;
+- the household size is `Math.max(1, Math.round(P.acaSize || (P.single ? 1 : 2)))`, the family size for the poverty line.
+No spending engine reads either field, so a premium entered here and as an expense row is not counted twice — the help text is right on that.
+
+**What the labels leave open.**
+- **The premium for a couple with one spouse on Medicare.** A couple whose older spouse is already 65 for the whole bridge will naturally
+  enter the younger spouse's own benchmark — the premium they will actually be quoted. The model then halves it, pricing the bridge at half
+  that person's benchmark. *"Household premium"* and *"enter a blended figure"* do not say that the figure wanted is the two-person benchmark.
+- **The household size.** The premium tax credit's family is the people on the return — taxpayer, spouse and dependents (26 U.S.C.
+  §36B(d)(1)) — so 2 for a married couple filing jointly, whether or not one is on Medicare. *"Household size for FPL"* does not say so, and 1
+  on a married plan is accepted with no notice; the poverty line is then one person's.
+
+**Direction, by reading the code; not measured.** The first understates the benchmark, so the subsidy the comparator computes — and the
+subsidy a conversion forfeits — is understated: conversions in bridge years look cheaper than they are (optimistic). The second moves the same
+income to a higher percentage of the poverty line; whether the comparator's figures rise or fall depends on the plan's income and the subsidy
+law scenario. The example is not affected: it enters $1,600 for the couple and size 2.
+
+**Who it reaches:** couples retiring before 65 who set the ACA bridge, chiefly those with one spouse on Medicare during it. Nothing outside the
+Roth tab's strategy comparison and its ACA figures moves.
+
+**Candidate fix (a presentation release; Steve decides):** (a) say what to enter — *"Benchmark silver premium for the two of you, $/month —
+the two-person figure even if one of you will be on Medicare (the model halves it for those years)"*, and *"People on your tax return (0 =
+auto)"*, with a notice when a married plan enters 1; or (b) a per-person premium field, which changes the stored plan. Recommended: (a).
 
 ### F-21 · My Data's holdings table: the plan type read as the next holding's, and the totals sat one column right — **LOW–MED (desktop layout)** — **FIXED v6.25**
 
