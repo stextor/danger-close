@@ -1,8 +1,10 @@
 # SCOPE — income streams without a COLA in today's dollars on the display lines (D-82)
 
+> ☑ **RETIRED — FULFILLED AT v6.53 (2026-12-19).** Built as decided (DQ-1 to DQ-4 (a)); §8 is the build record. Kept in the repo as the record of the decisions.
+
 | Field | Value |
 |---|---|
-| Status | **OPEN — written, not decided.** DQ-1 to DQ-4 are Steve's (§6). |
+| Status | **RETIRED — FULFILLED AT v6.53** (2026-12-19). DQ-1 to DQ-4 all (a) (Steve, 2026-12-19: *"as recommended"*). §8 the build record. |
 | Items | MissingFeatures **D-82** (filed at the v6.52 build) |
 | Written against | **v6.52** · source `src/DangerClose.jsx` md5 `13ca293d145ebde122924d3bb55b461b` · repo `3056f29` |
 | Build against | the next release; re-run the census and re-measure on that build |
@@ -101,5 +103,45 @@ A new suite, both legs (the prior leg pins the defect as a dated `[KNOWN DEFECT 
 
 ## §7 · Record
 
+- 2026-12-19: built as v6.53; retired (§8).
+- 2026-12-19: decided — DQ-1 to DQ-4 all (a) (Steve: *"as recommended"*).
 - 2026-12-19: written (Steve, after the v6.52 ship: *"ok"* to scoping D-82). Census: `census.cjs` on `streamsMonthlyAt`,
   `streamsAnnualAt` and `getIncomeStreams`. No engine run; nothing rendered.
+
+## §8 · Build record (v6.53, 2026-12-19)
+
+**Built against** v6.52 (source `13ca293d145ebde122924d3bb55b461b`, repo `b2f22ff`/`3056f29`; the ops package of 2026-12-19 on top,
+`dd19340`). §1–§2 re-read on that source by parser before any edit; the premise held. The census re-run on the v6.53 source by parser
+(every call of `streamsMonthlyAt`, `streamsAnnualAt` and `streamsTodayAt`, each attributed to its enclosing function or `activeTab` block):
+the engines' calls unchanged, the two display sites read the helper, and the one other display read — the Roth tab's
+`streamsAnnualAt(year, { …, colaFactor: _kYL(year) })` — passes its own factor (`t116` A-2 checks every call in the component).
+
+**8.1 Built, as decided.** `streamsTodayAt(yr, opts, tl)` beside `pensionTodayAt`; the Income tab's `_stAt` and the Stress tab's `_str` read
+it at the years they already used (DQ-1 (a)); the steady state reads the streams at the pension's date (DQ-3 (a)); the stream list keeps each
+amount as entered and its note gains one sentence (DQ-2 (a)); the Field Manual's §13 note, the METHODOLOGY section and simplification, the
+four version sites.
+
+**8.2 Departures from §3, decided at the build.**
+- **The stream module's comment** (above `streamsMonthlyAt`) told a today's-dollar view to pass a factor of 1 — the instruction the two sites
+  had followed. It now names the helper. A comment only; the function's text is unchanged (`t116` D-0).
+- **The helper is not rounded;** the two sites round the total to the dollar, as they did (§3 said the same; recorded because `pensionTodayAt`
+  rounds inside).
+- **DQ-2's sentence shows on any plan with a stream,** COLA'd or not, because the note it joins does. It stands after the note's sentence
+  that the Monte Carlo and the tax tabs *"read them this way"* (nominal, flat), not before it, so that sentence keeps its meaning (the review).
+- **The ending-stream warning** (`_firstEnd`) also reads the streams at the steady state's date (the review): after DQ-3 a stream can count in
+  the steady figures and not at the last Medicare month, as §6's DQ-3 text warned.
+- **§13's v6.52 note** said the streams were *"filed for a later release"*; it now says they are done at v6.53 (the review).
+
+**8.3 Found at the build.**
+- **Suites, against §4's list:** `t102` re-gated (C-a to C-d and D-2 use a no-COLA rental; its model now reads the streams in today's dollars
+  at the steady state's date, and each expected figure is computed by hand in its comments). `t95` B-9 and `t45`'s stream plan needed no
+  change. No other suite moved.
+- **The first registration was run twice by mistake** (a re-run over an already-registered tree), doubling `"v653"` in 366 gates; it was
+  reverted with `git checkout -- qa` and run once. No duplicated gate shipped.
+
+**8.4 Review.** An agent that had not seen the build read the diff, the suite, the controls and the documents (read-only, no suite). The
+source change was right. Taken: DQ-2's sentence moved (8.2); §13's v6.52 note corrected (8.2); the ending-stream warning's date (8.2); a
+rendered variant for DQ-3 and the survivor rule (`t116` C-11 to C-13); the extinction check widened (`undefined`, `void 0`, a falsy factor)
+and an alias check (A-6); the controls' K5 and K11 fixed and K12–K14 added (the first control run had K5 PARTIAL and K11 SILENT); wording in
+TESTING and METHODOLOGY. Recorded, not changed: `t116` B-7 is arithmetic on constants; the helper's `tl` sets the factor only; the steady
+sentence's date and the last phase card's start (older than this release); `t95` B-9's model reads streams at face (its plans have none).
