@@ -217,6 +217,7 @@ export const __test = {
   planDollarFactor: _g("planDollarFactor"),
   pensionTodayAt: _g("pensionTodayAt"),   // v6.52 (D-81)
   allChecksYear: _g("allChecksYear"),     // v6.52 (D-81)
+  streamsTodayAt: _g("streamsTodayAt"),   // v6.53 (D-82)
   chainedCpiRate: _g("chainedCpiRate"),
   cpiuRate: _g("cpiuRate"),
   inflateTaxConst: _g("inflateTaxConst"),
