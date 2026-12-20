@@ -866,8 +866,9 @@ console.log("\nI. Scope status lines \u2014 candidates for retirement (reports, 
     //   Removed at v5.57.1 after re-verifying every premise by content against v5.57.
     const OPEN = new Set([
       "SCOPE_STANDING_AUDIT.md",                  // not a build scope at all (OPERATIONS §K)
-      "SCOPE_D82_STREAMS_TODAYS_DOLLARS.md",      // added 2026-12-19 (ops package of that date): D-82, income streams without a COLA at
-      //    face on two tabs' today's-dollar lines. WRITTEN, NOT DECIDED: DQ-1 to DQ-4 Steve's. EXPIRES WHEN BUILT OR DECLINED.
+      // ── REMOVED at the v6.53 ship (2026-12-19): "SCOPE_D82_STREAMS_TODAYS_DOLLARS.md" — added 2026-12-19 (ops package of that date) as
+      //    OPEN-because-UNDECIDED. DQ-1 to DQ-4 decided (a) the same day; v6.53 built it, marked the scope FULFILLED with its §8 build
+      //    record, and removed this entry in the same package, as its own entry required.
       // ── REMOVED at the v6.52 ship (2026-12-19): "SCOPE_D81_PENSION_TODAYS_DOLLARS.md" — added 2026-12-18 as OPEN-because-UNDECIDED.
       //    DP-1 to DP-4 decided (a) on 2026-12-19; v6.52 built it, marked the scope FULFILLED with its §8 build record, and removed this
       //    entry in the same package, as its own entry required.
