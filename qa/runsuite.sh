@@ -538,6 +538,13 @@ tally "t114-$CUR"   node t114_roth_rules_backtest_pen.mjs "$CUR"
 # T115_SECTIONS is the controls' only.
 tally "t115-$PRIOR" node t115_pension_todays_dollars.mjs "$PRIOR"
 tally "t115-$CUR"   node t115_pension_todays_dollars.mjs "$CUR"
+# t116 (v6.53) — income streams without a COLA in today's dollars on the display lines (D-82): the source by AST (the helper; no call in the component
+# reads the streams at a COLA factor of 1; the steady state at the pension's date), the helper by arithmetic, and (where dom_v652.cjs is in the
+# folder) the Income and Stress tabs on the streams fixture against v6.52's — each figure moved by exactly the no-COLA streams' loss in its own
+# year — with the example and an all-COLA plan identical, and every other tab identical. Both legs — the v6.52 leg pins the defect.
+# T116_SECTIONS is the controls' only.
+tally "t116-$PRIOR" node t116_streams_todays_dollars.mjs "$PRIOR"
+tally "t116-$CUR"   node t116_streams_todays_dollars.mjs "$CUR"
 echo "== TOOLING (not counted in APP TOTAL) =="
 tally "t21" node t21_tools.mjs
 tally "domdiff" node domdiff_withdrawal.mjs "$PRIOR" "$CUR"

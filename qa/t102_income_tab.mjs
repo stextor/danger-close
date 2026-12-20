@@ -41,21 +41,22 @@ console.error = () => {}; console.warn = () => {};
 const HERE = dirname(fileURLToPath(import.meta.url));
 const VER = process.argv[2] || "v638";
 const DUMP = process.argv.includes("--dump");
-const KNOWN_VERSIONS = ["v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652"];
+const KNOWN_VERSIONS = ["v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653"];
 if (!KNOWN_VERSIONS.includes(VER)) {
   console.log(`\n  ✗ FATAL: version tag "${VER}" is not registered in this suite.`);
   console.log("    Registered: " + KNOWN_VERSIONS.join(", "));
   process.exit(1);
 }
-const POST = ["v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652"].includes(VER);   // an array, so the next registration widens it
+const POST = ["v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653"].includes(VER);   // an array, so the next registration widens it
 const F30B = Number(VER.slice(1)) >= 641;   // v6.41 (F-30 second part, F-31 — docs/SCOPE_F30B_PHONE_V641.md): nine more grids reuse each class, the stream row
                                             // wraps at every width (one rule outside the phone block), and §13's desktop item is reworded
-const F30 = ["v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652"].includes(VER);   // v6.40 (F-30 — docs/SCOPE_F30_ROTH_STRESS_PHONE_V640.md): the Roth and Stress tabs reuse two of these classes, and §13's desktop item is reworded
+const F30 = ["v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653"].includes(VER);   // v6.40 (F-30 — docs/SCOPE_F30_ROTH_STRESS_PHONE_V640.md): the Roth and Stress tabs reuse two of these classes, and §13's desktop item is reworded
 const B_PRIOR = "v637";                // §B's prior leg — a constant, so the registrar cannot widen it (t76 records why)
 const KD = "[KNOWN DEFECT 2026-10-29, F-20 — flips at v6.38]";
 // v6.52 (D-81, docs/SCOPE_D81_PENSION_TODAYS_DOLLARS.md): the tab counts the pension in today's dollars at the date each figure describes (the
 // pension ÷ (1 + the plan's inflation)^(year − the as-of year), to the dollar). The model below computes it from the plan — never from the tab.
-const D81 = ["v652"].includes(VER);   // an array, so the next registration widens it
+const D81 = ["v652", "v653"].includes(VER);   // an array, so the next registration widens it
+const D82 = ["v653"].includes(VER);   // v6.53 (D-82): a stream without a COLA in today's dollars at each line's year; an array, so the next registration widens it
 dom.reconfigure({ url: "https://stextor.github.io/danger-close/" }); globalThis.location = window.location;
 
 let pass = 0, fail = 0, finished = false;
@@ -77,7 +78,7 @@ const SRCOF = n => SRC.slice(n.range[0], n.range[1]);
 // v6.42 (F-32, docs/SCOPE_F32_UI_SIZE_V642.md): the phone rules moved from the window's media query to the class .dc-narrow on the app's
 // zoomed root (the layout width), and the 699 px rule to .dc-sub700w. From v6.42 PHONE reads the .dc-narrow rules with that prefix taken off and
 // SUB700 the .dc-sub700w rule, so every check below reads the same rules on every leg; t106 holds the move itself (EXTINCTION of the media query).
-const NARROWKEY = ["v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652"].includes(VER);   // an array, so the next registration widens it
+const NARROWKEY = ["v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653"].includes(VER);   // an array, so the next registration widens it
 const keyed = (css, key) => css.split("\n").map(l => l.trim()).filter(l => l.startsWith(key + " "))
   .map(l => l.split(", ").map(x => x.startsWith(key + " ") ? x.slice(key.length + 1) : x).join(", ")).join("\n");
 const unkeyed = css => css.split("\n").filter(l => !l.trim().startsWith(".dc-narrow ") && !l.trim().startsWith(".dc-sub700w ")).join("\n");
@@ -176,11 +177,14 @@ T("SETUP: the example loaded and its Income tab rendered (spouse A plans 67, spo
 const model = () => { const tl = DG.PLAN_TIMELINE(), single = !!tl.single; const ym = d => d.year * 12 + d.month;
   const R = tl.targetRetireYear, retireYM = R * 12 + 1, ssAYM = ym(tl.ssA_date), ssBYM = single ? Infinity : tl.ssB_date.year * 12 + (tl.ssB_date.month || 1);
   const last = single ? ym(tl.medicareA) : ym(tl.medicareB), ph3 = Math.max(retireYM, last);
-  const A = DG.getSSA(), B = single ? 0 : DG.getSSB(), pen = DG.getPension(), st = y => Math.round(DG.streamsMonthlyAt(y, 1));
+  const A = DG.getSSA(), B = single ? 0 : DG.getSSB(), pen = DG.getPension(), stFace = y => DG.streamsMonthlyAt(y, 1);
   const inf = DG.expectedInflation(), penAt = y => D81 && pen > 0 ? Math.round(pen / Math.pow(1 + inf, Math.max(y, tl.asOfYear) - tl.asOfYear)) : pen;   // v6.52 (D-81)
+  // v6.53 (D-82): a stream without a COLA is fixed in nominal dollars, so in today's dollars it is divided by the plan's inflation to its
+  // year; a COLA'd one is already in today's dollars. A COLA factor of 0 isolates the no-COLA streams (the app's helper divides once by F instead).
+  const st = y => { const nc = DG.streamsMonthlyAt(y, 0), co = stFace(y) - nc; return Math.round(D82 ? co + nc / Math.pow(1 + inf, Math.max(y, tl.asOfYear) - tl.asOfYear) : stFace(y)); };
   const y3 = Math.floor((ph3 - 1) / 12);
   const yAll = Math.max(R, tl.ssA_date.year, single ? 0 : tl.ssB_date.year);   // v6.52 (D-81): the steady state's pension year is the later of the
-  const steady = A + B + penAt(Math.max(y3, yAll)) + st(y3);                    // last Medicare month and the year every check has started (build review)
+  const steady = A + B + penAt(Math.max(y3, yAll)) + st(D82 ? Math.max(y3, yAll) : y3);                   // last Medicare month and the year every check has started (build review)
   const S = DG.snapshots(), pp = DG.postPayments ? DG.postPayments() : null;
   const ppInc = pp ? A + B + penAt(pp.from.year) + st(pp.from.year) : 0;
   return { tl, single, R, retireYM, ssAYM, ssBYM, A, B, pen, penR: penAt(R), steady, ppInc, full: S.full, early: S.early, pp, gap: Math.max(0, ssAYM - retireYM),
@@ -242,9 +246,12 @@ const covered = async (label, P, sur, surP) => {
 // v6.52 (D-81): the pension in today's dollars, by hand (2.535% from 2026): $400 → $353 (2031) and $327 (2034); $9,000 → $9,000 ÷ 1.02535⁵ = $7,941
 // and ÷ 1.02535⁸ = $7,366.6 → $7,367. So a: $13,953 ($5,933; $6,307 after); b: $12,541 ($4,521; $4,347); c, a rental of $3,067 so income still
 // equals spending: $8,020 ($0; $374).
-const TA = await covered("a", { ...clone(EXP), incomeStreams: rental(9000) }, ...(D81 ? [5933, 6307] : [5980, 6380]));
+// v6.53 (D-82): the rental has no COLA, so it too is in today's dollars at each line's year: $9,000 ÷ 1.02535⁵ = $7,941 (2031) and ÷ 1.02535⁸ =
+// $7,367 (2034). So a: $4,953 + $7,941 = $12,894 ($4,874); after, $4,927 + $7,367 = $12,294 ($4,674). c: a rental of $3,476 is $3,067.04 → $3,067
+// in 2031 (income equals spending, $4,953 + $3,067 = $8,020) and $2,845.13 → $2,845 in 2034 ($4,927 + $2,845 − $7,620 = $152).
+const TA = await covered("a", { ...clone(EXP), incomeStreams: rental(9000) }, ...(D82 ? [4874, 4674] : D81 ? [5933, 6307] : [5980, 6380]));
 { const P = clone(EXP); P.incomeSources.pension = { ...P.incomeSources.pension, amount: 9000 }; await covered("b", P, ...(D81 ? [4521, 4347] : [5580, 5980])); }
-await covered("c", { ...clone(EXP), incomeStreams: rental(D81 ? 3067 : 3020) }, 0, D81 ? 374 : 400);
+await covered("c", { ...clone(EXP), incomeStreams: rental(D82 ? 3476 : D81 ? 3067 : 3020) }, 0, D82 ? 152 : D81 ? 374 : 400);
 // The gap, when income covers it (the $9,000 rental: $1,300 + $400 + $9,000 = $10,700 at retirement against $8,170): nothing is drawn.
 if (POST) {
   T("C-a-5 the gap card, the first phase card and the floor say income covers the gap — none says the portfolio draws it",
@@ -258,12 +265,14 @@ if (POST) {
 // $14,000 against $7,620 — a surplus of $6,380, where v6.37 kept the consulting and printed $8,880.
 { const P = { ...clone(EXP), incomeStreams: [...rental(9000), { label: "Consulting", kind: "work", owner: "A", monthly: 2500, startYear: 2029, endYear: 2032, cola: false, tax: "ordinary" }] };
   await seed(P, clone(EXE)); await go("income"); const t = incomeText(), m = model();
-  const [CD0, CD1] = D81 ? [16453, "6,307"] : [16500, "6,380"];   // v6.52 (D-81): $353 and $327 for the pension, as above
+  const [CD0, CD1] = D82 ? [15100, "4,674"] : D81 ? [16453, "6,307"] : [16500, "6,380"];   // v6.52 (D-81): $353 and $327 for the pension, as above
+  // v6.53 (D-82): neither stream has a COLA — $11,500 ÷ 1.02535⁵ = $10,146.99 → $10,147 in 2031, so $4,953 + $10,147 = $15,100; from May 2034 the
+  // rental alone, $7,367: $4,927 + $7,367 − $7,620 = $4,674
   T(`C-d-0 SETUP: both streams counted once all Social Security flows (${money(CD0)})`, m.steady === CD0, m.steady);
   if (POST) {
-    T(`C-d-1 after the car payment ends the tab counts the streams running then: income exceeds spending by $${CD1}/mo (not $8,880, nor $8,807)`,
+    T(`C-d-1 after the car payment ends the tab counts the streams running then: income exceeds spending by $${CD1}/mo (not $8,880, $8,807 nor $6,307)`,
       new RegExp(`Monthly Shortfall \\(after Car Payment ends\\)\\s*\\$0\\s*income exceeds spending by \\$${CD1}\\/mo, from May 2034`).test(t)
-      && new RegExp(`after Car Payment ends, income exceeds spending by \\$${CD1}\\/mo\\.`).test(t) && !/8,880|8,807/.test(t), "");
+      && new RegExp(`after Car Payment ends, income exceeds spending by \\$${CD1}\\/mo\\.`).test(t) && !/8,880|8,807/.test(t) && !(D82 && /6,307/.test(t)), "");
     T("C-d-2 the floor names the first counted stream that ends", t.includes("The figures above count Consulting, which ends in 2032; after that this tab's income is lower."), "");
   } else {
     T(`C-d-1 ${KD} the after-payments figure still counts a stream that ended in 2032 ($-8,880)`, /\$-8,880/.test(t), "");
@@ -289,7 +298,7 @@ const pct = (a, b) => `${((a / b) * 100).toFixed(0)}%`;
   T(`D-1 the example: B claims at retirement, so both rules give ${pct(D1, 8170)}, ${money(D1)} of $8,170/mo (computed: B + pension, no stream)`,
     m.gap === 24 && m.preA === D1 && m.early === 8170 && c.startsWith(`${pct(D1, 8170)}${money(D1)} of $8,170/mo`), c); }
 { await seed({ ...clone(EXP), incomeStreams: rental(1200) }, clone(EXE)); await go("income"); const m = model(), c = covLine(incomeText());
-  const D2 = D81 ? 2871 : 2900;
+  const D2 = D82 ? 2784 : D81 ? 2871 : 2900;   // v6.53 (D-82): the rental has no COLA — $1,200 ÷ 1.02535³ = $1,113.18 → $1,113; $1,671 + $1,113 = $2,784
   if (POST) T(`D-2 a $1,200 rental running at retirement counts: ${money(D2)} of $8,170/mo (${pct(D2, 8170)})`, m.preA === D2 && c.startsWith(`${pct(D2, 8170)}${money(D2)} of $8,170/mo`), c);
   else T(`D-2 ${KD} the rental running at retirement is left out: still $1,700 of $8,170/mo`, c.startsWith("21%$1,700 of $8,170/mo"), c); }
 { const P = clone(EXP); P.incomeSources.ssB = { ...P.incomeSources.ssB, plannedAge: 64, planned: P.incomeSources.ssB.tableByAge[64] };
