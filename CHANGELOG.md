@@ -1,5 +1,133 @@
 # Changelog
 
+## v6.53 — income streams without a COLA in today's dollars (D-82)
+
+**A modelling change to displayed figures on two tabs; no engine changes.** Scoped in `docs/SCOPE_D82_STREAMS_TODAYS_DOLLARS.md`
+(DQ-1 to DQ-4 (a); retired by this release, §8 the build record). Steve, 2026-12-19: *"as recommended"*. Built on v6.52 (source
+`13ca293d…`) with the ops package of 2026-12-19 on top.
+
+**What was wrong (v6.52).** An income stream entered without a COLA (an annuity, a rental) is a fixed amount in nominal dollars, as the
+pension is. Two lines that add income in today's dollars read the streams with a COLA factor of 1, which leaves such a stream at the amount
+paid in a later year:
+- **Income tab:** every income figure — the phases, the gap draw, the coverage figures, the steady state and its sentence, the
+  after-payments figures.
+- **Stress tab:** the survivor sentence, which says *"in today's dollars"*.
+
+From v6.52 those same lines count the pension in today's dollars, so a plan with such a stream mixed two units on one line. A COLA'd stream
+was right. The stream module's own comment told a today's-dollar view to pass a factor of 1.
+
+**What changed.**
+- **One helper,** `streamsTodayAt(year, opts)`: `streamsMonthlyAt(year, F, opts) ÷ F`, F the plan's inflation from the as-of year; a year at
+  or before the as-of year is today. A COLA'd stream is unchanged; a no-COLA stream is divided by F.
+- **The two sites read it at the years they already used (DQ-1 (a)):** each Income figure at its own month, the Stress sentence in the year
+  the survivor is alone from.
+- **The Income tab's steady state reads the streams at the pension's date (DQ-3 (a))** — the later of the last Medicare month and the year
+  every check has started — so its two parts share one year. The example and the fixture have one year for both (2031).
+- **The stream list keeps each amount as entered (DQ-2 (a)).** Its note gains: *"This tab's income figures count a stream without COLA in
+  today's dollars in the year each figure describes, as they count the pension (v6.53)."*
+- **The stream module's comment** now names the helper instead of a factor of 1.
+- **The Income tab's ending-stream warning** (*"The figures above count X, which ends in Y"*) also looks at the streams running at the
+  steady state's date, which DQ-3 made a date of its own (found by the review).
+- **Copy:** §13 of the Field Manual has a v6.53 note; METHODOLOGY a new section, and its pension simplification says the streams are done.
+  The four version sites read v6.53. §13's v6.52 note, which said the streams were *"filed for a later release"*, now says they are done
+  at v6.53.
+
+**Measured** (the streams fixture, `qa/tools/fixture/f20_streams_plan.json`: a $1,200 COLA'd rental; no COLA on $2,500 consulting
+2029–2032, a $12,500 board seat 2031–2040 and a $600 rental from 2030; BULL-LEANING 2.535% from 2026. METHODOLOGY has the table):
+
+| Line | Streams at face → today's dollars | v6.52 → v6.53 |
+|---|---|---|
+| Income: first phase, gap, coverage before spouse A's SS (2029) | $3,700 → $3,519 | income $5,371 → $5,190 a month; draw $2,799 → $2,980 |
+| Income: last phase, steady state, its sentence (2031) | $16,800 → $14,965 | income $21,753 → $19,918 a month; surplus $13,733 → $11,898 |
+| Income: after the car payment ends (2034) | $14,300 → $11,922 | surplus $11,607 → $9,229 a month |
+| Stress: spouse B's other income after spouse A's death (2034) | $14,300 → $11,922 | the sentence's total $2,378 lower |
+
+- **The example has no streams and reads exactly as before.** A plan whose streams all carry a COLA reads as before but for the list's new
+  sentence.
+- **No engine moved:** every module-level declaration but the component, the Field Manual and the new helper is identical to v6.52's, and
+  every tab other than the Income tab and the Stress survivor line reads exactly as v6.52's on the fixture, the all-COLA plan and the example
+  (`t116` §D).
+- **MC parity:** no intended difference.
+
+**Found during the build.**
+- **Five departures from the scope,** recorded in its §8.2: the stream module's comment corrected; the helper left unrounded (the sites round,
+  as before); DQ-2's sentence shows on any plan with a stream, and stands after the note's sentence about the engines, not before it; the
+  ending-stream warning reads the steady state's date; §13's v6.52 note corrected.
+- **Suites re-gated, each to a figure computed by hand from the plan:** `t102` only (C-a to C-d and D-2 use a no-COLA rental; its model reads
+  the streams in today's dollars at the steady state's date). `t95` B-9 and `t45`'s stream plan, named by the scope, needed no change.
+- ⚠ **The version registration was run twice** over the same tree in the first attempt, doubling `"v653"` in 366 gates. It was reverted and
+  run once; nothing doubled ships.
+- **`qa-baseline/shim.txt`** exposes the helper in `__test`.
+
+**Tests.**
+- **`t116_streams_todays_dollars.mjs` (new, both legs).** The v6.52 leg pins the defect.
+  - **§A, the source by AST:** the helper; **extinction** — no call in the component reads the streams at a COLA factor of 1 (a literal 1,
+    none given, `undefined` or `void 0`, or `streamsAnnualAt` without its own factor or with a falsy one), and every mention of a stream
+    reader in the component is a direct call (no alias); the two sites read the helper; no engine does; the steady state's date (DQ-3); the
+    ending-stream warning's dates.
+  - **§B:** the helper by arithmetic, and the scope's figures by hand.
+  - **§C:** the Income and Stress tabs on the streams fixture against v6.52's rendered text — each figure moved by exactly the no-COLA
+    streams' loss in its year, computed in the suite from the fixture's entries; the example and an all-COLA plan unchanged; a variant
+    (spouse A claiming at 70, A's consulting to 2036) renders DQ-3's later date and the survivor's streams without the dead spouse's.
+  - **§D:** engine identity; every other tab identical on three plans.
+  - **§E:** the copy.
+- **Re-gated:** `t102`.
+- **Registered.** `v653` by an AST registration (358 array entries, 366 gate extensions). By hand: `t1`'s and `t4`'s version maps, `t33`
+  PINS (values unchanged), `t93`'s prior map, `t45`/`t47`/`t48`. `runsuite.sh` lists `t116`; `qa-baseline/dom_entry_v653.jsx` is new.
+
+**Counts**, from the full suite run from the packaged copies:
+- **12,284 app checks across 115 app suites, 0 failed, 0 DIED**: 6,711 current-leg, 5,090 prior-leg (v6.52), 235 and 238 in the two attribution runs, MC parity 10/10 (no intended difference).
+- Tooling: `t21` 64, `domdiff` 32, `sets` 12 + 12. GRAND **12,404**, 0 failed.
+- Against v6.52, the current leg (+19):
+  - `t116` new (35; 4 on the v6.52 leg).
+  - `t115` 34 → 18: its §C and §D compare with v6.51's dump and module and run only where `dom_v651.cjs` and `v651.jsx` are in the folder; a v6.52 → v6.53 folder has neither (it prints its skips).
+  - Every other current-leg count is unchanged; the `t102` re-gate changed no count.
+- The prior leg's +11 is `t116`'s 4 and `t115`'s v6.52 leg (18, against 11 on v6.51's). Per-suite figures are on `TESTING.md`'s v6.53 line.
+
+**Controls.** `qa/tools/controls_v653_streams.py`, run on a copy of the packaged run folder: **15 of 15 as expected**, files restored. C0 was
+silent. K1–K14 each fired its named checks:
+- **The helper:** at face; unclamped (a past year raises a stream); dividing a COLA'd stream too.
+- **Each site at a factor of 1:** the Income tab's `_stAt`; the Stress sentence with `undefined` passed (the default).
+- **DQ-3:** the steady state at the last Medicare month again.
+- **A display read** through `streamsAnnualAt` with no factor; **an alias** of a stream reader.
+- **An engine** (`computeTaxPlan`) reading the helper.
+- **The Stress sentence's alive flags** swapped, or dropped (the dead spouse's own stream kept).
+- **The ending-stream warning** at the last Medicare month only.
+- **§13's v6.53 note** and **DQ-2's sentence** removed.
+
+The first run, before the review, had K5 PARTIAL (the extinction check did not read an explicit `undefined` as the default) and K11
+SILENT (its mutation could not show on the fixture, where spouse A's stream has ended by 2034); both were fixed in the suite and the controls,
+and K12–K14 were added.
+
+**The review.** An agent that had not seen the build read the source diff, the suite, the controls and the documents. It was read-only and
+ran no suite. It found the source change correct (the helper, both sites' years and alive flags, the steady state's date, the rounding, no
+other display reading the streams, the engines untouched) and checked the fixture and `t102` figures by its own arithmetic. Its must-fixes
+were the failed first control run and a suite run on the final files (both done above).
+
+What it found, and what became of each:
+- **Taken:**
+  - DQ-2's sentence moved after the note's sentence that the Monte Carlo and tax tabs *"read them this way"*, which it had made point at the
+    wrong sentence;
+  - §13's v6.52 note corrected (*"filed for a later release"*);
+  - the ending-stream warning reads the steady state's date (one source line);
+  - a rendered variant for DQ-3 and the survivor rule (`t116` C-11 to C-13), which the fixture alone could not show;
+  - the extinction check widened (`undefined`, `void 0`, a falsy factor) and an alias check added (A-6);
+  - TESTING's and METHODOLOGY's wording (the Roth ladder's evidence; a past year's lines).
+- **Recorded, not changed:**
+  - `t116` B-7 is arithmetic on constants (its title says so);
+  - the helper's `tl` argument sets the factor only; the alive flags read the plan's timeline (no caller passes another);
+  - the steady sentence is dated at spouse A's claim while its figures are at the steady state's date, and the last phase card reads its
+    start (both older than this release);
+  - `t95` B-9's model reads streams at face, safe only because its plans have none.
+
+**Disclosed, not changed.**
+- **These figures follow the scenario preset's expected inflation,** as the pension's do.
+- **A line covering a span holds the streams at one year,** as it does the pension; the projections erode a no-COLA stream year by year.
+- **A line whose year is at or before the as-of year** reads the streams at the amount paid (a past year is today).
+- **The Income tab's timeline events state each stream's amount as entered,** as the "Pension begins" event states the pension's.
+
+**Provenance.** Source `f6af99fa72e996679e35463c8da22ce5` · built `index.html` `458b660038915d2d9b40649a14623579` (vite 5.4.21, `npm ci`) · `smoke_built` 22 of 22 on the packaged page.
+
 ## ops 2026-12-19 — D-82 scoped (income streams without a COLA)
 
 **KIND: ops.** This package changes documents and one tooling comment only. **v6.52 stays current** (source

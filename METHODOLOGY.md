@@ -3188,7 +3188,8 @@ re-measure that ranking beyond the suites' pins.
   Backtest from v6.51. From v6.52 the display lines that add the pension to Social Security and set it against today's-dollar spending count
   it in today's dollars in the year each line describes (MissingFeatures **D-81**; *The pension in today's dollars on the display lines
   (v6.52)*, below): the Income, Social Security, Grade, Ranking, Dashboard, Backtest (its coverage line), Survivor and Stress tabs. Income
-  streams entered without a COLA are still counted at the amount paid on those lines (MissingFeatures **D-82**). *Corrected 2026-12-18:*
+  streams entered without a COLA are counted the same way from v6.53 on the two lines that add them, the Income tab and the Stress sentence
+  (MissingFeatures **D-82**; *Income streams without a COLA in today's dollars on the display lines (v6.53)*, below). *Corrected 2026-12-18:*
   through v6.51 this item named a Monte Carlo tab line, which does not exist, and missed the Social Security, Grade and Ranking tabs.
 - **Not D-60's mechanism, found by its scope and filed** (MissingFeatures **D-64**): Engine D's balances do not carry the planned-contribution
   accrual, while its Traditional share does — on a plan far from retirement the share passes 100%; What Breaks starts from the same balance.
@@ -4071,10 +4072,71 @@ so its Income Floor goes B → B- and its GPA 2.96 → 2.92 (`t90` B-8). The exa
   (`expectedInflation()`), so changing the preset moves these lines, and can move the Income Floor grade near its 60% or 70% line.
 - **A plan whose retirement year is already past** reads the pension at the amount paid on these lines (a past year is today), while
   Backtest's and What Breaks' projections divide by a factor below 1 and so raise it at the retirement date.
-- **Income streams entered without a COLA** are still added at the amount paid on the Income tab and in the Stress sentence
-  (MissingFeatures **D-82**, filed 2026-12-19 — kept out of this release by Steve's choice).
+- **Income streams entered without a COLA** were still added at the amount paid on the Income tab and in the Stress sentence
+  (MissingFeatures **D-82**, filed 2026-12-19 — kept out of this release by Steve's choice). *Done at v6.53:* see the next section.
 - **Each line reads the pension at one year.** A line that covers a span — the Income tab's gap, held at the retirement year's figure; a
   steady state, held at its first year — does not erode it across the span (on the example the gap runs two years). The projections do:
   What Breaks, Backtest and the Monte Carlo erode it year by year.
 - **Ask AI's context, the Exit Plan and the Survivor tab's pension sentence state the amount paid;** Ask AI's sum of guaranteed income uses
   it, so it reads $5,000 where the Income tab's total reads $4,953 on the example.
+
+## Income streams without a COLA in today's dollars on the display lines (v6.53)
+
+`docs/SCOPE_D82_STREAMS_TODAYS_DOLLARS.md`, DQ-1 to DQ-4 (a) (Steve, 2026-12-19: *"as recommended"*). MissingFeatures **D-82** closed. A
+modelling change to displayed figures on two tabs; no engine changes.
+
+**What was wrong.** An income stream entered without a COLA is a fixed amount in nominal dollars, as the pension is. Two display lines read
+the streams with a COLA factor of 1 (`streamsMonthlyAt(year, 1)`), which is right for a COLA'd stream and leaves a no-COLA stream at the
+amount paid in a later year: the Income tab's `_stAt`, which every income figure on that tab reads, and the Stress tab's survivor sentence,
+which says *"in today's dollars"*. From v6.52 those lines count the pension in today's dollars, so on a plan with such a stream one line
+mixed two units. The stream module's own comment told a today's-dollar view to pass a factor of 1; it now names the helper.
+
+**The rule (DQ-1 (a)).** `streamsTodayAt(year, opts)` = `streamsMonthlyAt(year, F, opts) ÷ F`, where F = `planDollarFactor(year, as-of year)`
+and a year at or before the as-of year is today (F = 1). A COLA'd stream is multiplied by F and divided by it, so it is unchanged; a no-COLA
+stream is divided by F. The options (who is alive, a kind or tax filter) pass through. The helper is not rounded; the two sites round the
+total to the dollar, as they did. Each line reads it at the year it already used:
+- **Income tab** — each phase at its start, the gap draw and the coverage before spouse A's Social Security at retirement, the after-payments
+  figures when the payments end, and the steady state (below).
+- **Stress tab** — the survivor's other income in the year the survivor is alone from, with the dead spouse's own streams left out (as
+  before).
+
+**The steady state reads the streams at the pension's date (DQ-3 (a)).** Through v6.52 the steady state read the pension at the later of
+the last Medicare month and the year every check has started, and the streams at the last Medicare month. Both now read the later date, so
+the steady figures add one year's dollars. On a plan whose last claim comes after the last Medicare month the streams are read later than
+before; the example and the fixture have one year for both (2031). `t116` C-12 renders a variant where they differ (spouse A claiming at
+70: 2034 against 2031). The Income tab's warning that a counted stream ends (*"The figures above count X, which ends in Y"*) now looks at
+the streams running at the steady state's date as well as at the last Medicare month and when the payments end (found by the build
+review: after DQ-3 a stream can count in the steady figures and not at the last Medicare month).
+
+**The stream list (DQ-2 (a)).** The Income tab's list of streams still shows each amount as entered — the stream's own figure, as the
+pension's row also gives the amount as paid. Its note gains one sentence: *"This tab's income figures count a stream without COLA in today's
+dollars in the year each figure describes, as they count the pension (v6.53)."* The note shows on any plan with a stream, COLA'd or not.
+
+The engines — the two Monte Carlo engines, the Withdrawal plan, Engines A, B and the IRMAA plan, the Roth ladder and the payroll-tax split —
+pay a no-COLA stream at face in each year's own dollars, which is right, and are unchanged (`t116` A-4 and D-0: every module-level
+declaration but the component, the Field Manual and the new helper is identical to v6.52's; the Roth ladder, which runs inside the component,
+reads the streams at its own factor, and its tab reads exactly as v6.52's, `t116` A-2 and D-1).
+
+**Measured** (the streams fixture, `qa/tools/fixture/f20_streams_plan.json`: a $1,200 COLA'd rental from 2029; no COLA on $2,500 consulting
+2029–2032 (spouse A), a $12,500 board seat 2031–2040 (spouse B) and a $600 rental from 2030; BULL-LEANING 2.535% from 2026; each figure
+moved by exactly the no-COLA streams' loss in its year — `t116` §C):
+
+| Line | Year | Streams at face → today's dollars | v6.52 → v6.53 |
+|---|---|---|---|
+| Income: the first phase (no spouse A Social Security), the gap, the coverage before spouse A's SS | 2029 | $3,700 → $3,519 | income $5,371 → $5,190 a month; draw $2,799 → $2,980 a month; coverage 66% → 64% |
+| Income: the last phase, the steady state, its sentence | 2031 | $16,800 → $14,965 | income $21,753 → $19,918 a month; surplus $13,733 → $11,898 a month; coverage 271% → 248% |
+| Income: after the car payment ends | 2034 | $14,300 → $11,922 | surplus $11,607 → $9,229 a month |
+| Stress: spouse B's income after spouse A's death at 70 | 2034 | $14,300 → $11,922 (A's consulting has ended; B's and the joint streams) | the sentence's total $2,378 lower |
+
+**The example has no streams and reads exactly as before;** so does a plan whose streams all carry a COLA, but for the list's new sentence
+(`t116` C-8). Every other tab reads as v6.52's on all three plans (`t116` D-1). On the suite's own plans one oracle moved: `t102`'s Income
+tab plans with a no-COLA rental (its C-a to C-d and D-2), each re-gated to the figure computed by hand from the plan.
+
+**Disclosed, not changed.**
+- **These figures follow the scenario preset,** as the pension's do (`expectedInflation()`).
+- **Each line reads the streams at one year,** as it does the pension: a span (the gap, a steady state) holds its first year's figure. The
+  projections erode a no-COLA stream year by year.
+- **A line whose year is at or before the as-of year** reads the streams at the amount paid (a past year is today); on a plan whose
+  retirement year is past, that is the lines dated at retirement.
+- **The Income tab's timeline events state each stream's amount as entered** (*"$600/mo · Joint · no COLA · taxable"*), as the "Pension begins"
+  event states the pension's.
