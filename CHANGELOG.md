@@ -1,5 +1,95 @@
 # Changelog
 
+## v6.55 — the survivor's ACA family size (D-83)
+
+**A modelling change to one engine, the Roth tab's strategy comparator.** Scoped in `docs/SCOPE_D83_ACA_SURVIVOR_FAMILY.md` (DH-1 to DH-3 (a);
+retired by this release, §9 the build record). Steve, 2026-12-21: *"ok"* to scoping, then each decision as recommended. Built on v6.54
+(source `93e1e63c…`).
+
+**What was wrong (v6.54).** The comparator (`runRothStrategies`, the only engine that models the ACA bridge) set the family size for the
+poverty line once — My Data's *People on your tax return*, or 2 for a couple — and used it in every year, including the years after a first
+death, when the survivor files alone and the family on the return is one fewer (26 U.S.C. §36B(d)(1)). The premium side already followed the
+death (only the survivor is counted on the bridge), and the engine's own comment said the size did too.
+
+**What changed.**
+- **One helper,** `acaFamilyAt(year)`: the entered size through the year of the first death (a joint return, as the engine already files it,
+  IRS Pub. 501), and one fewer — the survivor and any dependents, at least 1 — from the next year (DH-1 (a), DH-2 (a)).
+- **All six ACA calls in the projection read it:** each year's subsidy (twice), the subsidy in a sale's year, the cliff, and the floor
+  (twice). The engine's comment now says what the code does.
+- **Disclosure (DH-3 (a)):** METHODOLOGY's new section *The survivor's ACA family size (v6.55)* and its ACA paragraph; the Field Manual's Roth
+  section and a §13 note. My Data's copy is unchanged.
+- **The four version sites** read v6.55.
+
+**Who it reaches.** A couple with the ACA bridge set whose first death comes before the year the younger spouse turns 64, so that at least one
+retired year after the death is on the bridge. Single plans and plans whose first death comes later are unchanged in every field of every
+strategy (`t118` C-1); the example's first death is 2044, after the bridge.
+
+**Measured** (`t33`'s hand-built couple — spouse A born 1964, spouse B 1966, retiring 2027 — with a $1,800 benchmark, size 2 and spouse A's
+death in 2027; spouse B is alone and under 65 in 2028–2030. METHODOLOGY has the full table):
+- the no-conversion row's own subsidy, 2028–2029: $21,671 → $19,977;
+- Fill 12%: subsidy lost $20,319 → $29,565, lifetime tax $359,588 → $358,096;
+- Fill 22%: subsidy lost $31,259 → $29,565;
+- the ACA-cliff strategy: lifetime conversions $1,292,035 → $1,312,305, tax $359,195 → $362,802, subsidy lost $19,354 → $10,305;
+- **the model's best cell changes:** by the estate in today's dollars, Fill 12% ($2,226,416) at v6.54, your slider ($2,214,003) at v6.55.
+
+⚠ **Corrected: the direction.** D-83 was filed at v6.54 as *optimistic*, from the build review's reading of the code, and I filed it without
+measuring. Measured at the scope, it is **mixed**: a one-person poverty line lowers the survivor's subsidy and the cliff, so a strategy that
+kept part of its subsidy loses it, while one that had already lost it all loses less. MissingFeatures D-83 records the correction.
+
+**MC parity:** no intended difference (the ACA subsidy is computed only by the Roth comparator — `acaSubsidyAnnual` has no other caller outside the Verify tab's fixed checks).
+
+**Tests.**
+- **`t118_aca_survivor_family.mjs` (new, both legs).** The v6.54 leg pins the defect.
+  - **§A, the source by AST:** the helper; **extinction** — no ACA call in `runRothStrategies` passes the entered size, by name or alias;
+    all six read the helper; the entered size is named only at its declaration and in the helper, and the ACA functions are only called;
+    the comment.
+  - **§B, the engine:** on the bridge-death couple the no-conversion row's subsidy shows the size used — the death year at the entered size, the
+    survivor's years one fewer, the floor's share moving by exactly the ratio of the two poverty lines.
+  - **§C, against v6.54's module:** five plans identical in every field (a death in the year the younger spouse turns 64 among them); a
+    death in 2029 moving only 2030; the bridge-death plan as the scope measured, its best cell included; every other declaration identical.
+  - **§D:** the copy.
+- **Registered.** `v655` by an AST registration (363 array entries, 366 gate extensions). By hand: `t1`'s and `t4`'s version maps, `t33`
+  PINS (values unchanged — its ACA plans' death is 2052), `t93`'s prior map, `t45`/`t47`/`t48`. `runsuite.sh` lists `t118`;
+  `qa-baseline/dom_entry_v655.jsx` is new.
+
+**Counts**, from the full suite run from the packaged copies:
+- **12,335 app checks across 117 app suites, 0 failed, 0 DIED**: 6,727 current-leg, 5,125 prior-leg (v6.54), 235 and 238 in the two attribution runs, MC parity 10/10 (no intended difference).
+- Tooling: `t21` 64, `domdiff` 32, `sets` 12 + 12. GRAND **12,455**, 0 failed.
+- Against v6.54, the current leg (+17):
+  - `t118` new (20; 8 on the v6.54 leg).
+  - `t117` 16 → 13: its §C compares with v6.53's source and runs only where `v653.jsx` is in the folder; a v6.54 → v6.55 folder has none (it prints its skip).
+  - Every other current-leg count is unchanged.
+- The prior leg's +15 is `t118`'s 8 and `t117`'s v6.54 leg (13, against 6 on v6.53's). Per-suite figures are on `TESTING.md`'s v6.55 line.
+
+**Controls.** `qa/tools/controls_v655_aca_survivor.py`, run on a copy of the run folder: **12 of 12 as expected** (C0 silent; K1–K11 each
+fired its named checks), files restored. They plant: the smaller size from the year of death; always 1; down to 0 (seen only in the source,
+since the poverty line floors a size at 1 — K6's expectation was corrected after its first run); the cliff, the floor or the conversion
+solver's estimate at the entered size; an alias of the size; the cliff through a passed-in function; the old comment; §13's note removed; an
+unrelated engine changed.
+
+**The review.** An agent that had not seen the build read the diff, `t118`, the controls and the documents, and re-computed the scope's
+figures with both builds' modules (read-only, no suite). It found nothing must-fix: the helper, all six sites, the single-plan guard, the law
+(§36B(d)(1); a joint return for the year of death) and the no-conversion row's independence from the size were right, and every measured
+figure matched to the dollar. It also checked the survivor's subsidy absolutely — inverting v6.54's two-person figure to the year's MAGI and
+re-evaluating at one person — and matched the engine. Taken, before the final run:
+- **the reach was one year too wide** — *"before the younger spouse turns 65"* in the Field Manual, METHODOLOGY and the scope; a death in the
+  year she turns 64 leaves no survivor year on the bridge. Corrected, with `t118` C-1 holding that death unchanged and C-5 a death in 2029
+  moving only 2030;
+- **METHODOLOGY's measured section** now says the best cell changes, and that part of the movement is 2030, a year below the floor where the
+  baseline's subsidy is a $0 placeholder (all of the slider's move, half of Fill 12%'s);
+- **two citations corrected:** the example is not run in `t118` (its first death is 2044), and the scope's absolute check became relational
+  (the scope's §9.2);
+- **A-5** (no alias or inline arithmetic A-2 could not see) and two more controls; *"a smaller poverty line"*; the conversion solver's
+  estimate named; the qualifying surviving spouse disclosed; `t118`'s labels.
+- **Recorded, not changed:** the comparator assumes the younger spouse survives for the bridge though the plan's survivor is passed in
+  (pre-existing, disclosed).
+
+**Disclosed, not changed.**
+- **The year of death:** the family is the entered size (a joint return) while only the survivor is counted on the bridge for the premium.
+- **The survivor is the younger spouse** for the bridge, as before.
+
+**Provenance.** Source `283fe6bb6caf8a6e9b2de209d96c33b2` · built `index.html` `9beb745d083ae82fc0feb475ef1beb39` (vite 5.4.21, `npm ci`) · `smoke_built` 22 of 22 on the packaged page.
+
 ## v6.54 — the ACA bridge fields say what to enter (F-38)
 
 **A presentation release: labels, help text, one notice and the Field Manual; no engine or stored-plan change.** Scoped in

@@ -711,8 +711,8 @@ retirement and each spouse's 65th birthday.
   premium is assumed (prorated by heads; from v6.54 My Data asks a couple for the two-person
   figure); a widowed survivor is assumed to be the younger spouse (maximizing bridge
   exposure — conservative). The family size for the poverty line (My Data's *People on your
-  tax return*) defaults to the plan's household; users with dependents can override it. It is
-  not reduced after a first death (MissingFeatures **D-83**).
+  tax return*) defaults to the plan's household; users with dependents can override it. From
+  the year after a first death it is one fewer, at least 1 (v6.55, D-83; the section below).
 - **Not modeled, stated in-app:** below 100% FPL the model shows $0 and defers to Medicaid —
   **in both law scenarios (v5.32; through v5.31 the enhanced branch applied no floor at all and
   paid the full benchmark premium down to zero income)**. That $0 is a PLACEHOLDER for coverage
@@ -4142,3 +4142,64 @@ tab plans with a no-COLA rental (its C-a to C-d and D-2), each re-gated to the f
   retirement year is past, that is the lines dated at retirement.
 - **The Income tab's timeline events state each stream's amount as entered** (*"$600/mo · Joint · no COLA · taxable"*), as the "Pension begins"
   event states the pension's.
+
+## The survivor's ACA family size (v6.55)
+
+`docs/SCOPE_D83_ACA_SURVIVOR_FAMILY.md`, DH-1 to DH-3 (a) (Steve, 2026-12-21, each as recommended). MissingFeatures **D-83** closed. One
+engine: the Roth tab's strategy comparator (`runRothStrategies`), the only engine that models the ACA bridge.
+
+**What was wrong.** The comparator set the family size for the poverty line once, from My Data's *People on your tax return* (or the
+household: 2 for a couple), and used it in every year — including the years after a first death, when the survivor files alone. The premium
+side already followed the death (only the survivor is counted on the bridge), and the engine's own comment said the size did too; it did
+not.
+
+**The rule (DH-1 (a), DH-2 (a)).** `acaFamilyAt(year)`: the entered size through the year of the first death, and one fewer — the survivor and
+any dependents, at least 1 — from the next year. The family size for the premium tax credit is the people on the return (26 U.S.C.
+§36B(d)(1)); the engine already files a joint return for the year of death and a single one from the next (IRS Pub. 501), so the family
+follows the filing status. Every ACA figure in the projection reads it: each year's subsidy, the conversion solver's estimate of the subsidy
+a conversion would cost (`_estSaleGain`), the cliff (400% of the line) and the floor (below 100%).
+
+**Who it reaches.** A couple with the ACA bridge set whose first death comes before the year the younger spouse turns 64, so that at least one
+retired year after the death is still on the bridge. Single plans and plans whose first death comes later are unchanged — `t118` C-1 holds
+every field of every strategy identical to v6.54's on a death after the bridge, a death in the year the younger spouse turns 64 and a single
+plan. The example's first death is 2044 (spouse A at 80), after the bridge.
+
+**Measured** (`t33`'s hand-built couple — spouse A born 1964, spouse B 1966, retiring 2027 — with a $1,800 benchmark, size 2, the current
+subsidy law, and spouse A's death in 2027, so spouse B is alone and under 65 in 2028–2030; `t118` C-2):
+
+| Strategy | Lifetime tax, v6.54 → v6.55 | Subsidy lost to conversions | Lifetime conversions |
+|---|---|---|---|
+| No conversions (the baseline) | — | its own subsidy, 2028–2029: $21,671 → $19,977 | — |
+| Fill 12% | $359,588 → $358,096 | $20,319 → $29,565 | unchanged |
+| Fill 22% | $310,517 → $310,426 | $31,259 → $29,565 | unchanged |
+| Fill 24% | $306,933 → $306,963 | $31,259 → $29,565 | unchanged |
+| Stay under IRMAA | $302,131 → $302,097 | $31,259 → $29,565 | $1,194,560 → $1,195,112 |
+| Your slider ($70K) | $323,774 → $323,336 | $27,545 → $29,565 | unchanged |
+| Stay under the ACA cliff | $359,195 → $362,802 | $19,354 → $10,305 | $1,292,035 → $1,312,305 |
+
+**The model's best cell changes on this plan.** By the estate in today's dollars, the ranking measure, v6.54's best is Fill 12% ($2,226,416)
+and v6.55's is your slider ($2,214,003; Fill 12% falls to $2,212,710). The estates move −$13,706 (Fill 12%), −$2,346 (slider), about +$2,700
+to +$2,900 (Fill 22%, Fill 24%, IRMAA) and +$17,051 (the ACA cliff); the no-conversion row is unchanged (`t118` C-6).
+
+**The direction is mixed.** A smaller poverty line makes the survivor's subsidy smaller and the cliff come sooner:
+- **The baseline keeps less subsidy** (2028–2029), so a strategy that had already lost all of it now loses less (Fill 22%, Fill 24%, IRMAA:
+  $1,694 less).
+- **A strategy that kept part of it loses it** — Fill 12% in 2028–2029 ($4,870 more lost).
+- **2030 is a year below the floor** (the baseline's MAGI is 63% of the two-person line, 85% of the one-person line), where the baseline's
+  subsidy is the model's $0 placeholder. At v6.54 Fill 12% and the slider, with more income, kept a subsidy there and were credited for it
+  against the placeholder ($4,376 and $3,714); at the one-person line they are over the cliff, and the credit goes. That is the rest of Fill
+  12%'s move and all of the slider's ($2,020 more lost).
+- **The ACA-cliff strategy** converts less in the survivor's bridge years — it keeps more subsidy there (2028–2030: $2,810, $3,123, $3,455 →
+  $5,196, $5,574, $5,973) — and more later ($20,270 more over its lifetime).
+
+D-83 was filed as optimistic by reading the code; measuring showed it moves either way, depending on the plan.
+
+**Disclosure (DH-3 (a)).** The Field Manual's Roth section and a §13 note; this section. My Data's copy is unchanged — it asks for the people on
+the return today.
+
+**Disclosed, not changed.**
+- **The year of death:** the family is the entered size (a joint return) while only the survivor is counted on the bridge for the premium.
+- **The survivor is the younger spouse** for the bridge, as before (the conservative choice for premium exposure).
+- **A qualifying surviving spouse with a dependent child** keeps the engine's filing status; the family is the survivor and the dependents (the
+  entered size less one), as for any survivor.
+
