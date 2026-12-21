@@ -24,13 +24,13 @@ console.error = () => {}; console.warn = () => {};
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const VER = process.argv[2] || "v654";
-const KNOWN_VERSIONS = ["v653", "v654"];
+const KNOWN_VERSIONS = ["v653", "v654", "v655"];
 if (!KNOWN_VERSIONS.includes(VER)) {
   console.log(`\n  ✗ FATAL: version tag "${VER}" is not registered in this suite.`);
   console.log("    Registered: " + KNOWN_VERSIONS.join(", "));
   process.exit(1);
 }
-const POST = ["v654"].includes(VER);   // an array, so the next registration widens it
+const POST = ["v654", "v655"].includes(VER);   // an array, so the next registration widens it
 const C_PRIOR = "v653";                // §C's prior leg — a constant, so the registrar cannot widen it
 const KD = `[KNOWN DEFECT 2026-12-20, F-38 — flips at v6.54]`;
 const ON = x => !process.env.T117_SECTIONS || process.env.T117_SECTIONS.split(",").includes(x);   // the negative controls' switch only
