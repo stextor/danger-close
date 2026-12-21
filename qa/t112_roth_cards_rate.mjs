@@ -42,13 +42,13 @@ console.error = () => {}; console.warn = () => {};
 const HERE = dirname(fileURLToPath(import.meta.url));
 const VER = process.argv[2] || "v648";
 const DUMP = process.argv[3] === "--dumpdom";
-const KNOWN_VERSIONS = ["v647", "v648", "v649", "v650", "v651", "v652", "v653"];
+const KNOWN_VERSIONS = ["v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654"];
 if (!KNOWN_VERSIONS.includes(VER)) {
   console.log(`\n  ✗ FATAL: version tag "${VER}" is not registered in this suite.`);
   console.log("    Registered: " + KNOWN_VERSIONS.join(", "));
   process.exit(1);
 }
-const POST = ["v648", "v649", "v650", "v651", "v652", "v653"].includes(VER);   // an array, so the next registration widens it
+const POST = ["v648", "v649", "v650", "v651", "v652", "v653", "v654"].includes(VER);   // an array, so the next registration widens it
 const D_PRIOR = "v647";                // §D's prior bundle — a constant, so the registrar cannot widen it
 const KD34 = "[KNOWN DEFECT 2026-11-06, F-34 — flips at v6.48]";
 const KD35 = "[KNOWN DEFECT 2026-11-06, F-35 — flips at v6.48]";

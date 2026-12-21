@@ -14,7 +14,7 @@
 // A suite asks `holds2027(VER)` per leg; V649_TAGS is an array, so the registration tool widens it each release. No tag (null or undefined)
 // is the current leg — the convention of the suites that run only the build under test (t7, t8, t13, t15, t17, t18: `app_testable.mjs` or
 // `dom_bundle.cjs`) — and from v6.49 the current build holds 2027.
-export const V649_TAGS = ["v649", "v650", "v651", "v652", "v653"];
+export const V649_TAGS = ["v649", "v650", "v651", "v652", "v653", "v654"];
 export const holds2027 = VER => VER == null || V649_TAGS.includes(VER);
 export const TOP_FROZEN = 2027;
 

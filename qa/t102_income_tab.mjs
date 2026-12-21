@@ -41,22 +41,22 @@ console.error = () => {}; console.warn = () => {};
 const HERE = dirname(fileURLToPath(import.meta.url));
 const VER = process.argv[2] || "v638";
 const DUMP = process.argv.includes("--dump");
-const KNOWN_VERSIONS = ["v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653"];
+const KNOWN_VERSIONS = ["v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654"];
 if (!KNOWN_VERSIONS.includes(VER)) {
   console.log(`\n  ✗ FATAL: version tag "${VER}" is not registered in this suite.`);
   console.log("    Registered: " + KNOWN_VERSIONS.join(", "));
   process.exit(1);
 }
-const POST = ["v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653"].includes(VER);   // an array, so the next registration widens it
+const POST = ["v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654"].includes(VER);   // an array, so the next registration widens it
 const F30B = Number(VER.slice(1)) >= 641;   // v6.41 (F-30 second part, F-31 — docs/SCOPE_F30B_PHONE_V641.md): nine more grids reuse each class, the stream row
                                             // wraps at every width (one rule outside the phone block), and §13's desktop item is reworded
-const F30 = ["v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653"].includes(VER);   // v6.40 (F-30 — docs/SCOPE_F30_ROTH_STRESS_PHONE_V640.md): the Roth and Stress tabs reuse two of these classes, and §13's desktop item is reworded
+const F30 = ["v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654"].includes(VER);   // v6.40 (F-30 — docs/SCOPE_F30_ROTH_STRESS_PHONE_V640.md): the Roth and Stress tabs reuse two of these classes, and §13's desktop item is reworded
 const B_PRIOR = "v637";                // §B's prior leg — a constant, so the registrar cannot widen it (t76 records why)
 const KD = "[KNOWN DEFECT 2026-10-29, F-20 — flips at v6.38]";
 // v6.52 (D-81, docs/SCOPE_D81_PENSION_TODAYS_DOLLARS.md): the tab counts the pension in today's dollars at the date each figure describes (the
 // pension ÷ (1 + the plan's inflation)^(year − the as-of year), to the dollar). The model below computes it from the plan — never from the tab.
-const D81 = ["v652", "v653"].includes(VER);   // an array, so the next registration widens it
-const D82 = ["v653"].includes(VER);   // v6.53 (D-82): a stream without a COLA in today's dollars at each line's year; an array, so the next registration widens it
+const D81 = ["v652", "v653", "v654"].includes(VER);   // an array, so the next registration widens it
+const D82 = ["v653", "v654"].includes(VER);   // v6.53 (D-82): a stream without a COLA in today's dollars at each line's year; an array, so the next registration widens it
 dom.reconfigure({ url: "https://stextor.github.io/danger-close/" }); globalThis.location = window.location;
 
 let pass = 0, fail = 0, finished = false;
@@ -78,7 +78,7 @@ const SRCOF = n => SRC.slice(n.range[0], n.range[1]);
 // v6.42 (F-32, docs/SCOPE_F32_UI_SIZE_V642.md): the phone rules moved from the window's media query to the class .dc-narrow on the app's
 // zoomed root (the layout width), and the 699 px rule to .dc-sub700w. From v6.42 PHONE reads the .dc-narrow rules with that prefix taken off and
 // SUB700 the .dc-sub700w rule, so every check below reads the same rules on every leg; t106 holds the move itself (EXTINCTION of the media query).
-const NARROWKEY = ["v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653"].includes(VER);   // an array, so the next registration widens it
+const NARROWKEY = ["v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654"].includes(VER);   // an array, so the next registration widens it
 const keyed = (css, key) => css.split("\n").map(l => l.trim()).filter(l => l.startsWith(key + " "))
   .map(l => l.split(", ").map(x => x.startsWith(key + " ") ? x.slice(key.length + 1) : x).join(", ")).join("\n");
 const unkeyed = css => css.split("\n").filter(l => !l.trim().startsWith(".dc-narrow ") && !l.trim().startsWith(".dc-sub700w ")).join("\n");
