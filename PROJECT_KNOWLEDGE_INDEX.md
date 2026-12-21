@@ -25,15 +25,19 @@ The operational half — sections §A–§N — lives here as **`OPERATIONS.md`*
 
 | Field | Value |
 |---|---|
-| Version | **v6.53** |
-| Source file in knowledge | `DangerClose-v6_53.jsx` |
-| Source md5 | `f6af99fa72e996679e35463c8da22ce5` |
-| Built `index.html` md5 | `458b660038915d2d9b40649a14623579` |
-| Shipped | 2026-12-19 |
+| Version | **v6.54** |
+| Source file in knowledge | `DangerClose-v6_54.jsx` |
+| Source md5 | `93e1e63cfceadeb92fc69760128ce74d` |
+| Built `index.html` md5 | `009ce516d918864ba165ccb852b7ed76` |
+| Shipped | 2026-12-20 |
 
-> ⚠ **v6.53 SHIPPED (2026-12-19) — income streams without a COLA in today's dollars (D-82).** Source `f6af99fa…` · built `458b6600…`.
+> ⚠ **v6.54 SHIPPED (2026-12-20) — the ACA bridge fields say what to enter (F-38).** Source `93e1e63c…` · built `009ce516…`.
+> A PRESENTATION release, no engine or stored-plan change (`docs/SCOPE_F38_ACA_FIELDS.md`, DF-1 to DF-3 (a); retired — FULFILLED, §8 the build record; Steve, 2026-12-20, each as recommended). My Data's ACA BRIDGE block: a couple's premium label asks for the two-person figure (*"for the two of you"*), the size's reads *"People on your tax return (0 = auto)"*, the help text says the model prices half the two-person figure in a year one spouse is on Medicare, and a married plan with size 1 gets a notice (the value kept). The Field Manual's Roth section and METHODOLOGY's ACA paragraph say the same. UsabilityFlaws F-38 fixed; MissingFeatures D-83 filed (found by the build review: the comparator's family size after a first death).
+> New suite `t117` (both legs); `controls_v654_aca.py` new; `v654` registered. `TESTING.md`'s v6.51 per-suite line moved to the archive. **Rotation:** `DangerClose-v6_53.jsx` leaves the pool; `DangerClose-v6_54.jsx` arrives; the pool stays 16.
+>
+> *(**v6.53 SHIPPED (2026-12-19) — income streams without a COLA in today's dollars (D-82).** Source `f6af99fa…` · built `458b6600…`.
 > A MODELLING change to displayed figures on two tabs, no engine change (`docs/SCOPE_D82_STREAMS_TODAYS_DOLLARS.md`, DQ-1 to DQ-4 (a); retired — FULFILLED, §8 the build record; Steve, 2026-12-19: *"as recommended"*). One helper, `streamsTodayAt(year, opts)`, read by the Income tab's figures and the Stress tab's survivor sentence at the years they already used, so a stream without a COLA is in today's dollars beside the pension (v6.52); the Income tab's steady state reads the streams at the pension's date; the stream list keeps each amount as entered, with one new sentence in its note. On the streams fixture the steady income falls $21,753 → $19,918 a month; the example has no streams and is unchanged. MissingFeatures D-82 closed.
-> New suite `t116` (both legs); `controls_v653_streams.py` new; re-gated `t102`; `qa-baseline/shim.txt` exposes the helper; `v653` registered; `package_check`'s open-scope list loses SCOPE_D82. `METHODOLOGY.md` gains *Income streams without a COLA in today's dollars on the display lines (v6.53)*. `TESTING.md`'s v6.50 per-suite line moved to the archive. **Rotation:** `DangerClose-v6_52.jsx` leaves the pool; `DangerClose-v6_53.jsx` arrives; the pool stays 16.
+> New suite `t116` (both legs); `controls_v653_streams.py` new; re-gated `t102`; `qa-baseline/shim.txt` exposes the helper; `v653` registered; `package_check`'s open-scope list loses SCOPE_D82. `METHODOLOGY.md` gains *Income streams without a COLA in today's dollars on the display lines (v6.53)*. `TESTING.md`'s v6.50 per-suite line moved to the archive. **Rotation:** `DangerClose-v6_52.jsx` leaves the pool; `DangerClose-v6_53.jsx` arrives; the pool stays 16.)*
 >
 > *(**v6.52 SHIPPED (2026-12-19) — the pension in today's dollars on the display lines (D-81).** Source `13ca293d…` · built `3554dff9…`.
 > A MODELLING change to displayed figures on eight tabs, no engine change (`docs/SCOPE_D81_PENSION_TODAYS_DOLLARS.md`, DP-1 to DP-4 (a); retired — FULFILLED, §8 the build record; Steve, 2026-12-19: *"as recommended"*). One helper, `pensionTodayAt(year)`, read by the Income, Social Security, Grade, Ranking, Dashboard, Backtest, Survivor and Stress tabs at the year each line describes; the lines say "in today's dollars". On the example the total falls $5,000 → $4,953 a month. One grade moves on the suite's plans (t90's single fixture, Income Floor B → B-). MissingFeatures D-81 closed, **D-82 filed** (no-COLA income streams, the same defect — Steve chose to keep this release to the pension).
@@ -160,12 +164,12 @@ or a reason here (OPERATIONS §I).
 
 | Pool file | md5 | Repo path |
 |---|---|---|
-| `CHANGELOG.md` | `cee324b5c8301972d2253d8911aa65e8` | `CHANGELOG.md` |
-| `METHODOLOGY.md` | `5d82b2d4188df298b8d812b0943e4990` | `METHODOLOGY.md` |
-| `MissingFeatures.md` | `b010c0ba5aa25a93257d62f407f007cd` | `docs/MissingFeatures.md` |
+| `CHANGELOG.md` | `860417056ea7f8f76ab661eb5f3f0b8a` | `CHANGELOG.md` |
+| `METHODOLOGY.md` | `78ad28d614d597c1cd38ab6b02d1a2ac` | `METHODOLOGY.md` |
+| `MissingFeatures.md` | `0b45f2341f25ecf81ffb921e67c9878e` | `docs/MissingFeatures.md` |
 | `OPERATIONS.md` | `4bd40e0844c9c91e6de4e66c75f5c187` | `docs/OPERATIONS.md` — **rolled 2026-10-31 at the v6.40 ship:** §G's *fifth place* paragraph says `t45`'s §S gates are version comparisons, not lists, and why. *(Previously `7675168d93…`.)* Before that, **rolled 2026-10-27 at the v6.34 ship:** §C4's *An unedited Save & Apply* trap keeps only the as-of move (D-58 closed) and names the save's other normalisations. *(Previously `a127f4a4ff…`.)* Before that, **rolled 2026-10-27 at the v6.33 ship:** §I's *Annual data refreshes* row names the year-keyed tables (a new year's entry, nothing bumped by hand) and §C's OBBBA bullet says `TAX_CONSTANTS_YEAR` is read from `FED_TABLES`. *(Previously `0468ef1e62…`.)* Before that, **rolled 2026-09-09** at the run-folder ops package: §B gained the `mk_runfolder.sh` pointer, and §D gained **D1** (the named existence-only assertion class) and **D2** (the `t29` F-6a/F-6b defect pin). *(Previously `f33c2e0cfd…`.)* |
 | `README.md` | `2757b43ee6b39d0f34496c1cf639d688` | `README.md` |
-| `TESTING.md` | `986e1b183a6707461bffdef6c31b1f24` | `TESTING.md` |
+| `TESTING.md` | `5739b19b4ce92bef65d3b7788d59a82a` | `TESTING.md` |
 | `index.html` | `247816be583271d50cf13e0a02e18cdf` | `src/index.html` — the **Vite entry template**, **restored to the pool 2026-08-20** after being found absent (see the build-scaffold row below). ⚠ **Not the built app.** The published single-file `index.html` is repo-only output and never enters the pool; its md5 is in the Current build table and is different by construction |
 | `main.jsx` | `d9eca7b469a3fb7ec1c5325fd4bf8145` | `src/main.jsx` |
 | `package.json` | `9ee8d745bc9f32d6e8fa02e623603423` | `package.json` — The pinned toolchain, and a **build input** rather than a suite file — given a row 2026-08-23 for a measured reason: `npm i <pkg>` in a run folder rewrites it with resolved versions, so it drifts as a side effect of setting the folder up. That is why OPERATIONS §N3a installs jsdom with `--no-save`, and it is the drift `package_check`'s new G-1 caught on its first real use |
@@ -175,12 +179,14 @@ or a reason here (OPERATIONS §I).
 
 | Field | Value |
 |---|---|
-| Version | **v6.52** |
-| Source file in knowledge | — **not pooled**: repo history, commit `b2f22ff`, found by this md5 |
-| Source md5 | `13ca293d145ebde122924d3bb55b461b` |
-| Built `index.html` md5 | `3554dff99d59de7c453824919aadfa83` |
+| Version | **v6.53** |
+| Source file in knowledge | — **not pooled**: repo history, commit `3f228af`, found by this md5 |
+| Source md5 | `f6af99fa72e996679e35463c8da22ce5` |
+| Built `index.html` md5 | `458b660038915d2d9b40649a14623579` |
 
-> **Rolled 2026-12-19 at the v6.53 ship.** The pair is now **v6.52 prior / v6.53 current**; both tables rolled in one edit (K-7, which counts 653 − 1 = 652). Commit `b2f22ff` carries the v6.52 source (`mk_runfolder.sh` resolved it by md5 at this build; the v6.52 upload landed as seven commits, `5839a30` to `b2f22ff`, `3056f29` set the control script's executable bit, and the ops package of 2026-12-19 followed as `31ee4cc`..`dd19340`).
+> **Rolled 2026-12-20 at the v6.54 ship.** The pair is now **v6.53 prior / v6.54 current**; both tables rolled in one edit (K-7, which counts 654 − 1 = 653). Commit `3f228af` carries the v6.53 source (`mk_runfolder.sh` resolved it by md5 at this build; the v6.53 upload landed as seven commits, `82a707d` to `3f228af`, and `af3fb46` set the control script's executable bit).
+>
+> *(**Rolled 2026-12-19 at the v6.53 ship.** The pair is now **v6.52 prior / v6.53 current**; both tables rolled in one edit (K-7, which counts 653 − 1 = 652). Commit `b2f22ff` carries the v6.52 source (`mk_runfolder.sh` resolved it by md5 at this build; the v6.52 upload landed as seven commits, `5839a30` to `b2f22ff`, `3056f29` set the control script's executable bit, and the ops package of 2026-12-19 followed as `31ee4cc`..`dd19340`).)*
 >
 > **Rolled 2026-12-19 at the v6.52 ship.** The pair is now **v6.51 prior / v6.52 current**; both tables rolled in one edit (K-7, which counts 652 − 1 = 651). Commit `fd7f720` carries the v6.51 source (`mk_runfolder.sh` resolved it by md5 at this build; the v6.51 upload landed as seven commits ending `fd7f720`, `5df7aab` set the control script's executable bit, and the ops package of 2026-12-18 followed as `7bed193`..`63f36c1`).
 >
@@ -741,6 +747,22 @@ retired and superseded. They get no row because there is no file. Checked 2026-0
 committed tree, so the next sweep does not re-open them.
 
 ## Retirement list (delete-first; nothing replaces these)
+
+### At the v6.54 ship (2026-12-20) — DELETE THESE FIRST
+
+**Rotation:** delete `DangerClose-v6_53.jsx`; `DangerClose-v6_54.jsx` arrives. **Pool stays 16** documents. Count from the Projects listing (OPERATIONS §I, no-mount note).
+
+| Delete | Because |
+|---|---|
+| `DangerClose-v6_53.jsx` | **rotated out** — v6.53 is read from the repo's history (commit `3f228af`) |
+| `CHANGELOG.md` | replaced — the v6.54 entry |
+| `PROJECT_KNOWLEDGE_INDEX.md` | replaced — this edit; both build tables rolled; `METHODOLOGY.md`'s, `MissingFeatures.md`'s, `TESTING.md`'s and `CHANGELOG.md`'s rows rolled (CHANGELOG last) |
+| `UsabilityFlaws.md` | replaced — F-38 fixed (unrowed: covered by the clone-and-diff) |
+| `METHODOLOGY.md` | replaced — the ACA assumptions paragraph reworded (the two-person premium, the field's new label, D-83) |
+| `MissingFeatures.md` | replaced — D-83 filed (the comparator's family size after a first death) |
+| `TESTING.md` | replaced — the v6.54 per-suite line and Current-build line, v6.51's moved to the archive; `t117`'s and `dom_entry_v654.jsx`'s entries |
+
+**Arriving new:** `DangerClose-v6_54.jsx`. **Not changed, stays:** `OPERATIONS.md`, `FlawsToFix-v5_73-Phase2.md`, `ARCHITECTUREIssues.md`, `README.md`, the four scaffold files, `SCOPE_STANDING_AUDIT.md`. **Repo-only:** `src/DangerClose.jsx`, the built `index.html`, the suite (`qa/`), `docs/SCOPE_F38_ACA_FIELDS.md` (retired — FULFILLED) and the TESTING archive.
 
 ### At the v6.53 ship (2026-12-19) — DELETE THESE FIRST
 

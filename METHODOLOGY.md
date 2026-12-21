@@ -707,10 +707,12 @@ retirement and each spouse's 65th birthday.
 - **Assumptions:** benchmark premium is user-supplied (it varies ~3× by county and age and
   cannot be checked by the model); premiums grow at household inflation + 2 points (medical
   trend has historically outrun CPI — plain inflation would understate losses, the
-  anti-conservative direction); when one spouse has reached Medicare, half the household
-  premium is assumed (prorated by heads); a widowed survivor is assumed to be the younger
-  spouse (maximizing bridge exposure — conservative). Household size for FPL defaults to
-  the plan's household; users with marketplace dependents can override it.
+  anti-conservative direction); when one spouse has reached Medicare, half the two-person
+  premium is assumed (prorated by heads; from v6.54 My Data asks a couple for the two-person
+  figure); a widowed survivor is assumed to be the younger spouse (maximizing bridge
+  exposure — conservative). The family size for the poverty line (My Data's *People on your
+  tax return*) defaults to the plan's household; users with dependents can override it. It is
+  not reduced after a first death (MissingFeatures **D-83**).
 - **Not modeled, stated in-app:** below 100% FPL the model shows $0 and defers to Medicaid —
   **in both law scenarios (v5.32; through v5.31 the enhanced branch applied no floor at all and
   paid the full benchmark premium down to zero income)**. That $0 is a PLACEHOLDER for coverage

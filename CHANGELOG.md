@@ -1,5 +1,84 @@
 # Changelog
 
+## v6.54 — the ACA bridge fields say what to enter (F-38)
+
+**A presentation release: labels, help text, one notice and the Field Manual; no engine or stored-plan change.** Scoped in
+`docs/SCOPE_F38_ACA_FIELDS.md` (DF-1 to DF-3 (a); retired by this release, §8 the build record). Steve, 2026-12-20: *"OK, let's do F-38"*,
+then each decision as recommended. Built on v6.53 (source `f6af99fa…`).
+
+**What was wrong (v6.53).** My Data's ACA BRIDGE block asked for a *"Benchmark silver premium $/month"* and a *"Household size for FPL (0 =
+auto)"*. The Roth tab's strategy comparator, the only engine that reads them, takes the premium as the couple's two-person benchmark and
+prices half of it in any year one spouse is on Medicare, and takes the size as the family on the tax return (26 U.S.C. §36B(d)(1)).
+- **The labels said neither.** The help text said *"half the household premium is assumed — enter a blended figure if that misstates
+  yours"*, so a couple with one spouse already on Medicare would naturally enter the other's own premium, which the model then halved again.
+- **A married plan with size 1 was taken silently.**
+- **Direction, by reading the code:** the first understates the subsidy a conversion forfeits in bridge years (optimistic); the second depends
+  on income. The example (a two-person $1,600 and size 2) is not affected.
+
+**What changed.**
+- **The premium's label, by plan (DF-2):** *"Benchmark silver premium for the two of you, $/month"* on a couple's plan; *"Benchmark silver
+  premium $/month"* on a single's, as before.
+- **The size's label:** *"People on your tax return (0 = auto)"*.
+- **The help text, on a couple's plan:** enter the two-person figure even if one of you will be on Medicare during the bridge — in a year
+  when only one of you (or a survivor) is under 65 the model prices half of it; *People on your tax return* is 2 for a joint return, more
+  with dependents.
+- **A notice (DF-3)** under the size field on a married plan with 1 and a premium entered: *"A married couple can generally claim the premium tax credit only on a
+  joint return, which counts 2 people (more with dependents). 1 prices the poverty line for one person."* (§36B(c)(1)(C)). The 1 is kept.
+- **The Field Manual's** Roth section says the same in its *How to use it* and *What the model assumes* paragraphs.
+- **METHODOLOGY's ACA assumptions paragraph** is reworded to match (the two-person premium; the field's new label; D-83). The model is
+  unchanged, so there is no new section.
+- **The four version sites** read v6.54.
+
+**Measured.** Nothing moves on any figure: every module-level declaration but `MyDataEditor` and the Field Manual is identical to v6.53's
+(`t117` C-1); `MyDataEditor` is identical outside its ACA block, the save included (C-3); and the Field Manual is identical but for its two
+ACA sentences (C-2). **MC parity:** no intended difference.
+
+**Tests.**
+- **`t117_aca_fields.mjs` (new, both legs).** The v6.53 leg pins the old copy.
+  - **§A, the source by AST:** the two labels, the couple sentence by plan, the notice's condition (and that it sets nothing);
+    **extinction** — no *"enter a blended figure"*, *"household size for FPL"* or *"half the household premium"* (case-insensitive) in any
+    string of the source, the Field Manual included; the Field Manual's new sentences.
+  - **§B, My Data rendered:** the couple's copy on the example; the notice at size 1 (kept) and 1.4, not at 0, 1.5 or 2 (the save's
+    rounding), and not with the premium at 0; a single plan's label, no couple sentence and no notice at 1.
+  - **§C:** nothing else moved — the engines, `MyDataEditor` outside its ACA block (the save included) and the Field Manual.
+- **Registered.** `v654` by an AST registration (361 array entries, 366 gate extensions). By hand: `t1`'s and `t4`'s version maps, `t33`
+  PINS (values unchanged), `t93`'s prior map, `t45`/`t47`/`t48`. `runsuite.sh` lists `t117`; `qa-baseline/dom_entry_v654.jsx` is new.
+
+**Counts**, from the full suite run from the packaged copies:
+- **12,303 app checks across 116 app suites, 0 failed, 0 DIED**: 6,710 current-leg, 5,110 prior-leg (v6.53), 235 and 238 in the two attribution runs, MC parity 10/10 (no intended difference).
+- Tooling: `t21` 64, `domdiff` 32, `sets` 12 + 12. GRAND **12,423**, 0 failed.
+- Against v6.53, the current leg (−1):
+  - `t117` new (16; 6 on the v6.53 leg).
+  - `t116` 35 → 18: its §C and §D compare with v6.52's dump and module and run only where `dom_v652.cjs` and `v652.jsx` are in the folder; a v6.53 → v6.54 folder has neither (it prints its skips).
+  - Every other current-leg count is unchanged.
+- The prior leg's +20 is `t117`'s 6 and `t116`'s v6.53 leg (18, against 4 on v6.52's). Per-suite figures are on `TESTING.md`'s v6.54 line.
+
+**Controls.** `qa/tools/controls_v654_aca.py`, run on a copy of the run folder: **14 of 14 as expected** (C0 silent; K1–K13 each fired its
+named checks), files restored. They plant: each label back or the same on both plans; the couple sentence on a single plan; the notice's
+married test dropped, the notice dropped, overruling the input, firing at 2, firing with the feature off, rounding differently from the save;
+the blended-figure sentence back; the Field Manual's old sentence back; an engine change; a change to the save. A first run had K8 PARTIAL —
+its expected list named `C-2`, which holds only that nothing else moved and rightly stays green when an intended change is reverted; the
+expectation was corrected.
+
+**The review.** An agent that had not seen the build read the diff, `t117`, the controls and the documents (read-only, no suite). It found
+nothing must-fix: the JSX, the copy against the engine (when the model halves the figure, the default size) and the legal claims
+(§36B(c)(1)(C), §36B(d)(1)) were right, and the notice's rounding matches the save's for every input it tried. Taken, before the final run:
+- `t117` C-3 — C-1 could not see a change to the save, which sits inside `MyDataEditor`;
+- B-3 checks that each value lands, with 1.4 and 1.5 pinning the notice's rounding;
+- METHODOLOGY's ACA paragraph reworded (it still said *"half the household premium"* and named the old field);
+- the notice only with the feature on; the couple sentence names both halving cases and the field's new label;
+- the extinction patterns case-insensitive and broader; four more controls; two quotes of the engine's line made exact.
+
+**Filed, not changed:** MissingFeatures **D-83** — the comparator keeps the two-person family size for the poverty line in the years after a
+first death, when the survivor files alone (optimistic; reaches only a plan whose first death falls in the bridge).
+
+**Disclosed, not changed.**
+- **The half rule is the model's simplification:** a one-person benchmark is not exactly half a two-person one (premiums are rated by age).
+- **A per-person premium field** (DF-1 (b)) would change the stored plan; not built.
+- **Ask AI's context** states the premium and size as entered.
+
+**Provenance.** Source `93e1e63cfceadeb92fc69760128ce74d` · built `index.html` `009ce516d918864ba165ccb852b7ed76` (vite 5.4.21, `npm ci`) · `smoke_built` 22 of 22 on the packaged page.
+
 ## v6.53 — income streams without a COLA in today's dollars (D-82)
 
 **A modelling change to displayed figures on two tabs; no engine changes.** Scoped in `docs/SCOPE_D82_STREAMS_TODAYS_DOLLARS.md`
