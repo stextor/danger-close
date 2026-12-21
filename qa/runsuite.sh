@@ -551,6 +551,12 @@ tally "t116-$CUR"   node t116_streams_todays_dollars.mjs "$CUR"
 # v6.53 leg pins the old copy. T117_SECTIONS is the controls' only.
 tally "t117-$PRIOR" node t117_aca_fields.mjs "$PRIOR"
 tally "t117-$CUR"   node t117_aca_fields.mjs "$CUR"
+# t118 (v6.55) — the survivor's ACA family size (D-83): the source by AST (the helper; no ACA call in runRothStrategies passes the entered
+# size; the comment), the engine on a couple whose first death falls in the bridge (the survivor's years read one fewer, the death year the
+# entered size), and (where app_v654.mjs and v654.jsx are in the folder) every other plan and declaration identical to v6.54's, the
+# bridge-death plan as the scope measured. Both legs — the v6.54 leg pins the defect. T118_SECTIONS is the controls' only.
+tally "t118-$PRIOR" node t118_aca_survivor_family.mjs "$PRIOR"
+tally "t118-$CUR"   node t118_aca_survivor_family.mjs "$CUR"
 echo "== TOOLING (not counted in APP TOTAL) =="
 tally "t21" node t21_tools.mjs
 tally "domdiff" node domdiff_withdrawal.mjs "$PRIOR" "$CUR"
