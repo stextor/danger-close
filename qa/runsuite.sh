@@ -545,6 +545,12 @@ tally "t115-$CUR"   node t115_pension_todays_dollars.mjs "$CUR"
 # T116_SECTIONS is the controls' only.
 tally "t116-$PRIOR" node t116_streams_todays_dollars.mjs "$PRIOR"
 tally "t116-$CUR"   node t116_streams_todays_dollars.mjs "$CUR"
+# t117 (v6.54) — the ACA bridge fields say what to enter (F-38): the source by AST (the labels by plan, the couple sentence, the notice's
+# condition; no "blended figure" or "Household size for FPL" anywhere), My Data rendered (a couple, size 1 and 2, a single plan), and (where
+# v653.jsx is in the folder) every other declaration and the Field Manual but its two ACA sentences identical to v6.53's. Both legs — the
+# v6.53 leg pins the old copy. T117_SECTIONS is the controls' only.
+tally "t117-$PRIOR" node t117_aca_fields.mjs "$PRIOR"
+tally "t117-$CUR"   node t117_aca_fields.mjs "$CUR"
 echo "== TOOLING (not counted in APP TOTAL) =="
 tally "t21" node t21_tools.mjs
 tally "domdiff" node domdiff_withdrawal.mjs "$PRIOR" "$CUR"
