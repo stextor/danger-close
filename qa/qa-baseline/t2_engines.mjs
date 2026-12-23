@@ -124,6 +124,9 @@ if (MODE === "compare") {
     // Monte Carlo keys, `ssTable`, `stateTax` and `inflation` (D-65 and D-44 change nothing on a plan with a blank field and no row before
     // retirement, which is every fingerprint household).
     "v634→v635": ["roth", "rothAca", "rothOther"],
+    // v6.57 (the 2027 state refresh): Georgia's exclusion is $70,000 a person from tax year 2027 (HB 463) and the `stateTax` fingerprint is a
+    // Georgia call, so it MUST move: ($260,000 − 2 × $70,000 − $30,000) × 4.99 % = $4,491, from $4,990. The nine other keys must not.
+    "v656→v657": ["stateTax"],
     // v6.43 (D-64 — docs/SCOPE_D64_D70_V643.md): Engine D opens with the planned contributions, so its draws — and the ordinary share of each
     // — change on any plan still contributing, and both Monte Carlo engines pay the Taxes tab's tax built on those draws (v6.20's schedule).
     // So `mc`, `extMC` and `stress` MUST move (MEASURED at the prototype run and the build: the 6-year engine's p10 $1,320,288.82 →
