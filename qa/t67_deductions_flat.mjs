@@ -15,13 +15,14 @@
 //            the fourteen equal an independent implementation (qa/d30_ref.mjs, D30F) on the calculator's own measures, every other row v6.02's
 //          E the display: My Data's model line, the AI context line, the Field Manual's state-tax sentences — each held to its code fact
 // BOTH LEGS: the v602 leg pins the absence of all of it. Run: node t67_deductions_flat.mjs <tag>
+import { hold2026 } from "./state_rows_2026.mjs";   // v6.57: the hand figures are 2026 law; the shipped rows are held by t120
 import { window } from "./env_dom.mjs";
 import { createRequire } from "module";
 import { existsSync, readFileSync } from "fs";
 import { d30Tax, D30_STATES, D30_FLAT_STATES } from "./d30_ref.mjs";
 const require = createRequire(import.meta.url);
 const VER = process.argv[2] || "";
-const KNOWN_VERSIONS = ["v602", "v603", "v604", "v605", "v606", "v607", "v608", "v609", "v610", "v611", "v612", "v613", "v614", "v615", "v616", "v617", "v618", "v619", "v620", "v621", "v622", "v623", "v624", "v625", "v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656"];
+const KNOWN_VERSIONS = ["v602", "v603", "v604", "v605", "v606", "v607", "v608", "v609", "v610", "v611", "v612", "v613", "v614", "v615", "v616", "v617", "v618", "v619", "v620", "v621", "v622", "v623", "v624", "v625", "v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657"];
 let pass = 0, fail = 0;
 const CK = (n, ok, d = "") => { if (ok) { pass++; console.log(`  ✓ ${n}`); } else { fail++; console.log(`  ✗ ${n}${d !== "" ? " — " + String(d).slice(0, 300) : ""}`); } };
 const EQ = (n, got, want, tol = 0.005) => CK(n, typeof got === "number" && Math.abs(got - want) <= tol, `got ${got}, want ${want}`);
@@ -31,7 +32,7 @@ if (!KNOWN_VERSIONS.includes(VER)) { CK(`0-0 version tag ${JSON.stringify(VER)} 
 const B2 = VER !== "v602";   // a version on which batch 2 is present
 // v6.04 (D-31, t68): nine rows gain a component (a federal-income-tax deduction or the federal senior deduction), appended last; this suite
 // keeps to its own components (`own` drops them) and t68 holds the new ones and the notes' new wording. A version LIST.
-const D31L = ["v604", "v605", "v606", "v607", "v608", "v609", "v610", "v611", "v612", "v613", "v614", "v615", "v616", "v617", "v618", "v619", "v620", "v621", "v622", "v623", "v624", "v625", "v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656"].includes(VER);
+const D31L = ["v604", "v605", "v606", "v607", "v608", "v609", "v610", "v611", "v612", "v613", "v614", "v615", "v616", "v617", "v618", "v619", "v620", "v621", "v622", "v623", "v624", "v625", "v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657"].includes(VER);
 const own = l => (l || []).filter(x => !(D31L && (x.of !== undefined || x.years !== undefined)));
 const PREFIX = "dc:";
 window.storage = {
@@ -43,7 +44,7 @@ window.storage = {
 console.error = () => {}; console.warn = () => {};
 require(`./dom_${VER}.cjs`);
 const React = require("react");
-const g = window.__g, SR = g.STATE_RULES(), ST = g.stateTaxAnnual;
+const g = window.__g, SR = hold2026(g.STATE_RULES(), VER), ST = g.stateTaxAnnual;
 const sj = (a, b) => ({ single: a, joint: b });
 const FLAT = ["AZ", "CO", "GA", "IA", "ID", "IL", "IN", "KY", "LA", "MA", "MI", "NC", "OH", "PA", "UT"];
 
@@ -291,7 +292,7 @@ const body = () => window.document.body;
 }
 if (B2) {
   CK("E-5 the AI context's state line says \"N% flat, after its deductions and exemptions\" for a flat row carrying them (source)",
-     src.includes('`${num(stateTax)}% flat${stateCode && STATE_RULES[stateCode] && STATE_RULES[stateCode].deduct ? ", after its deductions and exemptions" : ""}`'));
+     src.includes((+VER.slice(1) >= 657 ? '`${stateCode && STATE_RULES[stateCode] ? +(STATE_RULES[stateCode].rate * 100).toFixed(3) : num(stateTax)}% flat${stateCode' : '`${num(stateTax)}% flat${stateCode') + ' && STATE_RULES[stateCode] && STATE_RULES[stateCode].deduct ? ", after its deductions and exemptions" : ""}`'));
   const flatTaking = FLAT.filter(c => SR[c].deduct), noneFlat = FLAT.filter(c => !SR[c].deduct);
   CK(`E-6 the Taxes entry: the fourteen flat-rate states with deductions take them, Pennsylvania's law has none, and what is not taken is named — and the code agrees (${flatTaking.length} flat rows carry \`deduct\`, ${noneFlat.join(",")} none)`,
      DOCS.includes(D31L ? "and from v6.03 the fourteen flat-rate states with them do too (Pennsylvania's law has none; Ohio's retirement income and joint filing credits and Utah's retirement credit are not taken);"   // v6.04: the senior deduction is taken (t68 E-4)
@@ -299,7 +300,7 @@ if (B2) {
      && flatTaking.length === 14 && noneFlat.join(",") === "PA");
   CK("E-7 the methodology entry: the flat-rate states take theirs too (Pennsylvania's law has none)", DOCS.includes("from v6.03 the flat-rate states take theirs too (Pennsylvania's law has none), and no state's itemized deductions are modelled (conservative)."));
   CK("E-8 the state-tax sentence names Idaho's zero band and Ohio's own schedule — and only they of the flat-rate states carry a schedule",
-     DOCS.includes("the flat-rate states keep their one rate, with Idaho's zero band and Ohio's own schedule from v6.03)") && FLAT.filter(c => SR[c].brackets).join(",") === "ID,OH");
+     DOCS.includes("the flat-rate states keep their one rate, with Idaho's zero band and Ohio's own schedule from v6.03" + (+VER.slice(1) >= 657 ? "; Colorado left the flat-rate group for 2027 and is on its own schedule from v6.57)" : ")")) && FLAT.filter(c => SR[c].brackets).join(",") === "ID,OH");
   CK("E-9 the old claims are gone: \"the flat-rate states take none yet\"", !/flat-rate states take none yet/.test(DOCS));
 } else CK("E-5 PIN v6.02: the Field Manual says the flat-rate states take none yet", /the flat-rate states take none yet/.test(DOCS));
 done();

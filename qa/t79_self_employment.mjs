@@ -31,13 +31,13 @@ console.error = () => {}; console.warn = () => {};
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const VER = process.argv[2] || "v616";
-const KNOWN_VERSIONS = ["v615", "v616", "v617", "v618", "v619", "v620", "v621", "v622", "v623", "v624", "v625", "v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656"];
+const KNOWN_VERSIONS = ["v615", "v616", "v617", "v618", "v619", "v620", "v621", "v622", "v623", "v624", "v625", "v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657"];
 if (!KNOWN_VERSIONS.includes(VER)) {
   console.log(`\n  ✗ FATAL: version tag "${VER}" is not registered in this suite.`);
   console.log("    Registered: " + KNOWN_VERSIONS.join(", "));
   process.exit(1);
 }
-const POST = ["v616", "v617", "v618", "v619", "v620", "v621", "v622", "v623", "v624", "v625", "v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656"].includes(VER);   // an array, so the next registration widens it
+const POST = ["v616", "v617", "v618", "v619", "v620", "v621", "v622", "v623", "v624", "v625", "v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657"].includes(VER);   // an array, so the next registration widens it
 // The differential's pair — two constants, NOT `VER === "v616"`, so the registrar cannot widen it (t76 records why).
 const D_PRIOR = "v615", D_CUR = "v616";
 const require = createRequire(import.meta.url);
@@ -47,7 +47,7 @@ const { __g: g } = M;
 // wage index; the model now projects it at the plan's inflation (CPI-U as the proxy — DU-3 (a), disclosed as slightly optimistic, since wages
 // historically outrun prices), not a flat 2%. WBR is that rate: Σ prob × inflation over this module's SCENARIOS table (units_v630.mjs) on the
 // v6.30 leg, 2% on every earlier one. The §3101(b)(2) 0.9% thresholds are statutory and unindexed on every leg.
-const WBR = ["v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656"].includes(VER) ? Object.values(g.SCENARIOS()).reduce((t, sc) => t + sc.prob * sc.inflation, 0) : 0.02;   // an array, so register_tag2 widens it
+const WBR = ["v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657"].includes(VER) ? Object.values(g.SCENARIOS()).reduce((t, sc) => t + sc.prob * sc.inflation, 0) : 0.02;   // an array, so register_tag2 widens it
 const SRC = readFileSync(join(HERE, "..", `${VER}.jsx`), "utf8");
 const { Parser } = require("acorn"); const jsx = require("acorn-jsx"); const walk = require("acorn-walk");
 const JP = Parser.extend(jsx());
@@ -183,14 +183,14 @@ console.log("  B — one rule, in one place (AST)");
     Literal(n, anc) {
       if (typeof n.value !== "number") return;
       // HISTORICAL_RETURNS holds annual market returns (data, not rates): 0.029 and 0.124 occur there as returns (measured: 6 sites).
-      if ([0.124, 0.029, 0.153, 0.9235].includes(n.value) && !anc.some(a => a.type === "VariableDeclarator" && a.id && a.id.name === "HISTORICAL_RETURNS"))
+      if ([0.124, 0.029, 0.153, 0.9235].includes(n.value) && !anc.some(a => a.type === "VariableDeclarator" && a.id && (a.id.name === "HISTORICAL_RETURNS" || a.id.name === "STATE_RULES")))
         lits.push(`${n.value}@L${n.loc.start.line}`);
       if (n.value === 400 && ["payrollTax", "workEarners"].includes(fnOf(anc))) floorLits.push(`L${n.loc.start.line}`);
     } }, W);
   T(POST ? "B-1: `payrollTax` is still called at exactly three sites — Engine A twice and Engine B once (the self-employment rule added no caller)"
          : "B-1 (prior leg): `payrollTax` is called at the three payroll sites (v6.14)",
     calls.length === 3 && calls.filter(c => c === "computeTaxPlan").length === 1, `${calls.length}: ${calls.join(", ")}`);
-  T("B-2 [EXTINCTION]: no 0.124, 0.029, 0.153 or 0.9235 literal anywhere outside the historical-returns table — every self-employment rate is derived from the payroll constants",
+  T("B-2 [EXTINCTION]: no 0.124, 0.029, 0.153 or 0.9235 literal anywhere outside the historical-returns table and the state table (Indiana's 2027 rate is 2.9 %) — every self-employment rate is derived from the payroll constants",
     lits.length === 0, lits.join(", "));
   T(POST ? "B-3: the $400 floor is read from TAX_CONSTS.SE_MIN_NET inside `payrollTax`, and no 400 literal appears in `payrollTax` or `workEarners`"
          : `B-3 ${KD}: there is no self-employment floor — SE_MIN_NET is read nowhere`,

@@ -15,13 +15,14 @@
 //          E the engines: Engine B passes the year, its federal tax and NIIT and its realized gains (its state tax equals the calculator on its own
 //            row's arguments), and its state senior deduction equals the federal bonus on the same MAGI; the three call sites by AST; the Field Manual
 // BOTH LEGS: the v603 leg pins the absence of all of it. Run: node t68_fed_deductions.mjs <tag>
+import { hold2026 } from "./state_rows_2026.mjs";   // v6.57: the hand figures are 2026 law; the shipped rows are held by t120
 import { window } from "./env_dom.mjs";
 import { createRequire } from "module";
 import { existsSync, readFileSync } from "fs";
 import { d30Tax } from "./d30_ref.mjs";
 const require = createRequire(import.meta.url);
 const VER = process.argv[2] || "";
-const KNOWN_VERSIONS = ["v603", "v604", "v605", "v606", "v607", "v608", "v609", "v610", "v611", "v612", "v613", "v614", "v615", "v616", "v617", "v618", "v619", "v620", "v621", "v622", "v623", "v624", "v625", "v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656"];
+const KNOWN_VERSIONS = ["v603", "v604", "v605", "v606", "v607", "v608", "v609", "v610", "v611", "v612", "v613", "v614", "v615", "v616", "v617", "v618", "v619", "v620", "v621", "v622", "v623", "v624", "v625", "v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657"];
 let pass = 0, fail = 0;
 const CK = (n, ok, d = "") => { if (ok) { pass++; console.log(`  ✓ ${n}`); } else { fail++; console.log(`  ✗ ${n}${d !== "" ? " — " + String(d).slice(0, 300) : ""}`); } };
 const EQ = (n, got, want, tol = 0.005) => CK(n, typeof got === "number" && Math.abs(got - want) <= tol, `got ${got}, want ${want}`);
@@ -38,7 +39,7 @@ window.storage = {
 };
 console.error = () => {}; console.warn = () => {};
 require(`./dom_${VER}.cjs`);
-const g = window.__g, SR = g.STATE_RULES(), ST = g.stateTaxAnnual, OB = g.OBBBA_CONSTS();
+const g = window.__g, SR = hold2026(g.STATE_RULES(), VER), ST = g.stateTaxAnnual, OB = g.OBBBA_CONSTS();
 const sj = (a, b) => ({ single: a, joint: b });
 const NINE = ["AL", "MO", "OR", "MT", "ND", "CO", "IA", "ID", "AZ"], SIX = ["MT", "ND", "CO", "IA", "ID", "AZ"], FT3 = ["AL", "MO", "OR"];
 

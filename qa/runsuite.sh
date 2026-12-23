@@ -563,6 +563,11 @@ tally "t118-$CUR"   node t118_aca_survivor_family.mjs "$CUR"
 # and every other tab identical to v6.55's. Both legs — the v6.55 leg pins the defect. T119_SECTIONS is the controls' only.
 tally "t119-$PRIOR" node t119_income_phases.mjs "$PRIOR"
 tally "t119-$CUR"   node t119_income_phases.mjs "$CUR"
+# t120 (v6.57) — the 2027 state tax refresh (D-18): THE suite that holds the shipped state figures. Every changed figure typed from the state's own
+# document, an independent calculator for the 25 changed states, hand cases each side of each new line, the notes, and every other declaration the
+# same program as v6.56's. t34 to t68 run on the frozen 2026 rows (state_rows_2026.mjs) from here. T120_SECTIONS is the controls' only.
+tally "t120-$PRIOR" node t120_state_2027.mjs "$PRIOR"
+tally "t120-$CUR"   node t120_state_2027.mjs "$CUR"
 echo "== TOOLING (not counted in APP TOTAL) =="
 tally "t21" node t21_tools.mjs
 tally "domdiff" node domdiff_withdrawal.mjs "$PRIOR" "$CUR"

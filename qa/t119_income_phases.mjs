@@ -31,13 +31,13 @@ console.error = () => {}; console.warn = () => {};
 const HERE = dirname(fileURLToPath(import.meta.url));
 const VER = process.argv[2] || "v656";
 const DUMP = process.argv[3] === "--dumpdom";
-const KNOWN_VERSIONS = ["v655", "v656"];
+const KNOWN_VERSIONS = ["v655", "v656", "v657"];
 if (!KNOWN_VERSIONS.includes(VER)) {
   console.log(`\n  ✗ FATAL: version tag "${VER}" is not registered in this suite.`);
   console.log("    Registered: " + KNOWN_VERSIONS.join(", "));
   process.exit(1);
 }
-const POST = ["v656"].includes(VER);   // an array, so the next registration widens it
+const POST = ["v656", "v657"].includes(VER);   // an array, so the next registration widens it
 const C_PRIOR = "v655";                // §B/§C's prior leg — a constant, so the registrar cannot widen it
 const KD = `[KNOWN DEFECT 2026-12-21, D-84 — flips at v6.56]`;
 const require = createRequire(import.meta.url);
@@ -196,7 +196,7 @@ if (!ON("B")) SKIP("B"); else {
     if (prior) T("B-2 the example's Income tab reads exactly as v6.55's", normVer(ex.tabs.income) === normVer(prior.example.tabs.income) && ex.tabs.income.length > 500);
     // the plan's two spending levels, read from v6.55's cards (its first card is always pre-Medicare and its last full; the change does not
     // touch either level) — or from the example's when the prior leg is absent
-    const levels = nm => { const o = prior ? cardsOf(prior[nm].tabs.income) : null; return o && o.length ? [o[0].exp, o[o.length - 1].exp] : [early.exp, last.exp]; };
+    const levels = nm => { const o = prior ? cardsOf(prior[nm].tabs.income) : null; return o && o.length ? [o[0].exp, o[o.length - 1].exp] : nm === "single70" ? [early.exp, early.exp] : [early.exp, last.exp]; };   // no v6.55 page in the folder (any later pair): the example's levels. A single's spending does not step down at Medicare on this plan: v6.55's two cards both read $8,170 (found at the v6.57 build)
     const STREAM = { a70rent: 1200 };   // a COLA'd stream is in today's dollars at its amount
     // the periods by hand, from the plan's dates (spouse A born Jan 1964, spouse B Jan 1966 unless stated; Medicare the month of the 65th
     // birthday; a claim at an age in the birthday month; retiring January 2029)
