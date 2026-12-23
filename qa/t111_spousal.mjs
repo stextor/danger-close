@@ -38,13 +38,13 @@ console.error = () => {}; console.warn = () => {};
 const HERE = dirname(fileURLToPath(import.meta.url));
 const VER = process.argv[2] || "v647";
 const DUMP = process.argv[3] === "--dumpdom";
-const KNOWN_VERSIONS = ["v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655"];
+const KNOWN_VERSIONS = ["v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656"];
 if (!KNOWN_VERSIONS.includes(VER)) {
   console.log(`\n  ✗ FATAL: version tag "${VER}" is not registered in this suite.`);
   console.log("    Registered: " + KNOWN_VERSIONS.join(", "));
   process.exit(1);
 }
-const POST = ["v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655"].includes(VER);   // an array, so the next registration widens it
+const POST = ["v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656"].includes(VER);   // an array, so the next registration widens it
 const C_PRIOR = "v646";                // §D's prior leg — a constant, so the registrar cannot widen it
 const KD = "[KNOWN DEFECT 2026-11-05, D-77 — flips at v6.47]";
 const require = createRequire(import.meta.url);
@@ -397,7 +397,7 @@ if (!ON("F")) SKIP("F/G"); else if (POST) {
   // v6.52 (D-81, docs/SCOPE_D81_PENSION_TODAYS_DOLLARS.md): the $400 pension in today's dollars in the year each figure describes, at the rendered
   // app's BULL-LEANING inflation (2.535%; as-of 2026), by hand: every check started (2031) $400 ÷ 1.02535⁵ = $353; the payments' end (2034)
   // $400 ÷ 1.02535⁸ = $327. Through v6.51 every figure here counted the $400 at face.
-  const D81 = ["v652", "v653", "v654", "v655"].includes(VER);   // an array, so the next registration widens it
+  const D81 = ["v652", "v653", "v654", "v655", "v656"].includes(VER);   // an array, so the next registration widens it
   const P31 = D81 ? 353 : 400, P34 = D81 ? 327 : 400, fm = n => n.toLocaleString("en-US");
   T("F-1 noSSB: B's card carries the line \"+ $1,386/mo spousal benefit on Spouse A's record from Jan 2031 (when Spouse A files) │ total $1,386/mo\"",
     /SPOUSE B SS @ AGE 63 \$ ?0 ?\/mo[^|]*?\+ \$ ?1,386 ?\/mo spousal benefit on Spouse A ?'s record from Jan 2031 \(when Spouse A files\) │ total \$ ?1,386 ?\/mo/.test(ss));

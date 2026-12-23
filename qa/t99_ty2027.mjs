@@ -38,13 +38,13 @@ console.error = () => {}; console.warn = () => {};
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const VER = process.argv[2] || "v649";
-const KNOWN_VERSIONS = ["v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655"];
+const KNOWN_VERSIONS = ["v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656"];
 if (!KNOWN_VERSIONS.includes(VER)) {
   console.log(`\n  ✗ FATAL: version tag "${VER}" is not registered in this suite.`);
   console.log("    Registered: " + KNOWN_VERSIONS.join(", "));
   process.exit(1);
 }
-const POST = ["v649", "v650", "v651", "v652", "v653", "v654", "v655"].includes(VER);   // an array, so the next registration widens it
+const POST = ["v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656"].includes(VER);   // an array, so the next registration widens it
 const PRE = "[v6.48: no 2027 table held — 2027 indexed from 2026]";
 const require = createRequire(import.meta.url);
 const clone = o => JSON.parse(JSON.stringify(o));
