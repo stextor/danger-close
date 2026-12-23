@@ -147,7 +147,7 @@ future law is "current law, inflated."
 ## 6. State tax module (v5.5)
 
 Replaces the former single flat rate with a **51-jurisdiction rules table** (50 states + DC),
-2026 vintage. Per state: an *effective flat approximation* of the (often progressive) schedule
+2026 vintage *(refreshed for 2027 at v6.57, § State income tax for 2027 below; the figures in this section are v5.5's and later corrections')*. Per state: an *effective flat approximation* of the (often progressive) schedule
 for a typical retiree — *from v6.00 ten states, and from v6.01 every progressive state (27), are taxed on their own bracket schedules instead (§ v6.00 and § v6.01 below); the fifteen flat-rate states keep their one rate, Idaho with its zero band and Ohio on its own 2026 schedule from v6.03 (§ v6.03 below)*; Social Security treatment (43 jurisdictions none; the eight partial states
 — CO, CT, MN, MT, NM, RI, UT, VT — approximated as taxing half the federally-taxable portion,
 since their income thresholds exempt most retirees; WV's phase-out completed for 2026);
@@ -4252,3 +4252,72 @@ The steady-state draw is unchanged on every plan.
   that is not the household's last Medicare month (older than this release).
 - **Other tabs' summaries** were not found to overlap and are not changed.
 
+## State income tax for 2027 (v6.57)
+
+`docs/SCOPE_D18_STATE_REFRESH_2027.md`, DR-1 (b), DR-2 to DR-5 (a) (Steve, 2026-12-23, each as recommended). MissingFeatures **D-18**, the 2027
+refresh. Figures, and how a saved plan's state rate is shown: no engine's
+arithmetic changed, and the state calculator is the same code.
+
+**What was done (DR-3).** Every jurisdiction with an income tax (42) was checked for 2027 against its own documents. Twenty-five rows have newer
+figures. Twenty have figures or rates for 2027; five (Arizona, California, Louisiana, Oregon, Vermont) moved to 2026's, the latest those states
+have published. A figure whose 2027 value is not published keeps its last published year, shown in My Data. The documents are named in each row's
+note and in the scope.
+
+**One set of figures per state (DR-2).** The table holds one row per state and uses it in every year of a plan, as before. State tax for 2026 itself
+therefore reads a little low where a state's tax fell for 2027, and high in
+Colorado above $500,000 of taxable income (a couple's $750,000 conversion in 2026: $39,316 against $32,296 under 2026's law). No threshold grows with inflation, which overstates state tax later in a plan.
+
+**Rates and schedules.** Lower rates: Nebraska (top 3.99%), North Carolina (3.49%), Mississippi (3.75%), Montana (top 5.4%), Indiana (2.90%),
+New York (the five lowest rates, 0.1 point each, and the flat rates its recapture moves toward, 5.8% single / 5.3% joint). New schedules or
+thresholds: California (2026), Hawaii (Act 24 of 2026), Maine, Minnesota, Missouri, Montana, Nebraska, Rhode Island. Colorado is below.
+
+**Reliefs.** Georgia excludes $70,000 a person at 65. Michigan's retirement cap is $67,610 / $135,220 (2026). Minnesota taxes no Social Security to
+$114,370 joint / $89,210 single. Rhode Island's income lines are $138,100 / $110,500, and from 2027 its Social Security relief has **no age test**
+(H 7127, Article 6 §5); the age test on its $50,000 pension exclusion stays. The states that start from the federal standard deduction (Colorado, Iowa,
+Missouri, Montana, New Mexico, North Dakota) take 2027's; thirteen others' own deductions, exemptions or credits rose.
+
+**Colorado (DR-1 (b)).** Amendment 87 (3 November 2026) replaces the flat 4.4% from 2027 with 3.7% to $25,000, 4.2% to $100,000, 4.4% to $500,000, 7.4%
+to $750,000, 7.9% to $1,000,000 and 8.4% above. A suit to void it was filed on 19 November 2026. Until it is decided the model charges 4.4% to
+$500,000 and the higher rates above. That is never less than either outcome would charge, and at most $325 a year more than the amendment.
+
+**Virginia (DR-5 (a)).** The larger standard deduction ($9,200 single / $18,400 joint for 2027, a little more in 2028 and 2029, held at 2027's) is in law through 2029; from 2030 it is $3,000 / $6,000. The row now
+carries the two parts, the larger one ending with 2029. v6.02 to v6.56 ran the larger amount in every year without saying so, which
+**understated** Virginia tax in later years (by about $661 a year on a couple, at 5.75%).
+
+**Measured** (one year, joint; the change from v6.56; IRA money split evenly, Social Security $40,000 of which $34,000 is federally taxable, and in the
+third column $30,000 of which $25,500):
+
+| State | 67/67, $80,000 | 67/67, $200,000 | 63/63, $60,000 | 63/63, $750,000 conversion |
+|---|---|---|---|---|
+| California | −$79 | −$298 | −$25 | −$278 |
+| Colorado | −$48 | −$48 | −$44 | **+$7,020** |
+| Georgia | $0 | −$499 | $0 | $0 |
+| Hawaii | −$641 | −$1,121 | −$507 | −$1,703 |
+| Maine | $0 | −$164 | −$122 | −$32 |
+| Michigan | $0 | −$163 | $0 | −$163 |
+| Minnesota | −$254 | −$168 | −$54 | −$328 |
+| Montana | −$52 | −$530 | −$47 | −$1,856 |
+| Nebraska | −$97 | −$769 | −$30 | −$3,864 |
+| New York | −$24 | −$144 | −$44 | $0 |
+| North Carolina | −$272 | −$872 | −$173 | −$3,623 |
+| Rhode Island | −$39 | −$165 | **−$996** | −$102 |
+| Virginia, to 2029 | −$52 | −$52 | −$52 | −$52 |
+| Virginia, from 2030 | **+$661** | **+$661** | **+$661** | **+$661** |
+
+Indiana falls by $29 to $374, and Arizona, Iowa, Illinois, Kentucky, Louisiana, Mississippi, Missouri, New Mexico, North Dakota, Oregon and Vermont by
+$59 or less on these four. Only Colorado above $500,000 of taxable income and Virginia from 2030 rise.
+
+**Disclosed, not changed.**
+- **Georgia's** further rate cut and larger deduction for 2027 depend on a state revenue test whose result was not found: 4.99% and $15,000 / $30,000 stay.
+- **Maine's** 2027 schedule does not print where its deduction and exemption start to phase out; 2026's lines are held. **California's** credit phase-out
+  start is 2025's, and **D.C.'s** addition at 65 is 2025's.
+- **Arizona's** 2026 deduction is the amount its statute's indexing gives (the federal one), not read on the department's page.
+- **Idaho, Utah, Arkansas, Maryland and Ohio** keep some 2025 figures, and **Maine** the income lines ($125,000 / $250,000) of its pension deduction. **South Carolina** sets its rate by 15 February.
+- Two changes reported elsewhere are **not** law and were not built: an end to Connecticut's tax on Social Security in 2027, and a larger Alabama exemption at 65.
+
+**A saved plan's rate.** A plan stores its state's rate beside the state. The tax never read it, but the Taxes tab's footnote, My Data's rate box and the Ask AI
+context did, so a plan saved before a refresh named last year's rate. From v6.57 they read the state's row. No figure moves.
+
+**Tests.** `t120` holds the shipped figures: each typed from its document, an independent calculator for the 25 states, and hand cases on each side
+of the new lines. The older state suites (`t10`'s state cases, `t34` to `t68`) are worked from 2026 law; they now run on v6.56's rows, frozen in
+`qa/state_rows_2026.mjs`, and check the calculator's rules.

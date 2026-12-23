@@ -1,5 +1,74 @@
 # Changelog
 
+## v6.57 — state income tax for 2027 (D-18)
+
+**A figures release.** Scoped in `docs/SCOPE_D18_STATE_REFRESH_2027.md` (DR-1 (b), DR-2 to DR-5 (a); retired by this release, §7 the build record).
+Steve, 2026-12-23: each decision as recommended. Built on v6.56 (source `052ae72f…`). No engine's arithmetic changed.
+
+**What changed.** Every state with an income tax was checked for 2027 (42 jurisdictions). Twenty-five rows have newer figures: twenty for 2027, five
+(Arizona, California, Louisiana, Oregon, Vermont) for 2026, the latest published.
+- **Lower rates:** Nebraska (top 3.99%), North Carolina (3.49%), Mississippi (3.75%), Montana (top 5.4%), Indiana (2.90%), New York (its five lowest).
+- **New schedules or thresholds:** California, Hawaii, Maine, Minnesota, Missouri, Montana, Nebraska, Rhode Island.
+- **Georgia** excludes $70,000 a person at 65 (was $65,000). **Michigan's** cap is $67,610 / $135,220.
+- **Rhode Island** no longer requires full retirement age to leave Social Security untaxed; its income limit stays.
+- **Colorado's** voters replaced the flat 4.4% from 2027 (Amendment 87), and a suit to void it is open. The model charges 4.4% to $500,000 and the new,
+  higher rates above: never less than either outcome, at most $325 a year more than the amendment.
+- **Virginia's** deduction follows the law: $9,200 / $18,400 through 2029, then $3,000 / $6,000.
+- **Deductions, exemptions and credits** rose in most of the rest; the states that start from the federal deduction take 2027's.
+- **A saved plan names its state's current rate.** The Taxes tab, My Data's rate box and the Ask AI context showed the rate saved with the plan. The tax
+  itself always came from the state's row.
+- **Copy:** each row's note and dates, a Field Manual §13 note and three sentences, METHODOLOGY's new section. The four version sites read v6.57.
+
+**Corrected.** ⚠ v6.02 to v6.56 ran Virginia's larger deduction in every year, which **understated** Virginia tax after its end date, by about $661 a
+year for a couple; it was not disclosed.
+
+**Measured** (one year, joint, against v6.56; METHODOLOGY has the table): a couple of 67 with $200,000 of IRA income and Social Security pays $872 less
+in North Carolina, $769 less in Nebraska, $499 less in Georgia, $1,121 less in Hawaii; a couple of 63 with $60,000 and Social Security, $996 less in Rhode
+Island; a $750,000 conversion, **$7,020 more** in Colorado. States not named above do not move, bit for bit.
+
+**MC parity:** nine of ten fingerprints identical. `stateTax`, a Georgia call, moves as intended: $4,990 → $4,491, = ($260,000 − 2 × $70,000 − $30,000) × 4.99%.
+
+**Tests.**
+- **`t120_state_2027.mjs` (new, both legs).** It holds the shipped state figures; the v6.56 leg pins the defects.
+  - **§A:** every changed figure typed from the state's document; every other figure on those rows, and the 25 untouched rows, identical to v6.56's.
+  - **§B:** an independent calculator for the 25 states against the app on a grid of incomes, statuses, ages and years. **§C:** hand cases to the cent on
+    each side of the new lines.
+  - **§D:** Colorado against both outcomes at every income to $5M; Virginia in 2029 and 2030; Rhode Island at 63; what the notes claim about later law.
+  - **§E to §G:** the notes and dates; every other declaration the same program as v6.56's; the copy. **§H:** the rendered app, with saved plans.
+- **The older state suites run on frozen rows.** `t10`'s state cases, `t34`, `t35`, `t39`, `t50` to `t52`, `t54`, `t55`, `t58` to `t61` and `t63` to `t68` are
+  worked from 2025 and 2026 law. From v6.57 they put v6.56's rows (`qa/state_rows_2026.mjs`, generated) into the build first, so they check the
+  calculator's rules and no longer say anything about the shipped figures.
+- **Measured re-pins:** `t33` (a Georgia household: $205,172 → $204,974 and two deltas by $1; all three return with Georgia's row put back) and `t100` (a
+  New York plan: $31,445 → $31,392 a year). `t79` exempts the state table from its payroll-rate search (Indiana's rate is 2.9%).
+- **Registered.** `v657` by an AST registration (367 array entries, 366 gate extensions). By hand: `t1`'s and `t4`'s version maps, `t2`'s intended move, `t33`
+  PINS, `t93`'s prior map, `t45`/`t47`/`t48`. `runsuite.sh` lists `t120`; `qa-baseline/dom_entry_v657.jsx` is new.
+
+**Counts**, from the full suite run from the packaged copies:
+- **12,686 app checks across 119 app suites, 0 failed, 0 DIED**: 7,004 current-leg, 5,199 prior-leg (v6.56), 235 and 238 in the two attribution runs, MC parity 10/10 (`stateTax` the one intended difference).
+- Tooling: `t21` 64, `domdiff` 32, `sets` 12 + 12. GRAND **12,806**, 0 failed.
+- ⚠ **`t119` first ran red, 52 of 54 on each leg.** In a folder without v6.55's page it fell back on the example couple's spending levels, which are wrong
+  for its single plan (v6.55's own page reads $8,170 on both cards). The suite's fallback was corrected and `t119` re-run on both legs, 54 of 54; the totals
+  count that run. The rest of the suite was not re-run: no app file changed.
+- Against v6.56, the current leg (+218): `t120` new (229; 14 on the v6.56 leg); `t119` 65 → 54, its v6.55 comparisons skipped in this folder. Every other
+  current-leg count is unchanged. The prior leg's +63 is `t120`'s 14 and `t119`'s v6.56 leg (54, against 5).
+
+**Controls.** `qa/tools/controls_v657_states.py`, run on a copy of the run folder: **39 of 39 as expected**, files restored. One per changed state (last year's
+figure put back), and: Rhode Island's age test back; New York's recapture left behind; Virginia's increase without an end; Colorado at the amendment's
+lower rates; an untouched row moved; three unchanged figures on changed rows moved; a stale note; the saved rate shown again (two); an engine changed;
+§13's note removed.
+
+**The review.** An agent that had not seen the build read the diff, the suite and the documents (read-only, no suite). It found no mistyped figure. Taken,
+before the final run: the saved plan's rate; `t120`'s A-13 and §H; Colorado's 2026 in the Field Manual and METHODOLOGY; Maine's 2025 income lines
+disclosed; stale comments; checks that could not fail.
+
+**Disclosed, not changed.**
+- **One set of figures per state, used in every year.** State tax for 2026 itself reads a little low where a state's tax fell, and high in Colorado above
+  $500,000.
+- **Georgia's** further cut for 2027 depends on a determination not found; 4.99% stays. **Arizona's** 2026 deduction is inferred from its statute's indexing.
+- **Idaho, Utah, Arkansas, Maryland and Ohio** keep some 2025 figures, and Maine the income lines of its pension deduction.
+
+**Provenance.** Source `0f3719b12dfd4d9e7f52a4398a0b1709` · built `index.html` `28bba3034c9e84bc7c8f9d8b1301ceb9` (vite 5.4.21, `npm ci`) · `smoke_built` 22 of 22 on the packaged page.
+
 ## v6.56 — the Income tab's phases when a claim comes late (D-84)
 
 **A display-modelling change to the Income tab; no engine changes.** Scoped in `docs/SCOPE_D84_INCOME_PHASES.md` (DP-1 to DP-3 (a); retired by
