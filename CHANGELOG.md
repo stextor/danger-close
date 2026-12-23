@@ -1,5 +1,103 @@
 # Changelog
 
+## v6.56 — the Income tab's phases when a claim comes late (D-84)
+
+**A display-modelling change to the Income tab; no engine changes.** Scoped in `docs/SCOPE_D84_INCOME_PHASES.md` (DP-1 to DP-3 (a); retired by
+this release, §8 the build record). Steve, 2026-12-21: *"yes"* to filing and scoping it, then each decision as recommended. Built on v6.55
+(source `283fe6bb…`).
+
+**What was wrong (v6.55).** The Income tab built three fixed phase cards: no spouse A Social Security, A's check before the last Medicare
+month, and *"ALL INCOME ACTIVE"* from the last Medicare month. That last card counted both spouses' checks and every spousal top-up from its
+first month (`_incAt`), whether or not they had started.
+- **When a claim came after the last Medicare month, the cards were wrong.** On the example with spouse A claiming at 70, *"ALL INCOME
+  ACTIVE"* ran from January 2031 with A's check counted three years early — income $5,753 and a draw of $2,267 a month, where 2031–2033 is
+  $1,653 and $6,367 — and it overlapped *"NO SPOUSE A SS"*, which ran to December 2033. With spouse B at 70, B's check was counted five
+  years early.
+- **The gap's cost** priced every gap month at the pre-Medicare spending: $5,400 too high on the first case (pessimistic).
+- **The steady-state sentence** was dated at spouse A's claim (*"Jan 2031+"* when spouse B claims in 2036); its figures were already right.
+- **The engines pay each check from its claim month** (v6.29) and are unchanged. First recorded, unfiled, by the v6.52 build review; filed as
+  MissingFeatures **D-84** with this release.
+
+**What changed.**
+- **The cards run from one event to the next (DP-1 (a)):** retirement, each spouse's claim and the last Medicare month. None overlaps; each
+  counts only the checks that have started by its first month; its spending is the pre-Medicare level before the last Medicare month and the
+  full level from it.
+- **Labels (DP-2 (a)):** the three labels stay where they describe the card; a new card says what is not yet flowing and the Medicare state —
+  *"NO SPOUSE A SS — SPOUSE B ON MEDICARE"*, *"NO SPOUSE B SS YET — SPOUSE B ON MEDICARE"*.
+- **The gap (DP-3 (a)):** each month at its own spending — the full level from the last Medicare month — and its description names the switch.
+- **The steady-state sentence** is dated when the last card starts.
+- **The cards also split where spouse B claims after retirement** and before the last Medicare month; v6.55 kept one card across her claim and
+  left her check out of all of it.
+- **"… NO {B} SS OR MEDICARE YET"** replaces *"… NO {B} MEDICARE"* whenever spouse B's check has not started; **the coverage before spouse A's
+  Social Security** divides by the spending at retirement; **the note that a counted stream ends** looks at every card's start (all three
+  from the review).
+- **Copy:** a Field Manual §13 note; METHODOLOGY's new section. The four version sites read v6.56.
+
+**Measured** (the example, retiring January 2029; spouse B's Medicare January 2031; METHODOLOGY has the table):
+- **the example, as shipped, is unchanged** (`t119` B-2), as is every plan whose claims come at or before retirement or the last Medicare
+  month;
+- **spouse A at 70:** three cards — *"NO SPOUSE A SS"* Jan 2029 – Dec 2030, *"NO SPOUSE A SS — SPOUSE B ON MEDICARE"* Jan 2031 – Dec 2033
+  ($1,653 income, $6,367 draw), *"ALL INCOME ACTIVE"* from Jan 2034; the gap $389,940 → $384,540;
+- **spouse B at 70:** *"NO SPOUSE B SS YET — SPOUSE B ON MEDICARE"* Jan 2031 – Dec 2035 ($3,653, a $4,367 draw); the sentence *"Jan 2031+"* →
+  *"Jan 2036+"*;
+- **the steady-state draw is unchanged** on every plan.
+
+**MC parity:** no intended difference (no engine changed; `t119` C-2).
+
+**Found during the build.**
+- ⚠ **The first full packaged run went red on `t92` C-1b** (144 passed, 1 failed). Its late couple's gap passes the last Medicare month, but
+  its two spending levels are equal, so the gap has one rate; the new run-by-run wording replaced v6.55's *"… × 29 months, before Bo's Social
+  Security starts"* with *"… × 29 months"*. The wording now changes only when the Medicare month changes the rate, and keeps *"before {B}'s
+  Social Security starts"* when it does. That run was stopped, the page rebuilt, and the suite re-run in full from a re-cut package.
+
+**Tests.**
+- **`t119_income_phases.mjs` (new, both legs).** The v6.55 leg pins the defect.
+  - **§A, the source by AST:** the cards from the event list; **extinction** — `_incAt` read only by the steady state and the after-payments
+    figure; a card's income from what has started; the gap by month; the sentence's date.
+  - **§B, the Income tab rendered** on the example (identical to v6.55's) and seven plans — spouse A at 70, spouse B at 70, a single at 70,
+    spouse B born mid-year and claiming at 64 with A at 70, a spousal top-up that starts with A's claim, B claiming in her Medicare month,
+    and a rental: one card per event, contiguous, the periods written by hand; each card's income and spending against a model computed in the
+    suite; the labels; the gap by hand and its wording; the sentence's date; the steady state unchanged; the scope's measured case.
+  - **§C:** every other tab on spouse A at 70 identical to v6.55's; every declaration but the component and the Field Manual identical.
+  - **§D:** the copy.
+- **Registered.** `v656` by an AST registration (365 array entries, 366 gate extensions). By hand: `t1`'s and `t4`'s version maps, `t33`
+  PINS (values unchanged), `t93`'s prior map, `t45`/`t47`/`t48`. `runsuite.sh` lists `t119`; `qa-baseline/dom_entry_v656.jsx` is new.
+
+**Counts**, from the full suite run from the packaged copies:
+- **12,405 app checks across 118 app suites, 0 failed, 0 DIED**: 6,786 current-leg, 5,136 prior-leg (v6.55), 235 and 238 in the two attribution runs, MC parity 10/10 (no intended difference).
+- Tooling: `t21` 64, `domdiff` 32, `sets` 12 + 12. GRAND **12,525**, 0 failed.
+- Against v6.55, the current leg (+59):
+  - `t119` new (65; 5 on the v6.55 leg).
+  - `t118` 20 → 14: its §C compares with v6.54's module and source and runs only where `app_v654.mjs` and `v654.jsx` are in the folder; a v6.55 → v6.56 folder has neither (it prints its skip).
+  - Every other current-leg count is unchanged.
+- The prior leg's +11 is `t119`'s 5 and `t118`'s v6.55 leg (14, against 8 on v6.54's). Per-suite figures are on `TESTING.md`'s v6.56 line.
+
+**Controls.** `qa/tools/controls_v656_phases.py`, run on a copy of the run folder: **13 of 13 as expected** (C0 silent; K1–K12 each fired
+its named checks), files restored. They plant: spouse B's claim left out of the events; a card's income through `_incAt` again; the top-ups
+counted in full from the first card; every card at the pre-Medicare spending; the gap at the pre-Medicare spending (v6.55); the sentence at
+spouse A's claim; *"ALL INCOME ACTIVE"* from the last Medicare month; the overlap back; the old label for spouse B's missing check; the gap's
+wording; §13's note removed; an engine changed. After the last source change (the gap's wording, above) C0, K5 and K12 — the controls that
+read the gap — were re-run on the final source and fired as before; the other ten target code that change did not touch.
+
+**The review.** An agent that had not seen the build read the diff, `t119`, the controls and the documents (read-only, no suite). It found
+nothing must-fix: it traced every ordering of the four events (contiguous cards, no repeated adjacent label, never *"NO {A} SS"* once A has
+claimed) and showed the new card income equals v6.55's on the three old cards, algebraically. Taken, before the final run:
+- **two label and figure fixes** — *"… NO {B} SS OR MEDICARE YET"* whenever B's check has not started (the old *"NO {B} MEDICARE"* covered both
+  states), and the pre-claim coverage at the spending at retirement;
+- **the reach corrected** in METHODOLOGY and §13 — the cards also split at spouse B's claim after retirement, which v6.55 left out of a whole
+  card; the scope had said only late claims moved;
+- **`t119` widened** — a mid-year claim with four cards and both new labels, a spousal top-up starting with A's claim, B claiming in her
+  Medicare month, a rental, the gap's wording, and the periods written by hand rather than derived like the code; two more controls;
+- **the scope's four stale lines**, the stream note at every card, the gap's wording for a claim in the Medicare month, a stale comment.
+- **Recorded, not changed:** the last Medicare month is always spouse B's (older than this release; METHODOLOGY discloses it).
+
+**Disclosed, not changed.**
+- **A card is not split where a stream or the pension starts or stops;** each is read at the card's first month, as before.
+- **The gap reads the pension and the streams at retirement** (a span holds one year), so its months after the last Medicare month can differ
+  by a few dollars from the card covering them ($6,349 against $6,367 on the first case).
+
+**Provenance.** Source `052ae72f3b3ae562efc26536a7c34fa2` · built `index.html` `b0f9ec0f1491bdb0e17ad68d6521a63b` (vite 5.4.21, `npm ci`) · `smoke_built` 22 of 22 on the packaged page.
+
 ## v6.55 — the survivor's ACA family size (D-83)
 
 **A modelling change to one engine, the Roth tab's strategy comparator.** Scoped in `docs/SCOPE_D83_ACA_SURVIVOR_FAMILY.md` (DH-1 to DH-3 (a);

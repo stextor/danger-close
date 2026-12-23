@@ -4203,3 +4203,52 @@ the return today.
 - **A qualifying surviving spouse with a dependent child** keeps the engine's filing status; the family is the survivor and the dependents (the
   entered size less one), as for any survivor.
 
+## The Income tab's phases when a claim comes late (v6.56)
+
+`docs/SCOPE_D84_INCOME_PHASES.md`, DP-1 to DP-3 (a) (Steve, 2026-12-21, each as recommended). MissingFeatures **D-84** filed and closed. The
+Income tab only; no engine changes (the Withdrawal tab and the Monte Carlo already paid each check from its claim month, v6.29).
+
+**What was wrong.** The tab built three fixed phase cards: no spouse A Social Security (retirement to A's claim), A's check flowing before the
+last Medicare month, and *"ALL INCOME ACTIVE"* from the last Medicare month. The last counted both spouses' checks and every spousal top-up
+from its first month, whether or not they had started. When a claim came after the last Medicare month — spouse A at 70, spouse B at 70, a
+single claiming after 65 — that card counted the late check years early and overlapped the first card. The gap's cost priced every gap month
+at the pre-Medicare spending, and the steady-state sentence was dated at spouse A's claim.
+
+**The rule (DP-1 (a)).** The events are retirement, each spouse's claim and the last Medicare month (spouse B's on a couple's plan), each at
+least the retirement month. Each card runs from one event to the next, the last *"onward"*; no two overlap. A card's income is the checks that
+have started by its first month (each spouse's own from the claim month, the spousal top-ups from theirs), the pension and the streams in
+today's dollars at that month. Its spending is the pre-Medicare level before the last Medicare month and the full level from it.
+
+**Who else it reaches.** The cards also split where spouse B claims after retirement and before the last Medicare month: v6.55 kept one card
+across her claim and left her check out of all of it, so those months now read higher (and correct). A plan whose claims all come at or
+before retirement or the last Medicare month, as the example's do, reads as before.
+
+**Labels (DP-2 (a)).** The three labels stay where they describe the card. A card the three cannot describe says what is not yet flowing and the
+Medicare state — *"NO SPOUSE A SS, SPOUSE B SS ACTIVE"*, *"SPOUSE A SS ACTIVE, NO SPOUSE B SS OR MEDICARE YET"* (which now replaces *"… NO
+SPOUSE B MEDICARE"* whenever spouse B's check has not started), *"NO SPOUSE A SS — SPOUSE B ON MEDICARE"*, *"NO SPOUSE B SS YET — SPOUSE B ON
+MEDICARE"*. *"ALL INCOME ACTIVE"* only when every check has started and the last Medicare month has passed.
+
+**The gap (DP-3 (a)).** Each gap month is priced at its own month's spending — the full level from the last Medicare month, as the cards price
+it. The gap still reads the pension and the streams at retirement (a span holds one year, as disclosed at v6.52), so its months after the last
+Medicare month can differ by a few dollars from the card covering them.
+
+**The steady-state sentence** is dated when the last card starts. Its figures were already at that year (v6.52). **The coverage before spouse
+A's Social Security** divides by the spending at retirement — the full level when retirement is at or after the last Medicare month, as the
+first card prices it. **The note that a counted stream ends** now looks at every card's start.
+
+**Measured** (the example, retiring January 2029, spouse B's Medicare January 2031; `t119` §B):
+
+| Plan | v6.55 | v6.56 |
+|---|---|---|
+| The example (A at 67, B at 63) | two cards | unchanged |
+| Spouse A at 70 (January 2034) | *"ALL INCOME ACTIVE"* from Jan 2031: income $5,753, draw $2,267/mo, overlapping *"NO SPOUSE A SS"* to Dec 2033; gap $389,940; sentence Jan 2034 | *"NO SPOUSE A SS — SPOUSE B ON MEDICARE"* Jan 2031 – Dec 2033: income $1,653, draw $6,367/mo; *"ALL INCOME ACTIVE"* from Jan 2034; gap $384,540 |
+| Spouse B at 70 (January 2036) | *"ALL INCOME ACTIVE"* from Jan 2031: income $5,903, draw $2,117/mo; sentence *"Jan 2031+"* | *"NO SPOUSE B SS YET — SPOUSE B ON MEDICARE"* Jan 2031 – Dec 2035: income $3,653, draw $4,367/mo; *"ALL INCOME ACTIVE"* from Jan 2036; sentence *"Jan 2036+"* |
+
+The steady-state draw is unchanged on every plan.
+
+**Disclosed, not changed.**
+- **A card is not split where a stream or the pension starts or stops;** each is read at the card's first month, as before.
+- **The last Medicare month is spouse B's** on a couple's plan, and the full spending is measured at it; when spouse B is the older spouse,
+  that is not the household's last Medicare month (older than this release).
+- **Other tabs' summaries** were not found to overlap and are not changed.
+
