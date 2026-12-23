@@ -1172,6 +1172,7 @@ traps went to OPERATIONS §C4**; the open threads are below. Each file still hol
 - **(b) Two TY2026 state bracket schedules were read from non-final sources** — Nebraska's from a **draft**, Vermont's from **preliminary**
   rates (`qa/t65_state_brackets_b2.mjs` L7–8). METHODOLOGY says each schedule was "read at its primary source for TY2026". A re-read is owed
   when the final versions publish; it belongs with `MissingFeatures.md` D-18's refresh.
+  *(Narrowed 2026-12-23, v6.57: Nebraska's row now carries the final 2027 Form 1040N-ES. Vermont's schedule is still the 2026 preliminary one.)*
 - **(c) The `stateEstate` fixture waits for a D-7 release that will not come.** `qa/tools/fixture/households.mjs` L71–75: "the fixture waits
   for the D-7 release, where it has something to measure" (decision D2 of the un-pooled `SCOPE_STATE_FIXTURES.md`); MissingFeatures D-7's
   modelling half was **declined**. Keep the wait recorded or drop the fixture.
