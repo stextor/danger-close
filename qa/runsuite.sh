@@ -557,6 +557,12 @@ tally "t117-$CUR"   node t117_aca_fields.mjs "$CUR"
 # bridge-death plan as the scope measured. Both legs — the v6.54 leg pins the defect. T118_SECTIONS is the controls' only.
 tally "t118-$PRIOR" node t118_aca_survivor_family.mjs "$PRIOR"
 tally "t118-$CUR"   node t118_aca_survivor_family.mjs "$CUR"
+# t119 (v6.56) — the Income tab's phases when a claim comes after the last Medicare month (D-84): the source by AST (the cards from the event
+# list; `_incAt` only for the steady state; the gap by month; the sentence's date), the Income tab rendered on the example, spouse A at 70,
+# spouse B at 70 and a single at 70 against a model computed in the suite, and (where dom_v655.cjs and v655.jsx are in the folder) the example
+# and every other tab identical to v6.55's. Both legs — the v6.55 leg pins the defect. T119_SECTIONS is the controls' only.
+tally "t119-$PRIOR" node t119_income_phases.mjs "$PRIOR"
+tally "t119-$CUR"   node t119_income_phases.mjs "$CUR"
 echo "== TOOLING (not counted in APP TOTAL) =="
 tally "t21" node t21_tools.mjs
 tally "domdiff" node domdiff_withdrawal.mjs "$PRIOR" "$CUR"
