@@ -44,7 +44,7 @@
 | E-27 | **ACCEPTED** | run the controls twice (OPERATIONS §I) |
 | E-28 | **FIXED** (both passages) | — |
 | E-29 | **OPEN** (three of eleven threads, each Low: (a), (h), (j)) | re-homed 2026-10-11 from documents leaving the pool; (d) and (k) closed by decision, (e) and (f) fixed at v6.05, (b), (c), (g) and (i) fixed in the ops package of 2026-10-12 — see its entry |
-| E-30 | **OPEN** (six threads, each Low; (c) closed v6.31) | re-homed 2026-10-19 from text leaving the pool — see its entry |
+| E-30 | **OPEN** (five threads, each Low; (c) closed v6.31, (d) closed v6.59) | re-homed 2026-10-19 from text leaving the pool — see its entry |
 | E-31 | **OPEN** (ten threads, each Low, and one list of stale statements, (e)) | re-homed 2026-10-19 from the `qa/` files' comments and the manifest's hash table, which left the pool — see its entry |
 | E-32 | **OPEN** (Low, no figure) *(added at v6.22)* | two dead load paths: `handleReload` with `STATE_CARRYOVER`, and the landing screen's file statuses — recorded, not removed |
 
@@ -1149,6 +1149,7 @@ independent second read before the package shipped** — the same shape as E-29'
   `AI_EFFORT`, `AI_REFUSAL_NOTICE`). `t94` §E–§F.
 - **(d) A household with no holdings at all** is healed at load to `total401k` = its whole household, so Engine D holds every dollar in the
   buckets. Seen at v6.08 while building fixtures and **not examined** (v6.09: *"still not examined"*); every fixture carries holdings.
+  **✅ Closed at v6.59** (MissingFeatures D-87, `docs/SCOPE_D86_D87.md`): the tab opened at $0. The total is now the household less the Other accounts, and the plan has a mix.
 - **(e) The Ranking tab's "Which benchmark?" still calls Empower's engaged savers "the crowd you actually belong to"** — a verdict, against
   v6.11's own "figures, not verdicts" rule; outside v6.11's scope and left as it was. Still in the source.
 - **(f) Engine A's ACA-premium and conversion-tax sales: their gain reached neither NIIT nor the state module's capital-gains input at v5.38**
@@ -1157,7 +1158,7 @@ independent second read before the package shipped** — the same shape as E-29'
 - **(g) `t14`'s Engine A/B/C survivor checks are presence checks** whose drift is *"not zero. Recorded rather than fixed"* — held in `t14`'s
   own comments; its other record (TESTING's v5.3x write-up) left the pool. Matters if the qa code leaves too (`docs/SCOPE_UNPOOL_QA_CODE.md`).
 
-**Severity: low** for all seven. (a), (b), (d) and (f) would each take a scope; (c) was Steve's to decide (closed v6.31); (e) is a wording fix.
+**Severity: low** for all seven. (a), (b) and (f) would each take a scope; (c) was Steve's to decide (closed v6.31); (d) closed at v6.59; (e) is a wording fix.
 
 ## E-31 · Open threads re-homed 2026-10-19 from the qa/ files and the manifest's hash table
 
