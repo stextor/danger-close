@@ -1,5 +1,58 @@
 # Changelog
 
+## v6.59 — plans with no holdings, and expense dates the app could not read (D-86, D-87)
+
+**What a plan may hold, and one new optional entry in My Data.** Scoped in `docs/SCOPE_D86_D87.md` (retired by this release, §7 the build record). Steve, 2026-12-24: DX-1 (a),
+DX-2 (a), and DX-3 (b), which adds the entry to this release. Built on v6.58 (source `a35022cf…`).
+
+**What changed.**
+- **A plan whose money is all under Other accounts (D-87).** The Withdrawal tab opened at $0, and the Monte Carlo, What Breaks and Backtest earned nothing on the money, because the asset
+  mix comes from the holdings and there were none. The tab now opens with the money, and all four grow it at one mix.
+- **The mix of such a plan** is 60% stocks and 40% bonds, or the user's own: three new boxes in My Data, under Other accounts, shown only while no holding has a balance. An entered mix
+  moves the Withdrawal tab too. A line under the asset strip says whose mix it is, and Grade, Backtest, the Monte Carlo and Stress tabs, the plan notes and Ask AI agree with it.
+- **An expense date the engines could not match (D-86)** was skipped without a word: 2032.5 typed as a year, or `2032-6` or `2032` in a backup edited by hand. Each is now read as My Data
+  shows it, and My Data lists the change. A start with no four-digit year is kept, not charged, and named.
+- **The Trajectory tab** no longer says there is no portfolio when the money is under Other accounts, and the Withdrawal tab no longer prints "NaN%".
+- **Copy:** a §13 note in the Field Manual, METHODOLOGY's new section. The four version sites read v6.59.
+
+**Corrected.** ⚠ D-87's filing said What Breaks read such a plan correctly. It opened at the right figure and then earned nothing.
+
+**Measured** (the example's spending and income). $1,500,000 in one taxable account, no holdings, no contributions: the Withdrawal plan ran out in 2029 and now ends with $1,419,016;
+in the 30-year Monte Carlo (8,000 paths) the share ending above $500,000 goes from 32.6% to 81.7%. $100,000 dated 2032.5-06 cost nothing and now costs $268,845 by the end. Plans with
+holdings and plain dates do not move, bit for bit; the example is one.
+
+**MC parity:** ten of ten fingerprints identical, no intended difference.
+
+**Tests.**
+- **`t122_no_holdings.mjs` (new, both legs;** the v6.58 leg pins the defects). **§A:** odd dates against their plain twins in every engine, and what is said. **§B:** EXTINCTION — 500 damaged
+  plans: every expense date is a year and month or is named and never charged, and the shares sum to 1. **§C:** no-holdings plans against twins with one $0 holding, by account type.
+  **§D:** the entry: hand-worked growth, a typed 60/40 equal to the blank plan, damaged entries. **§E:** bit-identity, and the ten declarations that differ. **§F:** the copy. **§G:** the pages, with no
+  NaN on any tab, and the entry through a save, a reload, a backup and a clearing.
+- **Re-gated:** `t87` A-7g (odd dates were kept as typed; v6.24's rule, replaced by DX-1), `t103` B-2 (the new saved field), `t105` A-6 to A-8 and `t106` A-8 (the three new boxes), `t121` F-2 (the notice's wording).
+- **Registered.** `v659` by an AST registration (371 array entries, 366 gate extensions). By hand: `t1`'s and `t4`'s version maps, `t33` PINS, `t93`'s prior map,
+  `t45`/`t47`/`t48`. `runsuite.sh` lists `t122`; `qa-baseline/dom_entry_v659.jsx` is new.
+
+**Counts**, from the full suite run from the packaged copies:
+- **13,264 app checks across 121 app suites, 0 failed, 0 DIED**: 7,255 current-leg, 5,526 prior-leg (v6.58), 235 and 238 in the two attribution runs, MC parity 10/10.
+- Tooling: `t21` 64, `domdiff` 32, `sets` 12 + 12. GRAND **13,384**, 0 failed.
+- ⚠ **Three checks in two suites first ran red, on this release's own new boxes.** `t105` and `t106` count the app's layout grids and met the three new boxes in My Data, which were then measured at 27 combinations of width and UI SIZE (no overlap, no clipping) and entered in both counts for v6.59. Both suites were re-run alone on both legs, and the totals count those runs.
+  The rest of the suite was not re-run: no app file changed.
+- Against v6.58, the current leg (+145): `t122` new (147; 8 on the v6.58 leg) and `t121` 109 → 107 (its comparison with v6.57's source, which this folder does not hold, is skipped). The prior leg (+106): `t121`'s v6.58 leg (107, against 9 on v6.57's) and `t122`'s 8.
+
+**Controls.** `qa/tools/controls_v659_mix.py`, run on a copy of the run folder: **36 of 36 as expected**, files restored. On a first run one was silent (a check for the
+Trajectory tab passed on an empty panel) and one crashed the suite instead of failing it; both checks were tightened. Two more turned one of their two named checks red, not both; the list was wrong, and names one now.
+
+**The review.** An agent that had not seen the build read the diff, drove the pages and probed the engines (read-only, no suite). Taken, before the final run: a notice that said
+"NOT being charged" of rows that were; what a save does to such a row; three sentences in Grade and the Monte Carlo that still spoke of holdings; the boxes' grey figures;
+a fractional horizon year; gaps in `t122`. Filed: **D-89.**
+
+**Disclosed, not changed.**
+- ⚠ A monthly expense whose start year was typed as, say, 202 was charged from the first month, by accident. It is now not charged until its year is entered, and My Data says so.
+- Grade reads an assumed 40% in bonds as a buffer, and says that it is assumed.
+- A plan with some holdings still applies their mix to the whole household.
+
+**Provenance.** Source `6f42f9a199a932eaac7d144dfb93b18d` · built `index.html` `d123a50da148f1df122f55457eceeddd` (vite 5.4.21, `npm ci`) · `smoke_built` 22 of 22 on the packaged page.
+
 ## v6.58 — whole years and ages, and a large expense before retirement (D-74, D-80, D-85)
 
 **What a plan may hold, and one engine step.** Scoped in `docs/SCOPE_D74_D80_D85.md` (DW-1 to DW-3 (a); retired by this release, §7 the build record). Steve,

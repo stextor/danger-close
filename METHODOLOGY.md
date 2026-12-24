@@ -4353,6 +4353,43 @@ bit-identical.
 **Disclosed, not changed.** No tax is charged on money taken for such a row, from any account: the model does not project working years. That understates its
 cost. The balances the Roth, Taxes and IRMAA engines carry themselves do not subtract these rows. A fractional life expectancy is left as entered: 80.5 for
 the first spouse to die gives 81's Withdrawal plan ($2,050,553 against 80's $2,067,608 on the example). Other fractional years are filed (MissingFeatures
-**D-86**, **D-88**), as is a plan whose money is all under Other accounts, which the Withdrawal tab opens at $0 (**D-87**).
+**D-88**). Expense dates (**D-86**) and a plan whose money is all under Other accounts (**D-87**) were filed here and closed at v6.59, below.
 
 **Tests.** `t121`.
+
+## Plans with no holdings, and expense dates (v6.59)
+
+`docs/SCOPE_D86_D87.md`, DX-1 (a), DX-2 (a), DX-3 (b) (Steve, 2026-12-24). MissingFeatures **D-86** and **D-87** closed.
+
+**A plan with no holdings (D-87).** The model takes one asset mix from the holdings and applies it to the whole household in the Monte Carlo, What Breaks and Backtest.
+A plan whose money is all under Other accounts had no holdings to take it from. Through v6.58 all four shares were 0, so those projections earned **nothing**
+on the money, and the loader read the missing retirement total as the whole household, so the Withdrawal tab found nothing under Other accounts and opened at
+$0. Both errors were **pessimistic**. From v6.59:
+
+- the retirement total of a plan with no holdings list is the household less its Other accounts (an old plan with neither list keeps the whole household);
+- the mix is the one entered in My Data (stocks, bonds and cash, read in proportion), or, left blank, **60% stocks and 40% bonds**, which is what the Withdrawal tab
+  has always assumed for Other-accounts money;
+- the Withdrawal tab grows that money at an entered mix too. Its three rates there are the outlook's stock, bond and cash returns, so a typed 60/40 is the blank
+  plan to the bit. The Monte Carlo's bond share is half bonds and half inflation-protected bonds, as for every plan;
+- new contributions with no holding to land in are invested at that mix. The Withdrawal tab left them in cash.
+
+A line under the asset strip says whether the mix is assumed or the user's, as do Grade, Backtest, the Stress tab, the plan notes, My Data and Ask AI.
+
+Measured on the example's spending and income with $1,500,000 in one taxable account and no contributions: the Withdrawal plan ran out in 2029 and now ends with
+$1,419,016. In the 30-year Monte Carlo (8,000 paths) the share ending above $500,000 goes from 32.6% to 81.7%, and the share running out from 20.3% to 4.4%.
+The assumption matters: all stocks gives about 70%, and all cash about 97%.
+Grade reads an assumed 40% in bonds as a buffer and says that it is assumed.
+
+**Expense dates (D-86).** The engines match dates as the text "year-month". A date in any other form was missed without a word, almost always the **optimistic** way:
+$100,000 dated 2032.5-06, 2032-6 or 2032 was never charged, where June 2032 takes $268,845 off the example's ending balance. A plan's dates are now made year-month when it
+loads, as My Data shows them: the whole year, and for a missing month June (one-time) or January to December (monthly). My Data lists each change. A monthly row with
+no start begins this year, and one with no end runs to the plan's last year.
+
+A start with no four-digit year (32, 202) cannot be read. The row is kept, is not charged, and My Data says so and says what saving it will do. ⚠ Such a row's old
+treatment depended on how its text sorted: "32-04" was never charged, "202-04" was charged from the first month. The second kind therefore costs **less** until its year is
+entered. An end written with one digit or a fraction ("2040-9", "2036.5-06") had run to December and now stops in its month.
+
+**Unchanged.** Every plan with holdings and plain dates, the example among them, is bit-identical.
+
+**Disclosed, not changed.** A plan with some holdings still applies their mix to the whole household, however small they are. Three narrower cases of a missing mix are filed
+(MissingFeatures **D-89**).

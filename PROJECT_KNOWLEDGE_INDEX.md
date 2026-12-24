@@ -25,15 +25,19 @@ The operational half — sections §A–§N — lives here as **`OPERATIONS.md`*
 
 | Field | Value |
 |---|---|
-| Version | **v6.58** |
-| Source file in knowledge | `DangerClose-v6_58.jsx` |
-| Source md5 | `a35022cf51855a6caa609bf8e5dc5f9f` |
-| Built `index.html` md5 | `324769c09641323e6393b5f1b0762327` |
+| Version | **v6.59** |
+| Source file in knowledge | `DangerClose-v6_59.jsx` |
+| Source md5 | `6f42f9a199a932eaac7d144dfb93b18d` |
+| Built `index.html` md5 | `d123a50da148f1df122f55457eceeddd` |
 | Shipped | 2026-12-23 |
 
-> ⚠ **v6.58 SHIPPED (2026-12-23) — whole years and ages, and a large expense before retirement (D-74, D-80, D-85).** Source `a35022cf…` · built `324769c0…`.
+> ⚠ **v6.59 SHIPPED (2026-12-24) — plans with no holdings, and expense dates the app could not read (D-86, D-87).** Source `6f42f9a1…` · built `d123a50d…`.
+> A plan whose money is all under Other accounts opens the Withdrawal tab with that money, and every projection grows it at the mix entered in My Data (new optional field `noHoldingsMix`) or an assumed 60/40; the loader makes every readable expense date year-month and names the rest (`docs/SCOPE_D86_D87.md`, DX-1 (a), DX-2 (a), DX-3 (b); retired — FULFILLED, §7 the build record; Steve, 2026-12-24). Plans with holdings and plain dates are bit-identical. METHODOLOGY gains *Plans with no holdings, and expense dates (v6.59)*. ARCHITECTUREIssues E-30 (d) closed; MissingFeatures D-89 filed.
+> New suite `t122` (both legs); `controls_v659_mix.py` new; `v659` registered. `TESTING.md`'s v6.56 per-suite line moved to the archive. **Rotation:** `DangerClose-v6_58.jsx` leaves the pool; `DangerClose-v6_59.jsx` arrives; the pool stays 16.
+>
+> *(**v6.58 SHIPPED (2026-12-23) — whole years and ages, and a large expense before retirement (D-74, D-80, D-85).** Source `a35022cf…` · built `324769c0…`.
 > The loader makes a retirement year whole (down) and a claim age whole (nearest); the Withdrawal engine charges the rest of a large expense before retirement to the Other-accounts pool (`docs/SCOPE_D74_D80_D85.md`, DW-1 to DW-3 (a); retired — FULFILLED, §7 the build record; Steve, 2026-12-23, each as recommended). Plans with whole years whose early expenses fit in the first pots are bit-identical. METHODOLOGY gains *Whole years and ages, and a large expense before retirement (v6.58)*. ⚠ **MissingFeatures D-86 and D-87 filed, both Medium or higher:** a one-time expense dated with a fractional year is never charged; a plan with no holdings opens the Withdrawal tab at $0.
-> New suite `t121` (both legs); `controls_v658_whole.py` new; `v658` registered. `TESTING.md`'s v6.55 per-suite line moved to the archive. **Rotation:** `DangerClose-v6_57.jsx` leaves the pool; `DangerClose-v6_58.jsx` arrives; the pool stays 16.
+> New suite `t121` (both legs); `controls_v658_whole.py` new; `v658` registered. `TESTING.md`'s v6.55 per-suite line moved to the archive. **Rotation:** `DangerClose-v6_57.jsx` leaves the pool; `DangerClose-v6_58.jsx` arrives; the pool stays 16.)*
 >
 > *(**v6.57 SHIPPED (2026-12-23) — state income tax for 2027 (D-18).** Source `0f3719b1…` · built `28bba303…`.
 > A FIGURES release, no engine change (`docs/SCOPE_D18_STATE_REFRESH_2027.md`, DR-1 (b), DR-2 to DR-5 (a); retired — FULFILLED, §7 the build record; Steve, 2026-12-23, each as recommended). All 42 taxing jurisdictions checked, twenty-five rows moved. ⚠ **Colorado's row waits on a court:** 4.4% to $500,000 and Amendment 87's higher rates above until the suit is decided. Virginia's deduction now steps down in 2030 (an undisclosed optimistic gap from v6.02 to v6.56). A saved plan names its state's current rate. METHODOLOGY gains *State income tax for 2027 (v6.57)*; MissingFeatures D-18 lists what the next refresh starts from.
@@ -180,12 +184,12 @@ or a reason here (OPERATIONS §I).
 
 | Pool file | md5 | Repo path |
 |---|---|---|
-| `CHANGELOG.md` | `5e3dd56f839b889bff98de1de6670fbb` | `CHANGELOG.md` |
-| `METHODOLOGY.md` | `812064dee33b9d57f4e65afe88988b31` | `METHODOLOGY.md` |
-| `MissingFeatures.md` | `2f2b202e5844db24f1276d3dc0d644b2` | `docs/MissingFeatures.md` |
+| `CHANGELOG.md` | `5fecc81afbbfbcda5e86a4ecc177afe8` | `CHANGELOG.md` |
+| `METHODOLOGY.md` | `2d59e81f010fa93246c2c715b91790bf` | `METHODOLOGY.md` |
+| `MissingFeatures.md` | `cf1d4009ade689914af20f2b0f7008c0` | `docs/MissingFeatures.md` |
 | `OPERATIONS.md` | `4bd40e0844c9c91e6de4e66c75f5c187` | `docs/OPERATIONS.md` — **rolled 2026-10-31 at the v6.40 ship:** §G's *fifth place* paragraph says `t45`'s §S gates are version comparisons, not lists, and why. *(Previously `7675168d93…`.)* Before that, **rolled 2026-10-27 at the v6.34 ship:** §C4's *An unedited Save & Apply* trap keeps only the as-of move (D-58 closed) and names the save's other normalisations. *(Previously `a127f4a4ff…`.)* Before that, **rolled 2026-10-27 at the v6.33 ship:** §I's *Annual data refreshes* row names the year-keyed tables (a new year's entry, nothing bumped by hand) and §C's OBBBA bullet says `TAX_CONSTANTS_YEAR` is read from `FED_TABLES`. *(Previously `0468ef1e62…`.)* Before that, **rolled 2026-09-09** at the run-folder ops package: §B gained the `mk_runfolder.sh` pointer, and §D gained **D1** (the named existence-only assertion class) and **D2** (the `t29` F-6a/F-6b defect pin). *(Previously `f33c2e0cfd…`.)* |
 | `README.md` | `2757b43ee6b39d0f34496c1cf639d688` | `README.md` |
-| `TESTING.md` | `d44b4909b94625e92e7c0318ce8cfad4` | `TESTING.md` |
+| `TESTING.md` | `7481b99bbc1f3cc5809d093c3ae75a5f` | `TESTING.md` |
 | `index.html` | `247816be583271d50cf13e0a02e18cdf` | `src/index.html` — the **Vite entry template**, **restored to the pool 2026-08-20** after being found absent (see the build-scaffold row below). ⚠ **Not the built app.** The published single-file `index.html` is repo-only output and never enters the pool; its md5 is in the Current build table and is different by construction |
 | `main.jsx` | `d9eca7b469a3fb7ec1c5325fd4bf8145` | `src/main.jsx` |
 | `package.json` | `9ee8d745bc9f32d6e8fa02e623603423` | `package.json` — The pinned toolchain, and a **build input** rather than a suite file — given a row 2026-08-23 for a measured reason: `npm i <pkg>` in a run folder rewrites it with resolved versions, so it drifts as a side effect of setting the folder up. That is why OPERATIONS §N3a installs jsdom with `--no-save`, and it is the drift `package_check`'s new G-1 caught on its first real use |
@@ -195,12 +199,14 @@ or a reason here (OPERATIONS §I).
 
 | Field | Value |
 |---|---|
-| Version | **v6.57** |
-| Source file in knowledge | — **not pooled**: repo history, commit `87f81de`, found by this md5 |
-| Source md5 | `0f3719b12dfd4d9e7f52a4398a0b1709` |
-| Built `index.html` md5 | `28bba3034c9e84bc7c8f9d8b1301ceb9` |
+| Version | **v6.58** |
+| Source file in knowledge | — **not pooled**: repo history, commit `058c196`, found by this md5 |
+| Source md5 | `a35022cf51855a6caa609bf8e5dc5f9f` |
+| Built `index.html` md5 | `324769c09641323e6393b5f1b0762327` |
 
-> **Rolled 2026-12-23 at the v6.58 ship.** The pair is now **v6.57 prior / v6.58 current**; both tables rolled in one edit (K-7, which counts 658 − 1 = 657). Commit `87f81de` carries the v6.57 source (`mk_runfolder.sh` resolved it by md5 at this build), and `ff9a491` set the control script's executable bit.
+> **Rolled 2026-12-24 at the v6.59 ship.** The pair is now **v6.58 prior / v6.59 current**; both tables rolled in one edit (K-7, which counts 659 − 1 = 658). Commit `058c196` carries the v6.58 source (`mk_runfolder.sh` resolved it by md5 at this build), and `399a451` set the control script's executable bit.
+>
+> *(**Rolled 2026-12-23 at the v6.58 ship.** The pair is now **v6.57 prior / v6.58 current**; both tables rolled in one edit (K-7, which counts 658 − 1 = 657). Commit `87f81de` carries the v6.57 source (`mk_runfolder.sh` resolved it by md5 at this build), and `ff9a491` set the control script's executable bit.)*
 >
 > *(**Rolled 2026-12-23 at the v6.57 ship.** The pair is now **v6.56 prior / v6.57 current**; both tables rolled in one edit (K-7, which counts 657 − 1 = 656). Commit `6acc34d` carries the v6.56 source (`mk_runfolder.sh` resolved it by md5 at this build; the v6.56 upload landed as seven commits, `92ae93a` to `6acc34d`, and `ce9a76e` set the control script's executable bit).)*
 >
@@ -771,6 +777,22 @@ retired and superseded. They get no row because there is no file. Checked 2026-0
 committed tree, so the next sweep does not re-open them.
 
 ## Retirement list (delete-first; nothing replaces these)
+
+### At the v6.59 ship (2026-12-24) — DELETE THESE FIRST
+
+**Rotation:** delete `DangerClose-v6_58.jsx`; `DangerClose-v6_59.jsx` arrives. **Pool stays 16** documents. Count from the Projects listing (OPERATIONS §I, no-mount note).
+
+| Delete | Because |
+|---|---|
+| `DangerClose-v6_58.jsx` | **rotated out** — v6.58 is read from the repo's history (commit `058c196`) |
+| `CHANGELOG.md` | replaced — the v6.59 entry |
+| `PROJECT_KNOWLEDGE_INDEX.md` | replaced — this edit; both build tables rolled; `METHODOLOGY.md`'s, `MissingFeatures.md`'s, `TESTING.md`'s and `CHANGELOG.md`'s rows rolled (CHANGELOG last) |
+| `METHODOLOGY.md` | replaced — the new section *Plans with no holdings, and expense dates (v6.59)*; one older sentence updated |
+| `MissingFeatures.md` | replaced — D-86 and D-87 closed; D-89 filed |
+| `ARCHITECTUREIssues.md` | replaced — E-30 (d) closed |
+| `TESTING.md` | replaced — the v6.59 per-suite line and Current-build line, v6.56's moved to the archive; `t122`'s and `dom_entry_v659.jsx`'s entries |
+
+**Arriving new:** `DangerClose-v6_59.jsx`. **Not changed, stays:** `UsabilityFlaws.md`, `OPERATIONS.md`, `FlawsToFix-v5_73-Phase2.md`, `README.md`, the four scaffold files, `SCOPE_STANDING_AUDIT.md`. **Repo-only:** `src/DangerClose.jsx`, the built `index.html`, the suite (`qa/`), `docs/SCOPE_D86_D87.md` (retired — FULFILLED) and the TESTING archive.
 
 ### At the v6.58 ship (2026-12-23) — DELETE THESE FIRST
 
