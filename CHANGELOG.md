@@ -1,5 +1,64 @@
 # Changelog
 
+## v6.58 — whole years and ages, and a large expense before retirement (D-74, D-80, D-85)
+
+**What a plan may hold, and one engine step.** Scoped in `docs/SCOPE_D74_D80_D85.md` (DW-1 to DW-3 (a); retired by this release, §7 the build record). Steve,
+2026-12-23: each decision as recommended. Built on v6.57 (source `0f3719b1…`).
+
+**What changed.**
+- **A retirement year is a whole year (D-85, found by the scope).** My Data and the guided setup accepted 2029.5, and the engines ran on 2029.5, 2030.5 and so on,
+  which match no one-time expense and no first partial year of a benefit. It is now rounded down when a plan loads or is saved, and My Data says so.
+- **A claim age is a whole age (D-80).** Text and fractions become the nearest whole age, 62 to 70. The guided setup rounds before it prices the benefit, and its
+  Review line shows what it will build. A box left empty there is the value it opened with.
+- **A large one-time expense before retirement (D-74).** What the after-tax money, holdings and planned contributions cannot cover now comes off the IRA, annuity,
+  HSA and Roth money under Other accounts, in proportion and untaxed, as What Breaks and Backtest always charged it.
+- **My Data's previews, new rows and Ask AI context** read the whole year before a save.
+- **The Income tab** names the claim age the plan uses when none is stored (it said 67 for the spouse where the plan uses 63).
+- **Copy:** three sentences on the Withdrawal tab and in the Field Manual, the adjustment notice, a §13 note, METHODOLOGY's new section. The four version sites
+  read v6.58.
+
+**Corrected.** ⚠ Two of the three were **optimistic**. D-80's filing said the guided setup saves whole ages; it did not.
+
+**Measured** (the example, base scenario): a retirement year of 2029.5 ended at $2,403,038 and now gives 2029's $2,067,608; a claim age stored as `"65"` ended at
+$304,477 and now gives 65's $2,284,792 (no conversion). A $1,050,000 household with a $900,000 IRA under Other accounts and a $300,000 expense in 2028: the Withdrawal
+tab opened at $900,000 in today's dollars and opens at $750,000, and runs out in 2047 instead of 2053. Plans with whole years and ages whose early expenses fit in the
+first pots do not move, bit for bit; the example is one.
+
+**MC parity:** ten of ten fingerprints identical, no intended difference.
+
+**Tests.**
+- **`t121_whole_numbers.mjs` (new, both legs;** the v6.57 leg pins the defects). **§A:** 36 stored values against their whole-number twins, plan, timeline and Withdrawal
+  plan equal. **§B:** EXTINCTION — 600 damaged plans, every claim age, retirement year, claim date and schedule year whole. **§C:** hand cases to the cent by
+  account type; the Withdrawal tab's opening against What Breaks' on a grid of expenses to $2M. **§D:** bit-identical schedules where nothing should move, and the
+  eight declarations that differ. **§E:** the copy. **§F:** My Data and the guided setup typed in the rendered app.
+- **Re-gated:** `t98` C-6, `t101` A-2b, `t107` F-1, F-6 and the METHODOLOGY pin, and `domdiff` for this pair.
+- **Registered.** `v658` by an AST registration (369 array entries, 366 gate extensions). By hand: `t1`'s and `t4`'s version maps, `t33` PINS, `t93`'s prior map,
+  `t45`/`t47`/`t48`. `runsuite.sh` lists `t121`; `qa-baseline/dom_entry_v658.jsx` is new.
+
+**Counts**, from the full suite run from the packaged copies:
+- **13,013 app checks across 120 app suites, 0 failed, 0 DIED**: 7,110 current-leg, 5,420 prior-leg (v6.57), 235 and 238 in the two attribution runs, MC parity 10/10.
+- Tooling: `t21` 64, `domdiff` 33, `sets` 12 + 12. GRAND **13,134**, 0 failed.
+- ⚠ **Two checks first ran red, both on this release's own intended changes.** `t101` A-2b looked for the claim-age rounding inside `ssTabClaimAge`; it is now in a
+  helper that function calls. `domdiff` met the clause added to the Withdrawal tab's spending sentence; it is set aside for this pair only, with a check of its own
+  (32 → 33), and every figure on the tab matches. Both were corrected and re-run alone, and the totals count those runs. The rest of the suite was not re-run: no app
+  file changed.
+- Against v6.57, the current leg (+106): `t121` new (109; 9 on the v6.57 leg); `t120` 229 → 226, its comparison with v6.56's source skipped in this folder. Every other
+  current-leg count is unchanged. The prior leg's +221 is `t121`'s 9 and `t120`'s v6.57 leg (226, against 14).
+
+**Controls.** `qa/tools/controls_v658_whole.py`, run on a copy of the run folder: **26 of 26 as expected** (25 planted defects and one unmutated run), files restored.
+One control was silent on its first run (a check read "@65" inside "@65.4"); the check was tightened.
+
+**The review.** An agent that had not seen the build read the diff, drove the pages and probed the engines (read-only, no suite). Taken, before the final run: the raw
+year in the Ask AI context and My Data's previews; two stale sentences; a wrong METHODOLOGY claim about fractional life expectancies; a pool of $0 leaving RMD-bearing
+money behind; the empty retirement year; three gaps in `t121`. Filed: **D-86, D-87, D-88.**
+
+**Disclosed, not changed.**
+- **D-86:** a one-time expense whose year is typed with a fraction is never charged (optimistic, silent). **D-87:** a plan with no holdings, all its money under Other
+  accounts, opens the Withdrawal tab at $0 (pessimistic). Both pre-date this release.
+- No tax is charged on money taken for an expense before retirement, from any account.
+
+**Provenance.** Source `a35022cf51855a6caa609bf8e5dc5f9f` · built `index.html` `324769c09641323e6393b5f1b0762327` (vite 5.4.21, `npm ci`) · `smoke_built` 22 of 22 on the packaged page.
+
 ## v6.57 — state income tax for 2027 (D-18)
 
 **A figures release.** Scoped in `docs/SCOPE_D18_STATE_REFRESH_2027.md` (DR-1 (b), DR-2 to DR-5 (a); retired by this release, §7 the build record).

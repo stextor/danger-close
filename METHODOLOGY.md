@@ -3649,11 +3649,10 @@ $1,387,700), so it showed mostly as the balance. What Breaks and Backtest starte
   contributions in the years they are made — see* A spouse who retires later, and spouse-B data on a single plan (v6.44) *below.*
 - **A one-time row before retirement larger than today's money** (DD-6): what today's money cannot cover is charged against the
   contributions too, pro rata across the buckets. Through v6.42 the excess was never charged — invisible then, because the buckets
-  held no contributions to charge it against. **Still not charged, stated:** in Engine D the rows come out of the after-tax money and
-  the buckets only (v6.35's rule), so a part larger than both together, contributions included, is left uncharged — an IRA, annuity or
-  HSA under Other accounts is not drawn for it. What Breaks and Backtest charge it against the whole household, so on such a plan the
-  two disagree (measured by the build review: holdings cut to $150,000 with a $300,000 row in 2028, about $37,000 left uncharged in
-  Engine D). Reaching it takes a row larger than nearly everything the plan holds.
+  held no contributions to charge it against. **Until v6.58 a further part was not charged:** Engine D took the rows from the after-tax
+  money and the buckets only (v6.35's rule), so a part larger than both together, contributions included, was dropped, while What Breaks and
+  Backtest charged the whole household. From v6.58 it comes off the IRA, annuity, HSA and Roth money under Other accounts (*Whole years and
+  ages, and a large expense before retirement (v6.58)*, below).
 - **The Withdrawal tab's "Holdings, by sleeve" card** (DD-8) shows the schedule's own opening at the retirement year, in that year's
   dollars ($1,388K Traditional / $342K Roth on the example under BASE); through v6.42 it showed today's holdings plus the contributions,
   uncarried ($1,288K / $315K), which matched nothing else on the tab.
@@ -3970,7 +3969,7 @@ household are bit-identical to v6.49 (`t113` §D).
 
 **Found, filed, not changed (D-80).** A claim age stored as text (`"65"`, from a backup written outside My Data) makes a claim date's year a
 string, and no engine ever pays that benefit; a claim age with a fraction (65.4) starts in the next whole year. Both pre-date this release,
-and the engines behave as before; `ssClaimDate` moves only a whole-number 62. The five screens that now read the plan's claim age show
+and the engines behaved as before (fixed at v6.58, where the plan loads); `ssClaimDate` moves only a whole-number 62. The five screens that now read the plan's claim age show
 `"65"` as 65 and 65.4 as 65.4, where v6.49 printed the claim date's year less the birth year (194501 and 65.40000000000009).
 
 ## The Roth ladder's rules text, and Backtest's pension (v6.51)
@@ -4321,3 +4320,39 @@ context did, so a plan saved before a refresh named last year's rate. From v6.57
 **Tests.** `t120` holds the shipped figures: each typed from its document, an independent calculator for the 25 states, and hand cases on each side
 of the new lines. The older state suites (`t10`'s state cases, `t34` to `t68`) are worked from 2026 law; they now run on v6.56's rows, frozen in
 `qa/state_rows_2026.mjs`, and check the calculator's rules.
+
+## Whole years and ages, and a large expense before retirement (v6.58)
+
+`docs/SCOPE_D74_D80_D85.md`, DW-1 to DW-3 (a) (Steve, 2026-12-23, each as recommended). MissingFeatures **D-80**, **D-85** (found by the scope) and **D-74**
+closed.
+
+**Whole years (D-85).** The model retires a plan on 1 January and matches one-time expenses, a benefit's first partial year and the tax tables by whole
+year. My Data and the guided setup accepted a retirement year such as 2029.5, and the engines then ran on 2029.5, 2030.5 and so on, which match none of
+them. The error was **optimistic**: under BASE with a $70,000 conversion the example's Withdrawal plan ended at $2,403,038, against $2,067,608 retiring in 2029
+and $2,325,393 in 2030. A second person's 2031.5 gave 2032's figures. From v6.58 both years are rounded **down** when a plan loads or is saved.
+
+**Whole claim ages (D-80).** A claim age is stored as the nearest whole age, 62 to 70, as the Social Security tab already read it. Through v6.57 an age stored as
+text (from a backup written outside My Data) was never paid: the example ended at $304,477 against $2,284,792 (no conversion, first person claiming at 65).
+An age of 65.4 was first paid the next January. The guided setup could save such an age too, and priced its benefit table as if the amount were the
+full-retirement-age one; an emptied box was saved as 0, which reads as 63 for the spouse. It now rounds first, reads an empty box as the value it opens with,
+and shows the whole numbers on its Review line. My Data's own previews, new rows and Ask AI context read the whole year too, before the save. The benefit amount is always the one entered.
+
+**What is said.** A changed value is listed in My Data's notice. A year stored as text becomes a number silently, because its figures do not move.
+
+**A large expense before retirement (D-74).** The Withdrawal tab takes a one-time row dated before retirement from the after-tax money, then the holdings and the
+planned contributions. What those cannot cover now comes off the rest of the Other accounts — IRA, annuity, HSA and Roth — in proportion, so the ordinary
+and RMD-bearing parts fall with it. Such a row now costs all three projections that start at retirement
+the same, down to $0. On a $1,050,000
+household holding $900,000 in an IRA under Other accounts, a $300,000 row in 2028 opened the tab at $900,000 in today's dollars through v6.57 and opens it at
+$750,000 now, and the money runs out in 2047 instead of 2053. The Taxes, IRMAA and Roth tabs and the Monte Carlo's tax read the Withdrawal plan's draws
+and move with it on such a plan.
+
+**Unchanged.** Every plan with whole years and ages whose early expenses fit in the after-tax money, holdings and contributions — the example among them — is
+bit-identical.
+
+**Disclosed, not changed.** No tax is charged on money taken for such a row, from any account: the model does not project working years. That understates its
+cost. The balances the Roth, Taxes and IRMAA engines carry themselves do not subtract these rows. A fractional life expectancy is left as entered: 80.5 for
+the first spouse to die gives 81's Withdrawal plan ($2,050,553 against 80's $2,067,608 on the example). Other fractional years are filed (MissingFeatures
+**D-86**, **D-88**), as is a plan whose money is all under Other accounts, which the Withdrawal tab opens at $0 (**D-87**).
+
+**Tests.** `t121`.
