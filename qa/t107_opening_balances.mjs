@@ -40,18 +40,18 @@ console.error = () => {}; console.warn = () => {};
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const VER = process.argv[2] || "v643";
-const KNOWN_VERSIONS = ["v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657"];
+const KNOWN_VERSIONS = ["v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658"];
 if (!KNOWN_VERSIONS.includes(VER)) {
   console.log(`\n  ✗ FATAL: version tag "${VER}" is not registered in this suite.`);
   console.log("    Registered: " + KNOWN_VERSIONS.join(", "));
   process.exit(1);
 }
-const POST = ["v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657"].includes(VER);   // an array, so the next registration widens it
+const POST = ["v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658"].includes(VER);   // an array, so the next registration widens it
 const E_PRIOR = "v642";
 // v6.44 (D-71, docs/SCOPE_D71_D72_D73_V644.md): DD-7's "only to the first retirement" is replaced by the in-year rule — `retireStartBalances`
 // stops B at A's year too, `laterBLeftOut` is gone, and B's later contributions join every projection in the years they are made (t108).
 // The checks below that pinned DD-7's leave-out read v6.44's rule on this leg. An array, so the registrar widens it.
-const D71 = ["v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657"].includes(VER);        // v6.44's in-year rule — an array, so the next registration widens it (v6.45: this comment read "a constant, so the registrar cannot widen it", which was false)
+const D71 = ["v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658"].includes(VER);        // v6.44's in-year rule — an array, so the next registration widens it (v6.45: this comment read "a constant, so the registrar cannot widen it", which was false)
 const KD64 = "[KNOWN DEFECT 2026-11-03, D-64 — flips at v6.43]", KD70 = "[KNOWN DEFECT 2026-11-03, D-70 — flips at v6.43]";
 const require = createRequire(import.meta.url);
 const M = await import(pathToFileURL(join(HERE, `app_${VER}.mjs`)).href);
@@ -337,7 +337,7 @@ console.log("  F — rendered, the Field Manual and METHODOLOGY");
       FM.includes("The money the Withdrawal tab, What Breaks and Backtest start from (v6.43).") && FM.includes("On the example the Withdrawal tab opens $102,600 higher, in 2029’s dollars")
       && FM.includes("now has that money counted as yours, so its required distributions are taken")
       && FM.includes("What Breaks and Backtest move more: on the example they start from $1.74M, where they started from $1.65M")
-      && FM.includes("in the Withdrawal tab a part larger than your after-tax money, holdings and contributions together is still not charged")
+      && FM.includes("in the Withdrawal tab a part larger than your after-tax money, holdings and contributions together " + (+VER.slice(1) >= 658 ? "was still not charged until v6.58" : "is still not charged"))
       && FM.indexOf("start from (v6.43).") < FM.indexOf("UI SIZE and the phone layout (v6.42)."));
     T("F-2 Field Manual, Withdrawal Strategy and the units sentence: the three start with the contributions; a later spouse only to the first retirement",
       FM.includes("this schedule, Backtest and What Breaks start from today's holdings plus the contributions you plan to make before retiring, less those rows")
@@ -350,7 +350,7 @@ console.log("  F — rendered, the Field Manual and METHODOLOGY");
     T("F-3 METHODOLOGY: the v6.43 section, the corrected accrual section (eight sites, not nine) and the single-plan rule",
       !!MP && MD.includes("## The money the Withdrawal tab, What Breaks and Backtest start from (v6.43)") && MD.includes("All eight consumer sites call a single constructor")
       && MD.includes("**A single plan's accounts are the one person's (v6.43).**") && MD.includes("buckets $1,500,000 × 1.0844728 + $102,600 = $1,729,309")
-      && MD.includes("**Still not charged, stated:**") && MD.includes("A plan already retired whose spouse still contributes opens with none of them (DD-7)"), MP || "no METHODOLOGY.md");
+      && (MD.includes("**Still not charged, stated:**") || MD.includes("**Until v6.58 a further part was not charged:**")) && MD.includes("A plan already retired whose spouse still contributes opens with none of them (DD-7)"), MP || "no METHODOLOGY.md");
   } else {
     T(`F-1 ${KD64} the Field Manual says the three start from today's holdings less the one-time rows`, FM.includes("this schedule, Backtest and What Breaks start from today's holdings less those rows"));
   }
@@ -381,7 +381,7 @@ console.log("  F — rendered, the Field Manual and METHODOLOGY");
     T(`F-5 the sleeve card shows the schedule's own opening in ${RD}'s dollars: Traditional ${k(bkD * oD.tradFrac)}, Roth ${k(bkD * oD.rothFrac)} (DD-8 (a))`,
       wd.includes(`At the start of ${RD}, in that year's dollars, the contributions planned before then included: Traditional ${k(bkD * oD.tradFrac)}; Roth ${k(bkD * oD.rothFrac)}.`) && !wd.includes("Starting Traditional"));
     T("F-6 the Withdrawal tab's units note and D-44 sentence name the contributions", wd.includes(`plus the contributions planned before then, at their face value (from v6.43; through v6.42 they were left out of the balance)`)
-      && wd.includes(`then your retirement accounts — the contributions planned before ${RD} included — with no tax on anything taken from them`));
+      && wd.includes(`then your retirement accounts — the contributions planned before ${RD} included — ${+VER.slice(1) >= 658 ? "then the IRA, annuity, HSA and Roth money under Other accounts (from v6.58), " : ""}with no tax on anything taken from them`));
     const st = DG.retireStartToday(RD);
     T(`F-7 Backtest's start is the helper's ($${(st / 1e6).toFixed(2)}M) and names the contributions`, bt.includes(`against your $${(st / 1e6).toFixed(2)}M (today's holdings ${DG.retireStartNote(RD)}), before tax`)
       && DG.retireStartNote(RD).startsWith("plus $"));

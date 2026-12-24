@@ -37,20 +37,20 @@ console.error = () => {}; console.warn = () => {};
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const VER = process.argv[2] || "v637";
-const KNOWN_VERSIONS = ["v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657"];
+const KNOWN_VERSIONS = ["v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658"];
 // v6.47 (D-77): the tab's draw series carries each spouse's spousal top-up from its month, spouse B's depending on which of spouse A's claims
 // the column takes. Several plans here reach one (spouse A's benefit at 67 above twice spouse B's $1,800 — the reported plan's $3,833 among
 // them), so from v6.47 the oracle adds it, from the suite's own oracle (tools/spousal_oracle.mjs), and §C's hand pins are restated with it.
 // An array, so the next registration widens it.
-const TOP = ["v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657"].includes(VER);
-const D56 = ["v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657"].includes(VER);   // v6.46 (D-56): the oracle's new rule — an array, so the next registration widens it
+const TOP = ["v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658"].includes(VER);
+const D56 = ["v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658"].includes(VER);   // v6.46 (D-56): the oracle's new rule — an array, so the next registration widens it
 if (!KNOWN_VERSIONS.includes(VER)) {
   console.log(`\n  ✗ FATAL: version tag "${VER}" is not registered in this suite.`);
   console.log("    Registered: " + KNOWN_VERSIONS.join(", "));
   process.exit(1);
 }
-const D81 = ["v652", "v653", "v654", "v655", "v656", "v657"].includes(VER);   // v6.52 (D-81): an array, so the next registration widens it
-const POST = ["v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657"].includes(VER);   // an array, so the next registration widens it
+const D81 = ["v652", "v653", "v654", "v655", "v656", "v657", "v658"].includes(VER);   // v6.52 (D-81): an array, so the next registration widens it
+const POST = ["v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658"].includes(VER);   // an array, so the next registration widens it
 const D_PRIOR = "v636";                // §D's prior module — a constant, so the registrar cannot widen it (t76 records why)
 const KD = "[KNOWN DEFECT 2026-10-29, F-29 — flips at v6.37]";
 dom.reconfigure({ url: "https://stextor.github.io/danger-close/" }); globalThis.location = window.location;   // the self-hosted branch
@@ -80,11 +80,13 @@ const JTXT = all(AST, n => n.type === "JSXText").map(n => n.value.replace(/\s+/g
 const STRS = all(AST, n => (n.type === "Literal" && typeof n.value === "string") || n.type === "TemplateElement").map(n => n.type === "Literal" ? n.value : n.value.cooked).join(" ¦ ");
 T("A-0 SETUP: both slider states found, each one useState call", !!initA && !!initB);
 const HELP = AST.body.find(n => n.type === "FunctionDeclaration" && n.id && n.id.name === "ssTabClaimAge");
+const HELPW = AST.body.find(n => n.type === "FunctionDeclaration" && n.id && n.id.name === "wholeClaimAge");   // v6.58 (D-80): the rounding and the clamp moved here, shared with the guided setup
 if (POST) {
   T("A-1 spouse B's slider starts from her plan's claim age through ssTabClaimAge(\"B\")", !!initB && initB.type === "ArrowFunctionExpression" && SRCOF(initB) === '()=>ssTabClaimAge("B")', initB && SRCOF(initB));
   T("A-2 spouse A's slider starts from the plan's claim age, the same way (DS-1 (a))", !!initA && initA.type === "ArrowFunctionExpression" && SRCOF(initA) === '()=>ssTabClaimAge("A")', initA && SRCOF(initA));
   T("A-2b ssTabClaimAge is module-level, reads incomeSources' plannedAge, rounds it, clamps it to 62–70 and falls back as PLAN_TIMELINE does (67 / 63)",
-    !!HELP && SRCOF(HELP).includes("Math.round(Number(src&&src.plannedAge))") && SRCOF(HELP).includes("Math.min(70,Math.max(62,") && SRCOF(HELP).includes('(who==="A"?67:63)'));
+    +VER.slice(1) >= 658 ? !!HELP && !!HELPW && SRCOF(HELP).includes('returnwholeClaimAge(src&&src.plannedAge,who==="A"?67:63)') && SRCOF(HELPW).includes("Math.round(Number(v))") && SRCOF(HELPW).includes("Math.min(70,Math.max(62,") && SRCOF(HELPW).includes("n>0?n:fallback")
+      : !!HELP && SRCOF(HELP).includes("Math.round(Number(src&&src.plannedAge))") && SRCOF(HELP).includes("Math.min(70,Math.max(62,") && SRCOF(HELP).includes('(who==="A"?67:63)'));
   T("A-3 EXTINCTION: the identifiers of the old baselines are gone (spouseBActual, spouseBModelDelta, fraClaimMonth, _ssAYrFRA, spouseASSfra, drawFRA)",
     ["spouseBActual", "spouseBModelDelta", "fraClaimMonth", "_ssAYrFRA", "spouseASSfra", "drawFRA"].every(n => idents(n) === 0),
     ["spouseBActual", "spouseBModelDelta", "fraClaimMonth", "_ssAYrFRA", "spouseASSfra", "drawFRA"].map(n => n + ":" + idents(n)).join(" "));

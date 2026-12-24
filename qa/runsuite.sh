@@ -568,6 +568,10 @@ tally "t119-$CUR"   node t119_income_phases.mjs "$CUR"
 # same program as v6.56's. t34 to t68 run on the frozen 2026 rows (state_rows_2026.mjs) from here. T120_SECTIONS is the controls' only.
 tally "t120-$PRIOR" node t120_state_2027.mjs "$PRIOR"
 tally "t120-$CUR"   node t120_state_2027.mjs "$CUR"
+# t121 (v6.58) — whole years and claim ages at load (D-80, D-85), and a large one-time expense before retirement (D-74): every damaged value against
+# its whole-number twin, the three projections' opening money on a grid of expenses, My Data and the guided setup typed. T121_SECTIONS is the controls' only.
+tally "t121-$PRIOR" node t121_whole_numbers.mjs "$PRIOR"
+tally "t121-$CUR"   node t121_whole_numbers.mjs "$CUR"
 echo "== TOOLING (not counted in APP TOTAL) =="
 tally "t21" node t21_tools.mjs
 tally "domdiff" node domdiff_withdrawal.mjs "$PRIOR" "$CUR"

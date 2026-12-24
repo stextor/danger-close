@@ -37,16 +37,16 @@ console.error = () => {}; console.warn = () => {};
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const VER = process.argv[2] || "v635";
-const KNOWN_VERSIONS = ["v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657"];
+const KNOWN_VERSIONS = ["v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658"];
 if (!KNOWN_VERSIONS.includes(VER)) {
   console.log(`\n  ✗ FATAL: version tag "${VER}" is not registered in this suite.`);
   console.log("    Registered: " + KNOWN_VERSIONS.join(", "));
   process.exit(1);
 }
-const POST = ["v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657"].includes(VER);   // an array, so the next registration widens it
+const POST = ["v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658"].includes(VER);   // an array, so the next registration widens it
 // v6.43 (D-64): the buckets open with the planned contributions at face, after the one-time charge and the carry; Backtest and What Breaks
 // start from today's holdings plus them. An array, so the next registration widens it.
-const U643 = ["v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657"].includes(VER);
+const U643 = ["v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658"].includes(VER);
 const D_PRIOR = "v634";                // the differential's prior leg — a constant, so the registrar cannot widen it (t76 records why)
 const KD = "[KNOWN DEFECT 2026-10-28, D-62 — flips at v6.35]", KW = "[KNOWN DEFECT 2026-10-28, D-65 — flips at v6.35]", KO = "[KNOWN DEFECT 2026-10-28, D-44 — flips at v6.35]";
 const require = createRequire(import.meta.url);
@@ -373,7 +373,7 @@ if (POST) {
     const obj = a.type === "ObjectExpression" ? a : a.type === "Identifier" ? decls.filter(d => d.id.name === a.name && d.start < call.start).sort((x, y) => y.start - x.start)[0]?.init : null;
     return !!obj && obj.properties.some(p => p.type === "Property" && ((p.key.type === "Identifier" && p.key.name === "workMagi") || p.key.value === "workMagi")); };
   // v6.36 (D-66): What Breaks' builder left with its call (it reads the Monte Carlo's schedule), so three sites from v6.36. An array, so the registrar widens it.
-  const B6_N = ["v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657"].includes(VER) ? 3 : 4;
+  const B6_N = ["v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658"].includes(VER) ? 3 : 4;
   if (POST) T(`B-6: every object passed to runRothStrategies carries workMagi — ${calls.length} call sites (${B6_N} expected; one more builder without it fails here)`, calls.length === B6_N && calls.every(carries),
     calls.filter(c => !carries(c)).map(c => `L${c.loc.start.line}`).join(", "));
   else T(`B-6 ${KW}: no object passed to runRothStrategies carries workMagi (${calls.length} call sites)`, calls.length === 4 && !calls.some(carries));
@@ -591,7 +591,7 @@ if (POST) {
   await go("what breaks"); const wb0 = txt();
   if (POST) {
     T("C-6: the Withdrawal tab says a one-time row before retirement is paid from savings, after-tax money first, untaxed", U643
-      ? w0.includes(`a one-time row dated before ${RY} is paid from your savings before it: the schedule starts from today's holdings less those rows, after-tax money first, then your retirement accounts — the contributions planned before ${RY} included — with no tax on anything taken from them (from v6.35; before, such a row was not charged at all).`)
+      ? w0.includes(`a one-time row dated before ${RY} is paid from your savings before it: the schedule starts from today's holdings less those rows, after-tax money first, then your retirement accounts — the contributions planned before ${RY} included — ${+VER.slice(1) >= 658 ? "then the IRA, annuity, HSA and Roth money under Other accounts (from v6.58), " : ""}with no tax on anything taken from them (from v6.35; before, such a row was not charged at all).`)
       : w0.includes(`a one-time row dated before ${RY} is paid from your savings before it: the schedule starts from today's holdings less those rows, after-tax money first, with no tax on anything taken from your retirement accounts (from v6.35; before, such a row was not charged at all).`));
     T("C-6b: Backtest and What Breaks say so too; the v6.18/v6.20 Backtest sentence stays", bt0.includes("From v6.35 one dated before retirement comes out of this backtest's starting portfolio, untaxed; before, it was not charged here at all.")
       && /\(Both spend your one-time expenses: this backtest from v6\.18, the MC in the quarter each one falls from v6\.20\.\)/.test(bt0)
