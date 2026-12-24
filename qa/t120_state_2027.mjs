@@ -23,13 +23,13 @@ import { ROWS_2026 } from "./state_rows_2026.mjs";
 console.error = () => {}; console.warn = () => {};
 const HERE = dirname(fileURLToPath(import.meta.url));
 const VER = process.argv[2] || "v657";
-const KNOWN_VERSIONS = ["v656", "v657"];
+const KNOWN_VERSIONS = ["v656", "v657", "v658"];
 if (!KNOWN_VERSIONS.includes(VER)) {
   console.log(`\n  ✗ FATAL: version tag "${VER}" is not registered in this suite.`);
   console.log("    Registered: " + KNOWN_VERSIONS.join(", "));
   process.exit(1);
 }
-const POST = ["v657"].includes(VER);   // an array, so the next registration widens it
+const POST = ["v657", "v658"].includes(VER);   // an array, so the next registration widens it
 const C_PRIOR = "v656";                // §F's prior leg — a constant, so the registrar cannot widen it
 const KD = "[KNOWN DEFECT 2026-12-23, D-18 — flips at v6.57]";
 const ON = x => !process.env.T120_SECTIONS || process.env.T120_SECTIONS.split(",").includes(x);   // the negative controls' switch only
