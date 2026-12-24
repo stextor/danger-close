@@ -12,9 +12,9 @@ import { dirname, join } from "path";
 import { fileURLToPath } from "url";
 console.error = () => {}; console.warn = () => {};
 const HERE = dirname(fileURLToPath(import.meta.url)), VER = process.argv[2] || "v658", require = createRequire(import.meta.url);
-const KNOWN_VERSIONS = ["v657", "v658"];
+const KNOWN_VERSIONS = ["v657", "v658", "v659"];
 if (!KNOWN_VERSIONS.includes(VER)) { console.log(`\n  ✗ FATAL: version tag "${VER}" is not registered in this suite. Registered: ${KNOWN_VERSIONS.join(", ")}`); process.exit(1); }
-const POST = ["v658"].includes(VER);   // an array, so the next registration widens it
+const POST = ["v658", "v659"].includes(VER);   // an array, so the next registration widens it
 const C_PRIOR = "v" + "657";           // §D's prior leg — spelled so the registrar cannot widen it
 const KD = id => `[KNOWN DEFECT 2026-12-23, ${id} — flips at v6.58]`;
 const ON = x => !process.env.T121_SECTIONS || process.env.T121_SECTIONS.split(",").includes(x);   // the negative controls' switch only
@@ -151,7 +151,7 @@ if (ON("F")) {
   const saved = DG.PORTFOLIO().retireYear, ctx = DG.MASTER_PROMPT(); await tab("withdrawal"); const wd = text(); await tab("my data"); const md = text(), box2 = field(/retirement year/i);
   if (POST) {
     T("F-1 My Data typed with 2029.5 and saved: 2029 is stored, and neither the Withdrawal tab nor the Ask AI context names a half year", saved === 2029 && !/20\d\d\.5/.test(wd) && /Target retirement year: 2029\./.test(ctx) && !/20\d\d\.5/.test(ctx), `${saved} ${(ctx.match(/Target retirement year.{0,30}/) || [""])[0]}`);
-    T("F-2 …My Data says so and shows 2029", /or were not whole numbers, and were adjusted\. Check them below: *· Retirement year: 2029\.5 → 2029/.test(md) && box2.value === "2029", (md.match(/Some values in this plan.{0,220}/) || ["no notice"])[0]);
+    T("F-2 …My Data says so and shows 2029", /were not whole numbers, (?:and were adjusted|or were dates it could not read)\. Check them below: *· Retirement year: 2029\.5 → 2029/.test(md) && box2.value === "2029", (md.match(/Some values in this plan.{0,220}/) || ["no notice"])[0]);
   } else T(`F-1 ${KD("D-85")}: My Data stores 2029.5 and the Withdrawal tab lists half years`, saved === 2029.5 && /2030\.5/.test(wd), String(saved));
   // unsaved state: a new job row and the contribution line take the whole year before any save
   if (POST) { await type(field(/retirement year/i), "2031.5"); await click(btn(/add.*job|\+.*(work|job)/i));

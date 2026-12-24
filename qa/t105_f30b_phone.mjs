@@ -41,13 +41,13 @@ console.error = () => {}; console.warn = () => {};
 const HERE = dirname(fileURLToPath(import.meta.url));
 const VER = process.argv[2] || "v641";
 const DUMP = process.argv.includes("--dump");
-const KNOWN_VERSIONS = ["v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658"];
+const KNOWN_VERSIONS = ["v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659"];
 if (!KNOWN_VERSIONS.includes(VER)) {
   console.log(`\n  ✗ FATAL: version tag "${VER}" is not registered in this suite.`);
   console.log("    Registered: " + KNOWN_VERSIONS.join(", "));
   process.exit(1);
 }
-const POST = ["v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658"].includes(VER);   // an array, so the next registration widens it
+const POST = ["v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659"].includes(VER);   // an array, so the next registration widens it
 const B_PRIOR = "v640";                // §B's comparison leg — a constant, so the registrar cannot widen it (t76 records why)
 const KD = "[KNOWN DEFECT 2026-10-31, F-30 — flips at v6.41]";
 dom.reconfigure({ url: "https://stextor.github.io/danger-close/" }); globalThis.location = window.location;
@@ -123,7 +123,7 @@ const SRCOF = n => SRC.slice(n.range[0], n.range[1]);
 // v6.42 (F-32, docs/SCOPE_F32_UI_SIZE_V642.md): the phone rules moved from the window's media query to the class .dc-narrow on the app's
 // zoomed root (the layout width), and the 699 px rule to .dc-sub700w. From v6.42 PHONE reads the .dc-narrow rules with that prefix taken off and
 // SUB700 the .dc-sub700w rule, so every check below reads the same rules on every leg; t106 holds the move itself (EXTINCTION of the media query).
-const NARROWKEY = ["v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658"].includes(VER);   // an array, so the next registration widens it
+const NARROWKEY = ["v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659"].includes(VER);   // an array, so the next registration widens it
 const keyed = (css, key) => css.split("\n").map(l => l.trim()).filter(l => l.startsWith(key + " "))
   .map(l => l.split(", ").map(x => x.startsWith(key + " ") ? x.slice(key.length + 1) : x).join(", ")).join("\n");
 const unkeyed = css => css.split("\n").filter(l => !l.trim().startsWith(".dc-narrow ") && !l.trim().startsWith(".dc-sub700w ")).join("\n");
@@ -237,10 +237,12 @@ for (const s of SITES) {
 }
 // EXTINCTION over the five tabs.
 const PHONE_CLASSES = ["dc-cards-phone", "dc-stack-phone", "dc-two-phone"];
+const D87 = ["v659"].includes(VER);   // v6.59: My Data's three mix boxes (an array, so the next registration widens it)
 const EXEMPT = [   // measured with no overlap at 360–1440 px on five plans at UI SIZE 100–150% (scope §1); each must still match exactly the count
   { tab: "ss", key: M(TWO), n: 4, why: "four two-column grids of short labelled figures (the gap card, the break-even, two summary rows)" },
   { tab: "mydata", key: M("minmax(0, 1fr)", TWO), n: 3, why: "spouse A / spouse B columns, one column for a single plan" },
   { tab: "mydata", key: M(TWO), n: 1, why: "two columns of contribution inputs" },
+  ...(D87 ? [{ tab: "mydata", key: M("repeat(3, minmax(0, 1fr))"), n: 1, why: "v6.59 (D-87): three short percent boxes, stacked under 360 px by dc-stack-xs; no overlap or clipping at 320–1024 px, UI SIZE 100, 125 and 150%" }] : []),
 ];
 T("A-6 SETUP: each exempt set is still there, at its count (a list that has outlived its sites guards nothing)", EXEMPT.every(e => find(e.tab, e.key).length === e.n),
   EXEMPT.map(e => find(e.tab, e.key).length).join(","));
@@ -250,8 +252,8 @@ const scrolls = g => g.parCls.split(" ").includes("dc-scrollx") && (g.parFloor =
 const floored = g => pxOf(g.minW) >= 200;
 const FIVE = ["mydata", "ss", "expenses", "taxes", "income"];
 const unprotected = FIVE.flatMap(t => G[t]).filter(g => g.shrink >= 2 && !exempt(g) && !scrolls(g) && !floored(g) && !PHONE_CLASSES.some(c => hasCls(g, c)));
-T("A-7 SETUP: the walk sees every grid of the five tabs (v6.40's count: My Data 16, Social Security 10, Expenses 5, Taxes 3, Income 3)",
-  G.mydata.length === 16 && G.ss.length === 10 && G.expenses.length === 5 && G.taxes.length === 3 && G.income.length === 3, FIVE.map(t => `${t}:${G[t].length}`).join(" "));
+T("A-7 SETUP: the walk sees every grid of the five tabs (v6.40's count: My Data 16, 17 from v6.59, Social Security 10, Expenses 5, Taxes 3, Income 3)",
+  G.mydata.length === (D87 ? 17 : 16) && G.ss.length === 10 && G.expenses.length === 5 && G.taxes.length === 3 && G.income.length === 3, FIVE.map(t => `${t}:${G[t].length}`).join(" "));
 if (POST) T("A-8 EXTINCTION: no grid on the five tabs with two or more tracks that can shrink to zero stands unprotected (a new one fails here)",
   unprotected.length === 0, unprotected.map(g => `L${g.line} ${g.tps.join(" | ")}`).join("; "));
 else T(`A-8 ${KD} exactly fifteen grids stand unprotected (M1, M2 ×2, M4, M6 ×5, S1–S3, E1, T1, T2)`, unprotected.length === 15, unprotected.map(g => `L${g.line}`).join(" "));

@@ -572,6 +572,10 @@ tally "t120-$CUR"   node t120_state_2027.mjs "$CUR"
 # its whole-number twin, the three projections' opening money on a grid of expenses, My Data and the guided setup typed. T121_SECTIONS is the controls' only.
 tally "t121-$PRIOR" node t121_whole_numbers.mjs "$PRIOR"
 tally "t121-$CUR"   node t121_whole_numbers.mjs "$CUR"
+# t122 (v6.59) — expense dates the engines can match (D-86) and the asset mix of a plan with no holdings (D-87): odd dates against plain twins in every
+# engine, no-holdings plans against $0-holding twins, the mix entered in My Data, every tab of such a plan. T122_SECTIONS is the controls' only.
+tally "t122-$PRIOR" node t122_no_holdings.mjs "$PRIOR"
+tally "t122-$CUR"   node t122_no_holdings.mjs "$CUR"
 echo "== TOOLING (not counted in APP TOTAL) =="
 tally "t21" node t21_tools.mjs
 tally "domdiff" node domdiff_withdrawal.mjs "$PRIOR" "$CUR"
