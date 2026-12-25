@@ -79,7 +79,7 @@ const WORK_TAPER = [20000, 18000, 15000]; // the app's built-in demo taper (acti
 // MODE is set per ledger() call — v630 swaps the rates, every other mode keeps the 2% proxy exactly as validated.
 let MODE = "v537";
 const CHAINED_GAP = 0.0025;   // CBO Budget Options, 12 December 2024
-const UNITS = () => MODE === "v630" || MODE === "v631" || MODE === "v649" || MODE === "v650" || MODE === "v651" || MODE === "v652" || MODE === "v653" || MODE === "v654" || MODE === "v655" || MODE === "v656" || MODE === "v657" || MODE === "v658" || MODE === "v659";
+const UNITS = () => MODE === "v630" || MODE === "v631" || MODE === "v649" || MODE === "v650" || MODE === "v651" || MODE === "v652" || MODE === "v653" || MODE === "v654" || MODE === "v655" || MODE === "v656" || MODE === "v657" || MODE === "v658" || MODE === "v659" || MODE === "v660";
 // v6.49: the year a table is indexed from — 2027 for a year from 2027 in mode v649 (its own table), otherwise the as-of year (2026, as validated).
 const H27 = (yr) => MODE === "v649" && yr >= 2027;
 const fromYr = (yr, asOf) => H27(yr) ? 2027 : asOf;
@@ -163,7 +163,7 @@ export function ledger(P, convAmount, baselineSub, mode) {
       (P.annShareA || 0) !== 0 || (P.annShareB || 0) !== 0)
     throw new Error("fixture outside sim scope");
   MODE = mode;
-  const v630 = mode === "v630" || mode === "v631" || mode === "v649" || mode === "v650" || mode === "v651" || mode === "v652" || mode === "v653" || mode === "v654" || mode === "v655" || mode === "v656" || mode === "v657" || mode === "v658" || mode === "v659";   // v649 = v630 with the 2027 tables
+  const v630 = mode === "v630" || mode === "v631" || mode === "v649" || mode === "v650" || mode === "v651" || mode === "v652" || mode === "v653" || mode === "v654" || mode === "v655" || mode === "v656" || mode === "v657" || mode === "v658" || mode === "v659" || mode === "v660";   // v649 = v630 with the 2027 tables
   // v6.30: today's balances carried to the retirement year; the basis opened on TODAY's pool and left nominal.
   const RB = kY(P.retireYr, P.asOfYr);
   // DU-7 (a): the holdings carried, the planned-contribution accrual at FACE value (the v5.10 rule; P's acc* fields, 0 when absent). The
