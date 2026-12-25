@@ -361,7 +361,8 @@ capital-gains excise. Verify your state.
 
 ## 7. Roth conversion modeling
 
-**The comparator sees the spending draw (v5.84).** Engine A — the strategy comparator, the solve-for grid, the grid's
+*(Superseded at v6.61: each strategy now pays for the household's spending from its own accounts — see* The Roth comparison pays for the household's spending (v6.61)*. The
+paragraph is kept as the record of v5.84–v6.60.)* **The comparator sees the spending draw (v5.84).** Engine A — the strategy comparator, the solve-for grid, the grid's
 current-slider row and the stress solver's tax estimate — now includes the household's ordinary spending draw from
 Traditional in its ordinary base, per year: the series Engines B and C have used since v5.74, taken from the withdrawal plan
 at the slider's conversion amount (exact for the slider's own strategy, an approximation for the others). It is **taxed, not
@@ -1550,7 +1551,8 @@ the engine itself, so a term added to the total later cannot go unlisted without
    from Engine A's balances: that needs each strategy's own spending path, which Engine A cannot compute, and one shared
    series drained from every strategy decided the solver's winner by its own approximation (measured). So Engine A's
    Traditional balance still omits spending — the same overstatement in every strategy — disclosed in the Field Manual;
-   follow-up **D-7b**.
+   follow-up **D-7b**. *(Closed at v6.61, MissingFeatures D-68: the engine does compute each strategy's own spending path, from a need that is
+   the same for all of them.)*
 5. **The draws follow the selected Monte Carlo scenario**, as the gains already did. Lifetime
    ordinary draw on the example household is $352,485 base, $660,662 bear, $352,386 bull — so the
    Taxes tab's headline figure now moves when the scenario picker moves. That is correct, and new.
@@ -2273,8 +2275,8 @@ model had been forcing annuity money out through RMDs the law does not require. 
 reaches the Roth, so where conversions were large a strategy's estate figure can fall (the highest estate on the suite's Other-accounts household fell
 $43,880) while others rise. Neither direction was chosen; both follow from the law.
 
-**What is still approximate.** Engine A taxes the spending draw without draining it (v5.84), so in that engine the annuity share moves with RMDs and
-conversions only. The QCD cap admits employer-plan dollars, which in law must reach an IRA first (the attribution already sends a QCD to IRA dollars
+**What is still approximate.** *(Through v6.60)* Engine A taxed the spending draw without draining it (v5.84), so in that engine the annuity share moved with RMDs and
+conversions only; from v6.61 the draw takes annuity money in proportion, as elsewhere. The QCD cap admits employer-plan dollars, which in law must reach an IRA first (the attribution already sends a QCD to IRA dollars
 first). The annuity's after-tax basis is still taxed as ordinary income (the pessimistic simplification above). The draw order is unchanged.
 
 ## Engine D converts an IRA entered under Other accounts, and carries it as an account (v6.08)
@@ -3605,7 +3607,8 @@ A, cut) and is $8,048 (the schedule, either way). The Field Manual's cut paragra
   the scope; not adopted).
 - The QCD lowers What Breaks' tax as it lowers the Monte Carlo's, and the gift itself is not charged in either (*The Taxes tab and the
   drawdown*, item 3).
-- The Roth tab's figures still come from Engine A and run high on most plans (MissingFeatures **D-68**, filed at this release).
+- The Roth tab's figures still come from Engine A and run high on most plans (MissingFeatures **D-68**, filed at this release). *(Closed at v6.61: its tax now
+  lands near the Taxes and IRMAA tabs'.)*
 
 ## The money the Withdrawal tab, What Breaks and Backtest start from (v6.43)
 
@@ -4439,3 +4442,68 @@ solve-for grid stays $130,000 a year.
 - **A negative figure larger than the after-tax money** is not taken from the Traditional balance the Taxes and IRMAA tabs figure required distributions on; conservative.
 - **The example's built-in wages for spouse B** stay out of Backtest and What Breaks, as they stay out of the Monte Carlo. What Breaks still charges their tax. Conservative.
 - A home move in a year other than retirement is not modelled.
+
+## The Roth comparison pays for the household's spending (v6.61)
+
+`docs/SCOPE_D68_ROTH_SPENDING.md`, EA-1 to EA-4 (a) (Steve, 2026-12-25). MissingFeatures **D-68** closed; **D-90** filed and closed.
+
+**What was wrong.** The Roth tab's strategy comparator and solve-for grid (Engine A) taxed the Traditional money the plan spends but took none of the household's spending out of any account.
+Every strategy kept growing money that was gone. D-68 was filed as mostly conservative, which is true of the tax. It was not true of the **estate**, the figure the tab ranks by: that ran about
+twice too high, and nothing in the app said so. A plan that could not pay for its spending was shown a large estate and no warning.
+
+**What each strategy does now, each year, in this order:**
+1. **The need** is the expense table's year, in that year's dollars, with the survivor's lower spending from the first death, less Social Security, the pension and all other income. It is the
+   Withdrawal tab's figure to the cent, and the same for every strategy.
+2. **The year's required distribution pays first.** Only what spending does not use goes to the after-tax account. Through v6.60 all of it did.
+3. **Then after-tax money.** The gain on what is sold is taxed with the year's dividends and counts in MAGI, for IRMAA and the ACA subsidy too.
+4. **Then Traditional and Roth**, in proportion to what is left of each after the required distribution. The Traditional part is ordinary income, and takes annuity money in its share.
+5. **The conversion is sized after that**, so a bracket-filling strategy sees the year's real income.
+
+This answers what stopped v5.84. That release drained **one** shared series, the slider's own draws, from every strategy, and the choice of series decided the winner. Here nothing is shared
+but the need. No cell of the grid reads the slider any more, so the tab's statement that the 25 choices do not move with it, untrue from v5.84 to v6.60, is true again.
+
+**A lost ACA subsidy is always paid for.** What the after-tax account cannot cover comes from Roth, then Traditional, as a tax bill does. Through v6.60 the remainder was dropped; with spending paid
+from that account it is often empty on the bridge.
+
+**No dollar pays twice.** A required distribution that was spent cannot also pay tax, and Traditional money that paid a bill is neither converted nor saved.
+
+**Running out (EA-2).** A strategy that cannot pay the year's spending or tax is marked with that year. Income above the year's spending counts against a bill the accounts cannot cover, so a plan whose income pays
+for everything is never marked. The tab shows the year in place of an estate. For every goal it ranks below every strategy that lasts, and two that
+run out rank by the spending and tax left unpaid, least first. The break-even card does not report one path passing another once either is out of money.
+
+**The grid's settings (D-90, EA-4).** The grid was computed before the page applied the chosen scenario's weights, and before it read the ACA law and the Social Security cut; the last two were not
+among the things that trigger a recalculation. So on first view, and after a change to any of the three, its cells could stand on the previous setting while the slider's own card used the new one. The example
+opened with *"rank #1 of 25"* beside *"−$105K vs #1"*; its true rank was #11. All three are now in force before the grid is computed, and each triggers it.
+
+**Measured** (the example, BULL-LEANING, today's dollars, a $70,000 slider):
+
+| Strategy | Estate, v6.60 | Estate, v6.61 | Lifetime tax + IRMAA, v6.60 | v6.61 |
+|---|---|---|---|---|
+| No conversions | $2,538,000 | $1,343,000 | $252,000 | $194,000 |
+| Fill 12% (the best, both releases) | $2,608,000 | $1,400,000 | $246,000 | $195,000 |
+| Fill 22% | $2,554,000 | $1,307,000 | $328,000 | $285,000 |
+| Fill 24% | $2,468,000 | $1,202,000 | $374,000 | $342,000 |
+| Stay under IRMAA | $2,586,000 | $1,337,000 | $310,000 | $267,000 |
+| The slider | $2,601,000 | $1,385,000 | $246,000 | $198,000 |
+| Stay under the ACA cliff | $2,460,000 | $1,215,000 | $392,000 | $350,000 |
+
+Across 42 cases (21 households, two scenarios):
+- the slider's estate was 1.9 times too high at the median, 1.2 to 10 times over the range;
+- the best of the named strategies is the same in 31. Where it changes, v6.60's pick costs about $6,000 or less, except on one household ($57,000 to $60,000);
+- the best cell of the 25 is the same in only 4, and v6.60's pick costs $6,500 at the median and $17,400 at most: the top cells are close (a median of 8 lie within 1% of the best). On the example it goes from
+  $130,000 a year to Fill 12%;
+- the slider's lifetime tax and IRMAA stood 21% above the Taxes and IRMAA tabs' at the median, and above them in 124 of 126 cases. They now stand 1.6% below at the median (−10.7% to +12.2%), above in 45.
+
+**Direction.** Estates fall on every plan, which is the correction. Lifetime tax falls on most, which is optimistic against v6.60 and close to the tabs that already drained the draw.
+
+**Still approximate, and disclosed.**
+- **The order in step 4 is a choice.** Spending all Traditional first keeps the same best cell in 29 of 42 cases and all Roth first in 32; the most the chosen order's pick would cost under either is $31,000 (measured at the scope).
+- **A tax bill the after-tax account cannot cover comes from Roth first**, as before v6.61. That now happens in most years on most plans. Paying it from Traditional keeps the same best cell in 28 of 42 cases, and costs $14,000 at most (scope).
+- **It does not match the Withdrawal tab's ending balance.** It grows every account at 4.5% a year in every scenario and pays each year's tax out of the accounts; the Withdrawal tab does neither.
+- **Each spouse's conversions end at that spouse's own year (EA-3)**, the year before their own required distributions, as in the tab's ladder table. The Taxes, IRMAA and Withdrawal tabs use the couple's later year. The
+  law allows either; the choice moves the best estate by $3,000 at most (scope).
+- **Income above spending is not saved**, as on the Withdrawal tab, and the tax on it is taken from the accounts while they last. That is conservative for a household whose income exceeds its spending (MissingFeatures D-91).
+- **The Withdrawal tab's order is finer.** It spends everything under Other accounts first, a Traditional IRA or annuity there included, then the holdings sleeve by sleeve. So it draws Traditional money sooner than this
+  engine does on a plan with such an account. The yearly need is the same.
+
+**Unchanged.** Engines B, C and D, the Monte Carlo, Backtest, What Breaks and every other tab. Given a plan object without the spending series, the engine is v6.60's to the bit. `t124` holds this section.

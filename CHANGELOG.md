@@ -1,5 +1,57 @@
 # Changelog
 
+## v6.61 — the Roth comparison pays for the household's spending (D-68), and its grid is never out of date (D-90)
+
+**A modelling change to the Roth tab's strategy comparator and solve-for grid.** Scoped in `docs/SCOPE_D68_ROTH_SPENDING.md` (retired by this release, §8 the build record). Steve, 2026-12-25: EA-1 to EA-4 (a), each as
+recommended. Built on v6.60 (source `cf28dccb…`). ⚠ **Estates on the Roth tab fall by about half on most plans.** They were wrong, in the flattering direction. No other tab changes.
+
+**What was wrong.** The comparison taxed the money a plan spends from Traditional and never took any spending out of the accounts. Every strategy went on growing money that was gone, so the estate the tab ranks by ran about twice
+too high, and a plan that could not pay for its spending was shown a large estate and no warning. It was filed as mostly conservative, which is true of its tax only.
+
+**What changed.**
+- **Each strategy pays for the year's spending from its own accounts:** the required distribution first, then after-tax money, then Traditional and Roth in proportion. The need is the Withdrawal tab's, to the cent.
+- **A strategy that runs out of money** shows the year it does in place of an estate, and ranks below every strategy that lasts, for all three goals. The break-even card says when the money runs out first.
+- **The ranked grid** is computed on the scenario, ACA law and Social Security cut in force, and updates with each. On first view the example's card had read *"rank #1 of 25"* beside *"−$105K vs #1"*; its true rank was #11.
+- **No grid cell depends on the slider**, as the tab has always said; from v5.84 to v6.60 that was untrue.
+- **Copy:** the comparator's note, the grid's introduction and the break-even card's method line (4.5% growth, which the page printed as 5%), the Field Manual's Roth entry and a §13 note, METHODOLOGY's new section, one README
+  line. The four version sites read v6.61.
+
+**Measured** (the example, BULL-LEANING, $70,000 slider, today's dollars). The slider's estate $2.60M → $1.39M; Fill 12%, still the best of the named strategies, $2.61M → $1.40M; lifetime tax and IRMAA $246,000 → $198,000. The
+grid's best cell goes from $130,000 a year to Fill 12%. Across 42 cases the best named strategy is the same in 31 and the grid's best cell in 4; v6.60's grid pick costs $6,500 at the median and $17,400 at most, because the top cells are close.
+The slider's lifetime tax and IRMAA stood 21% above the Taxes and IRMAA tabs' at the median and now stand 1.6% below.
+
+**MC parity:** ten of ten identical.
+
+**Tests.**
+- **`t124_roth_spending.mjs` (new, both legs;** the v6.60 leg pins the defects). **§A:** years worked by hand, and seven years against a loop written in the suite. **§B:** every household's need against the Withdrawal tab's, and each year's
+  books, through the years out of money. **§C:** EXTINCTION — more spending never raises an estate or makes money last longer; no cell depends on the slider. **§D:** running out and the ranking. **§E:** the source, and bit-identity to
+  v6.60 without the spending series. **§F:** the rendered tab: first view, each setting changed, plans that run out, all three goals; every other tab reads as v6.60's.
+- **Re-gated:** `t1` (one declaration), `t49` (what the callers pass; the grid's dependencies), `t76` (a plan whose conversions still break even: spouse A to 76, B to 100, 2061), `t86` (one more reader of the built-in wages), `t100` (wording), `t123` (the example's order of strategies), `t91` (one allowance also matches in lower case).
+  `qa/tools/boundaries.mjs` builds the plan as the tab now does.
+- **Registered.** `v661` by an AST registration (432 array entries, 366 gate extensions). By hand: `t1`'s and `t4`'s version maps, `t33` PINS, `t93`'s prior map, `t45`/`t47`/`t48`. `runsuite.sh` lists `t124`; `qa-baseline/dom_entry_v661.jsx` is new.
+
+**Counts**, from the full suite run from the packaged copies:
+- **13,650 app checks across 123 app suites, 0 failed, 0 DIED**: 7,396 current-leg, 5,771 prior-leg (v6.60), 235 and 238 in the two attribution runs, MC parity 10/10.
+- Tooling: `t21` 64, `domdiff` 32, `sets` 12 + 12. GRAND **13,770**, 0 failed.
+- ⚠ **One check first ran red, and it was the suite, not the app:** `t91` A-3 allows the Field Manual's *"convert too little…"* trade-off by name, and this release's rewording opens it in lower case. The allowance was widened, `t91` re-run alone on both legs,
+  and the totals count that run. The rest was not re-run: no app file changed.
+- Against v6.60, the current leg (+40): `t124` new (43; 8 on the v6.60 leg) and `t123` 103 → 100 (its comparison with v6.59's source, which this folder does not hold, is skipped). The prior leg (+100): `t123`'s v6.60 leg (100, against 8 on v6.59's) and `t124`'s 8.
+
+**Controls.** `qa/tools/controls_v661_roth.py`, run on a copy of the run folder: **41 of 41 (C0 and K1 to K40) as expected**, files restored. On a first run one was silent (the annuity's share after a draw) and a sharper case was added; K39 first listed one check too many, was corrected, and was re-run alone.
+
+**The review.** An agent that had not seen the build read the diff, probed the engine and rendered the tab (read-only, no suite). Taken, before the final run: a plan whose income covers everything was told it runs out; money already spent
+could pay tax too, so four grid cells and one table row that fall short read as lasting; a conversion that paid its own tax was credited in full; two sentences that claimed too much; and gaps in `t124` and one control.
+
+**Corrected.** ⚠ D-68 was filed as mostly conservative; the estate ran optimistic. ⚠ Three of the scope's figures came from a scratch copy that dropped a lost ACA subsidy or spent a dollar twice (scope §8.2).
+
+**Disclosed, not changed.**
+- A tax bill the after-tax account cannot cover comes from Roth first, as before. That now happens in most years on most plans.
+- The comparison grows every account at 4.5% in every scenario and pays tax out of the accounts, so its ending balance is not the Withdrawal tab's.
+- Each spouse's conversions end at that spouse's own year, as in the tab's ladder; the Taxes, IRMAA and Withdrawal tabs use the couple's later year.
+- Income above spending is not saved, and its tax comes from the accounts while they last (**D-91**, filed; conservative).
+
+**Provenance.** Source `e0256cd8e652173e956b9778dbd16deb` · built `index.html` `057ff60e1269944ff5d63a9140e954ea` (vite 5.4.21, `npm ci`) · `smoke_built` 22 of 22 on the packaged page.
+
 ## v6.60 — home-move cash and other income count on every tab (D-39, D-57)
 
 **A modelling change to the Withdrawal, Taxes, IRMAA, Roth, Backtest and What Breaks tabs.** Scoped in `docs/SCOPE_D39_D57.md` (retired by this release, §7 the build record). Steve, 2026-12-24:
