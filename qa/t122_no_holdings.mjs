@@ -13,9 +13,9 @@ import { dirname, join } from "path";
 import { fileURLToPath } from "url";
 console.error = () => {}; console.warn = () => {};
 const HERE = dirname(fileURLToPath(import.meta.url)), VER = process.argv[2] || "v659", require = createRequire(import.meta.url);
-const KNOWN_VERSIONS = ["v658", "v659"];
+const KNOWN_VERSIONS = ["v658", "v659", "v660"];
 if (!KNOWN_VERSIONS.includes(VER)) { console.log(`\n  ✗ FATAL: version tag "${VER}" is not registered in this suite. Registered: ${KNOWN_VERSIONS.join(", ")}`); process.exit(1); }
-const POST = ["v659"].includes(VER);   // an array, so the next registration widens it
+const POST = ["v659", "v660"].includes(VER);   // an array, so the next registration widens it
 const C_PRIOR = "v" + "658";           // §E's prior leg — spelled so the registrar cannot widen it
 const KD = id => `[KNOWN DEFECT 2026-12-24, ${id} — flips at v6.59]`;
 const ON = x => !process.env.T122_SECTIONS || process.env.T122_SECTIONS.split(",").includes(x);   // the negative controls' switch only

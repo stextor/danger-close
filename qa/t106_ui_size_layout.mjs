@@ -42,13 +42,13 @@ console.error = () => {}; console.warn = () => {};
 const HERE = dirname(fileURLToPath(import.meta.url));
 const VER = process.argv[2] || "v642";
 const DUMP = process.argv.includes("--dump");
-const KNOWN_VERSIONS = ["v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659"];
+const KNOWN_VERSIONS = ["v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660"];
 if (!KNOWN_VERSIONS.includes(VER)) {
   console.log(`\n  ✗ FATAL: version tag "${VER}" is not registered in this suite.`);
   console.log("    Registered: " + KNOWN_VERSIONS.join(", "));
   process.exit(1);
 }
-const POST = ["v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659"].includes(VER);   // an array, so the next registration widens it
+const POST = ["v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660"].includes(VER);   // an array, so the next registration widens it
 const KD = "[KNOWN DEFECT 2026-11-02, F-32 — flips at v6.42]";
 const E_PRIOR = "v641";   // §E's comparison leg — a constant, so the registrar cannot widen it (t76 records why)
 dom.reconfigure({ url: "https://stextor.github.io/danger-close/" }); globalThis.location = window.location;
@@ -175,7 +175,7 @@ if (POST) {
  ["W7", "dc-shrink-xs", /Net worth position/], ["W3a", "dc-shrink-xs", /WILL MY MONEY LAST\?/], ["W3b", "dc-shrink-xs", /HOW MUCH CAN I SPEND\?/], ["W3c", "dc-shrink-xs", /CAN I SURVIVE A CRASH\?/],
  ["W4a", "dc-shrink-xs", /Survivor-critical/], ["W4b", "dc-shrink-xs", /^<input value=\{st\.contact/], ["W4c", "dc-shrink-xs", /placeholder="Notes \(optional\)/], ["W10", "dc-shrink-xs", /sk-ant-/],
  ["W6c", "dc-fill-xs", /Embedded gain, % of brokerage money/], ["W6d", "dc-fill-xs", /Pension\(s\) \$\/month/], ["W6e", "dc-fill-xs", /Benchmark silver premium/],
- ...(["v659"].includes(VER) ? [["N18", "dc-stack-xs", /"Stocks %"/]] : []),   // v6.59 (D-87): My Data's three mix boxes; an array, so the next registration widens it
+ ...(["v659", "v660"].includes(VER) ? [["N18", "dc-stack-xs", /"Stocks %"/]] : []),   // v6.59 (D-87): My Data's three mix boxes; an array, so the next registration widens it
 ];
   const XSEL = all(AST, n => n.type === "JSXElement" && n.openingElement.attributes.some(a => a.type === "JSXAttribute" && a.name.name === "className" && a.value
     && a.value.type === "Literal" && typeof a.value.value === "string" && /-xs\b/.test(a.value.value)))
