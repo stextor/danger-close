@@ -42,13 +42,13 @@ console.error = () => {}; console.warn = () => {};
 const HERE = dirname(fileURLToPath(import.meta.url));
 const VER = process.argv[2] || "v632";
 const DUMP = process.argv.includes("--roth-dump");
-const KNOWN_VERSIONS = ["v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660"];
+const KNOWN_VERSIONS = ["v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661"];
 if (!KNOWN_VERSIONS.includes(VER)) {
   console.log(`\n  ✗ FATAL: version tag "${VER}" is not registered in this suite.`);
   console.log("    Registered: " + KNOWN_VERSIONS.join(", "));
   process.exit(1);
 }
-const POST = ["v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660"].includes(VER);   // an array, so the next registration widens it
+const POST = ["v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661"].includes(VER);   // an array, so the next registration widens it
 const KQ = "[KNOWN DEFECT 2026-10-25, D-61 — flips at v6.32]";
 const KF = "[KNOWN DEFECT 2026-10-25, F-26 — flips at v6.32]";
 dom.reconfigure({ url: "https://stextor.github.io/danger-close/" }); globalThis.location = window.location;   // the self-hosted branch
@@ -87,7 +87,7 @@ if (DUMP) {
 console.log(`t95 — QCDs AFTER A DEATH; FIVE TABS SAY WHAT THE MODEL DOES (${VER})\n`);
 const M = await import(pathToFileURL(join(HERE, `app_${VER}.mjs`)).href);
 const g = { ...M.__test, ...M.__g }, E = M.__engines;   // __g last: its getters (PORTFOLIO() …) win over __test's plain values
-if (["v660"].includes(VER)) g.PORTFOLIO().homeMoveCash = 0;   // v6.60 (D-39): the example's $130,000 of home-move cash now reaches these tabs; this suite's subject is not that cash, so it runs without it and every v6.59 pin must hold as it stood. t123 holds the cash. An array, so the next registration widens it
+if (["v660", "v661"].includes(VER)) g.PORTFOLIO().homeMoveCash = 0;   // v6.60 (D-39): the example's $130,000 of home-move cash now reaches these tabs; this suite's subject is not that cash, so it runs without it and every v6.59 pin must hold as it stood. t123 holds the cash. An array, so the next registration widens it
 const BASE = clone(g.PORTFOLIO()), EX = clone(g.EXPENSES());
 const load = P => { g.applyLoadedData({ portfolio: clone(P), expenses: clone(EX) }); return g.PLAN_TIMELINE(); };
 const mk = o => ({ ...clone(BASE), ...o });
@@ -367,7 +367,7 @@ if (POST) {
       // v6.52 (D-81): the pension in today's dollars in the year the survivor is alone from — the plan's pension ÷ (1 + the plan's inflation)^(that
       // year − the as-of year), to the dollar, computed here from the plan; through v6.51 the sentence (which says "in today's dollars") gave it at face.
       const pen0 = (P.incomeSources.pension && P.incomeSources.pension.amount) || 0, _G = window.__g, _tl = _G.PLAN_TIMELINE();
-      const ss = Math.max(P.incomeSources.ssA.planned, P.incomeSources.ssB.planned), pen = ["v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660"].includes(VER) && pen0 > 0   // an array, so the next registration widens it
+      const ss = Math.max(P.incomeSources.ssA.planned, P.incomeSources.ssB.planned), pen = ["v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661"].includes(VER) && pen0 > 0   // an array, so the next registration widens it
         ? Math.round(pen0 / Math.pow(1 + _G.expectedInflation(), Math.max(e.from, _tl.asOfYear) - _tl.asOfYear)) : pen0;
       const str = Math.round(streamsAt(P, e.from, e.survivorIsA, !e.survivorIsA)), tot = ss + pen + str;
       const line = between(early, `${sv}'s income after ${dc}'s death`, "The rest of spending");
@@ -499,7 +499,7 @@ async function domHarness() {
   };
   const grab = () => "blob:t95"; window.URL.createObjectURL = grab; window.URL.revokeObjectURL = () => {}; globalThis.URL.createObjectURL = grab; globalThis.URL.revokeObjectURL = () => {};
   require(`./dom_${VER}.cjs`);
-  if (["v660"].includes(VER)) window.__g.PORTFOLIO().homeMoveCash = 0;
+  if (["v660", "v661"].includes(VER)) window.__g.PORTFOLIO().homeMoveCash = 0;
   const React = require("react");
   const DG = window.__g, K = DG.STORAGE_KEYS();
   const body = () => window.document.body;

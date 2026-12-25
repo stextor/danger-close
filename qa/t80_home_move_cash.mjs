@@ -26,13 +26,13 @@ console.error = () => {}; console.warn = () => {};
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const VER = process.argv[2] || "v617";
-const KNOWN_VERSIONS = ["v616", "v617", "v618", "v619", "v620", "v621", "v622", "v623", "v624", "v625", "v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660"];
+const KNOWN_VERSIONS = ["v616", "v617", "v618", "v619", "v620", "v621", "v622", "v623", "v624", "v625", "v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661"];
 if (!KNOWN_VERSIONS.includes(VER)) {
   console.log(`\n  ✗ FATAL: version tag "${VER}" is not registered in this suite.`);
   console.log("    Registered: " + KNOWN_VERSIONS.join(", "));
   process.exit(1);
 }
-const POST = ["v617", "v618", "v619", "v620", "v621", "v622", "v623", "v624", "v625", "v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660"].includes(VER);   // an array, so the next registration widens it
+const POST = ["v617", "v618", "v619", "v620", "v621", "v622", "v623", "v624", "v625", "v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661"].includes(VER);   // an array, so the next registration widens it
 // The oracle's source and the differential's pair — constants, NOT `VER === "v617"`, so the registrar cannot widen them (t76 records why).
 const ORACLE_SRC = "v616", D_PRIOR = "v616", D_CUR = "v617";
 const require = createRequire(import.meta.url);
@@ -135,7 +135,7 @@ console.log("  B — one accessor, read where it should be (AST)");
          : "B-3 (prior leg): there is no accessor",
     POST ? engineSites.length === 5 && engineSites.filter(c => c.top === "runMonteCarlo").length === 2 && engineSites.filter(c => c.top === "runExtendedMC").length === 2 : calls.length === 0,
     engineSites.map(where).join(", "));
-  const allowed = ["runMonteCarlo", "runExtendedMC", "computePlanEvents", "applyLoadedDataUnchecked", "DangerCloseMain", "MyDataEditor", "homeMoveCash", ...(["v660"].includes(VER) ? ["homeMoveAtRetirement"] : [])];   // v6.60 (D-39): the one reader the retirement-start projections share (t123)
+  const allowed = ["runMonteCarlo", "runExtendedMC", "computePlanEvents", "applyLoadedDataUnchecked", "DangerCloseMain", "MyDataEditor", "homeMoveCash", ...(["v660", "v661"].includes(VER) ? ["homeMoveAtRetirement"] : [])];   // v6.60 (D-39): the one reader the retirement-start projections share (t123)
   const stray = calls.filter(c => !allowed.includes(c.top));
   T("B-4: no other function reads it — not Engines A–D, the bridge series or the Roth ladder (only the model sites, the loader, and the two screens that show it)",
     stray.length === 0, stray.map(where).join(", "));
@@ -186,7 +186,7 @@ if (VER === D_CUR && existsSync(PRI)) {
 // path floors at 0). By hand, k = 1: 130,000 × 1.01125 = 131,462.50 (D-1). Each later quarter multiplies by 1.01125 again (D-2, computed).
 console.log("  D — the hand pin");
 {
-  const plan = P => { g.applyLoadedData({ portfolio: clone(P) }); _src = mulberry(1); return g.runMonteCarlo(RY, 2, ["v660"].includes(VER) ? { taxSchedule: {} } : {}).plannedPath; };   // v6.60 (D-39): the tax schedule reads the cash too, so both plans run with none and the cash is the one difference
+  const plan = P => { g.applyLoadedData({ portfolio: clone(P) }); _src = mulberry(1); return g.runMonteCarlo(RY, 2, ["v660", "v661"].includes(VER) ? { taxSchedule: {} } : {}).plannedPath; };   // v6.60 (D-39): the tax schedule reads the cash too, so both plans run with none and the cash is the one difference
   const a = plan(BASE), b = plan(withCash(BASE, 0)), d = a.map((v, i) => v - b[i]);
   const k0 = d.findIndex(v => Math.abs(v) > 0.005);
   if (POST) {
@@ -320,7 +320,7 @@ console.log("  F — the copy");
   const NOTE_TAX = "The sale is treated as tax-free (most home-sale gains are excluded up to $250,000, or $500,000 on a joint return).";
   const FM = "Every run adds the cash from your home move at retirement to the portfolio in the quarter you retire";
   const FM_HIST = "Through v6.16 this was a fixed $130,000 added to every plan and shown nowhere";
-  const FM_ROW = "and, from v6.17, the cash from a home move at retirement (" + (["v660"].includes(VER) ? "every projection uses it from v6.60" : "the Monte Carlo tabs use it");
+  const FM_ROW = "and, from v6.17, the cash from a home move at retirement (" + (["v660", "v661"].includes(VER) ? "every projection uses it from v6.60" : "the Monte Carlo tabs use it");
   T(POST ? "F-1: My Data's note says what the figure is, that closing costs in the expenses are already counted, and that the sale is treated as tax-free"
          : "F-1 (prior leg): not yet", POST ? has(NOTE) && has(NOTE_CC) && has(NOTE_TAX) : !has(NOTE) && !has(NOTE_CC));
   T(POST ? "F-2: the Field Manual's Monte Carlo entry states the rule and the history, and its My Data table names the field"

@@ -31,13 +31,13 @@ console.error = () => {}; console.warn = () => {};
 const HERE = dirname(fileURLToPath(import.meta.url));
 const VER = process.argv[2] || "v656";
 const DUMP = process.argv[3] === "--dumpdom";
-const KNOWN_VERSIONS = ["v655", "v656", "v657", "v658", "v659", "v660"];
+const KNOWN_VERSIONS = ["v655", "v656", "v657", "v658", "v659", "v660", "v661"];
 if (!KNOWN_VERSIONS.includes(VER)) {
   console.log(`\n  ✗ FATAL: version tag "${VER}" is not registered in this suite.`);
   console.log("    Registered: " + KNOWN_VERSIONS.join(", "));
   process.exit(1);
 }
-const POST = ["v656", "v657", "v658", "v659", "v660"].includes(VER);   // an array, so the next registration widens it
+const POST = ["v656", "v657", "v658", "v659", "v660", "v661"].includes(VER);   // an array, so the next registration widens it
 const C_PRIOR = "v655";                // §B/§C's prior leg — a constant, so the registrar cannot widen it
 const KD = `[KNOWN DEFECT 2026-12-21, D-84 — flips at v6.56]`;
 const require = createRequire(import.meta.url);

@@ -36,16 +36,16 @@ console.error = () => {}; console.warn = () => {};
 const HERE = dirname(fileURLToPath(import.meta.url));
 const VER = process.argv[2] || "v646";
 const DUMP = process.argv[3] === "--dumpdom";
-const KNOWN_VERSIONS = ["v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660"];
+const KNOWN_VERSIONS = ["v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661"];
 if (!KNOWN_VERSIONS.includes(VER)) {
   console.log(`\n  ✗ FATAL: version tag "${VER}" is not registered in this suite.`);
   console.log("    Registered: " + KNOWN_VERSIONS.join(", "));
   process.exit(1);
 }
-const POST = ["v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660"].includes(VER);   // an array, so the next registration widens it
+const POST = ["v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661"].includes(VER);   // an array, so the next registration widens it
 // v6.47 (D-77 — SSA's spousal benefit modelled): from this leg each card, the combined income and the shortfall include the top-up, the
 // warning is replaced by the modelled note, and the no-benefit sentence changes where a top-up is paid. An array, so the registrar widens it.
-const TOP = ["v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660"].includes(VER);
+const TOP = ["v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661"].includes(VER);
 const C_PRIOR = "v645";                // §D's prior module — a constant, so the registrar cannot widen it
 const KD = "[KNOWN DEFECT 2026-11-05, D-56 — flips at v6.46]";
 const require = createRequire(import.meta.url);
@@ -244,7 +244,7 @@ const pen = P => Number((P.incomeSources.pension || {}).amount) || 0;
 // v6.52 (D-81): the SS tab counts the pension in today's dollars in the year each figure describes — the plan's pension ÷ (1 + its inflation)^(year −
 // the as-of year), to the dollar, computed here: the combined card at the later of retirement and the claims at the sliders' ages; the shortfall
 // when the payments end. Through v6.51 at face.
-const D81 = ["v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660"].includes(VER);   // an array, so the next registration widens it
+const D81 = ["v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661"].includes(VER);   // an array, so the next registration widens it
 const penAt = (nm, y) => { const p = pen(PL[nm]), r = R[nm]; return D81 && p > 0 ? Math.round(p / Math.pow(1 + r.inf, Math.max(y, r.asOf) - r.asOf)) : p; };
 // the oracle for one shape at the sliders' ages, from the plan's fields
 // v6.47 (D-77): each spouse's top-up at the sliders' ages, from the suite's oracle; none on a single plan or on the loader's placeholder

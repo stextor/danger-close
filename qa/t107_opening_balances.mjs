@@ -40,23 +40,23 @@ console.error = () => {}; console.warn = () => {};
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const VER = process.argv[2] || "v643";
-const KNOWN_VERSIONS = ["v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660"];
+const KNOWN_VERSIONS = ["v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661"];
 if (!KNOWN_VERSIONS.includes(VER)) {
   console.log(`\n  ✗ FATAL: version tag "${VER}" is not registered in this suite.`);
   console.log("    Registered: " + KNOWN_VERSIONS.join(", "));
   process.exit(1);
 }
-const POST = ["v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660"].includes(VER);   // an array, so the next registration widens it
+const POST = ["v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661"].includes(VER);   // an array, so the next registration widens it
 const E_PRIOR = "v642";
 // v6.44 (D-71, docs/SCOPE_D71_D72_D73_V644.md): DD-7's "only to the first retirement" is replaced by the in-year rule — `retireStartBalances`
 // stops B at A's year too, `laterBLeftOut` is gone, and B's later contributions join every projection in the years they are made (t108).
 // The checks below that pinned DD-7's leave-out read v6.44's rule on this leg. An array, so the registrar widens it.
-const D71 = ["v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660"].includes(VER);        // v6.44's in-year rule — an array, so the next registration widens it (v6.45: this comment read "a constant, so the registrar cannot widen it", which was false)
+const D71 = ["v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661"].includes(VER);        // v6.44's in-year rule — an array, so the next registration widens it (v6.45: this comment read "a constant, so the registrar cannot widen it", which was false)
 const KD64 = "[KNOWN DEFECT 2026-11-03, D-64 — flips at v6.43]", KD70 = "[KNOWN DEFECT 2026-11-03, D-70 — flips at v6.43]";
 const require = createRequire(import.meta.url);
 const M = await import(pathToFileURL(join(HERE, `app_${VER}.mjs`)).href);
 const g = M.__g, E = M.__engines;
-if (["v660"].includes(VER)) g.PORTFOLIO().homeMoveCash = 0;   // v6.60 (D-39): the example's $130,000 of home-move cash now reaches these tabs; this suite's subject is not that cash, so it runs without it and every v6.59 pin must hold as it stood. t123 holds the cash. An array, so the next registration widens it
+if (["v660", "v661"].includes(VER)) g.PORTFOLIO().homeMoveCash = 0;   // v6.60 (D-39): the example's $130,000 of home-move cash now reaches these tabs; this suite's subject is not that cash, so it runs without it and every v6.59 pin must hold as it stood. t123 holds the cash. An array, so the next registration widens it
 const SRC = readFileSync(join(HERE, "..", `${VER}.jsx`), "utf8");
 const { Parser } = require("acorn"); const jsx = require("acorn-jsx");
 const AST = Parser.extend(jsx()).parse(SRC, { ecmaVersion: 2022, sourceType: "module", locations: true, ranges: true });
@@ -168,7 +168,7 @@ const CASES = [["example", P => P]]
 let nB = 0, nBreach = 0, nBodd = []; const bBad = [];
 {
   for (const [name, f] of CASES) {
-    const P = f(clone(P0)); if (["v660"].includes(VER)) P.homeMoveCash = 0;   // v6.60 (D-39): one plan here carries a negative home-move figure, which now comes out of these balances (t123 A-4)
+    const P = f(clone(P0)); if (["v660", "v661"].includes(VER)) P.homeMoveCash = 0;   // v6.60 (D-39): one plan here carries a negative home-move figure, which now comes out of these balances (t123 A-4)
     let tl = load(g, P); const R = tl.targetRetireYear;
     tl = load(g, P, noPre(X0, R));
     const Pl = g.PORTFOLIO(), asOf = tl.asOfYear, rb = carry(R, asOf);
@@ -341,7 +341,7 @@ console.log("  F — rendered, the Field Manual and METHODOLOGY");
       && FM.includes("in the Withdrawal tab a part larger than your after-tax money, holdings and contributions together " + (+VER.slice(1) >= 658 ? "was still not charged until v6.58" : "is still not charged"))
       && FM.indexOf("start from (v6.43).") < FM.indexOf("UI SIZE and the phone layout (v6.42)."));
     T("F-2 Field Manual, Withdrawal Strategy and the units sentence: the three start with the contributions; a later spouse only to the first retirement",
-      FM.includes("this schedule, Backtest and What Breaks start from today's holdings plus the contributions you plan to make before retiring" + (["v660"].includes(VER) ? " and, from v6.60, the cash from a home move" : "") + ", less those rows")
+      FM.includes("this schedule, Backtest and What Breaks start from today's holdings plus the contributions you plan to make before retiring" + (["v660", "v661"].includes(VER) ? " and, from v6.60, the cash from a home move" : "") + ", less those rows")
       && (D71 ? FM.includes("a spouse who retires later is counted to the first retirement here, and that spouse's later contributions join at the end of each year they are made")
               : FM.includes("a spouse who retires later is counted only to the first retirement, and the contributions after it are left out here"))
       && FM.includes("(planned contributions at their face value; from v6.43 the Withdrawal schedule, What Breaks and Backtest start with them too"
@@ -356,7 +356,7 @@ console.log("  F — rendered, the Field Manual and METHODOLOGY");
     T(`F-1 ${KD64} the Field Manual says the three start from today's holdings less the one-time rows`, FM.includes("this schedule, Backtest and What Breaks start from today's holdings less those rows"));
   }
   require(`./dom_${VER}.cjs`);
-  if (["v660"].includes(VER)) window.__g.PORTFOLIO().homeMoveCash = 0;
+  if (["v660", "v661"].includes(VER)) window.__g.PORTFOLIO().homeMoveCash = 0;
   const React = require("react");
   const body = () => window.document.body;
   let root, act, DangerClose, el;
