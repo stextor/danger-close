@@ -139,6 +139,11 @@ if (MODE === "compare") {
     // MEASURED at the build (the first run): exactly these seven moved — `ssTable`, `stateTax` and `inflation` did not (a claim-age lookup, a
     // fixed state call and the scenario table, none of which reads a federal table).
     "v648→v649": ["mc", "extMC", "stress", "roth", "rothCurrentEstate", "rothAca", "rothOther"],
+    // v6.60 (D-39 — docs/SCOPE_D39_D57.md): the example's $130,000 of home-move cash joins Engine D's opening balance and the tax tabs' dividend
+    // base, so the Taxes tab's tax — which both Monte Carlo engines pay — changes: `mc`, `extMC` and `stress` MUST move. MEASURED at the build:
+    // exactly these three (the 6-year engine's p10 $1,320,736 → $1,332,114). Engine A's four fingerprints are hand-built Ps with no `homeMove`,
+    // so they must not, nor `ssTable`, `stateTax` or `inflation`.
+    "v659→v660": ["mc", "extMC", "stress"],
   };
   const expectDiff = new Set(INTENDED_DIFFS[`${PRIOR}→${CUR}`] || []);
   for (const key of Object.keys(a)) {
