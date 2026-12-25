@@ -576,6 +576,10 @@ tally "t121-$CUR"   node t121_whole_numbers.mjs "$CUR"
 # engine, no-holdings plans against $0-holding twins, the mix entered in My Data, every tab of such a plan. T122_SECTIONS is the controls' only.
 tally "t122-$PRIOR" node t122_no_holdings.mjs "$PRIOR"
 tally "t122-$CUR"   node t122_no_holdings.mjs "$CUR"
+# t123 (v6.60) — the home-move cash on every tab that starts at retirement (D-39) and the plan's other income in Backtest and What Breaks (D-57): the
+# starts by hand, both tabs against loops written in the suite, extinction, bit-identity without either. T123_SECTIONS is the controls' only.
+tally "t123-$PRIOR" node t123_home_cash_income.mjs "$PRIOR"
+tally "t123-$CUR"   node t123_home_cash_income.mjs "$CUR"
 echo "== TOOLING (not counted in APP TOTAL) =="
 tally "t21" node t21_tools.mjs
 tally "domdiff" node domdiff_withdrawal.mjs "$PRIOR" "$CUR"

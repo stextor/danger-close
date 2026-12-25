@@ -20,6 +20,7 @@ let _s = 123456789;
 Math.random = () => { _s = (1103515245 * _s + 12345) % 2147483648; return _s / 2147483648; };
 
 const { __g: g } = await import("./app_testable.mjs");
+g.PORTFOLIO().homeMoveCash = 0;   // v6.60 (D-39): the example's $130,000 of home-move cash now reaches this engine; this suite's subject is not that cash, so it runs without it and every v6.59 pin must hold as it stood. t123 holds the cash
 // v6.18 (D-41): v6.17's spending as a table — the attribution tool for the figures v6.18's year-by-year read moved (qa/tools/v617_spending.mjs).
 const { withV617Spending } = await import("./tools/v617_spending.mjs");
 // v6.30 (D-60; docs/SCOPE_D60_DOLLAR_UNITS_V630.md): Engine D carries today's balances to the retirement year at the plan's inflation

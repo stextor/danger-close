@@ -31,13 +31,13 @@ console.error = () => {}; console.warn = () => {};
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const VER = process.argv[2] || "v619";
-const KNOWN_VERSIONS = ["v618", "v619", "v620", "v621", "v622", "v623", "v624", "v625", "v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659"];
+const KNOWN_VERSIONS = ["v618", "v619", "v620", "v621", "v622", "v623", "v624", "v625", "v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660"];
 if (!KNOWN_VERSIONS.includes(VER)) {
   console.log(`\n  ✗ FATAL: version tag "${VER}" is not registered in this suite.`);
   console.log("    Registered: " + KNOWN_VERSIONS.join(", "));
   process.exit(1);
 }
-const POST = ["v619", "v620", "v621", "v622", "v623", "v624", "v625", "v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659"].includes(VER);   // an array, so the next registration widens it
+const POST = ["v619", "v620", "v621", "v622", "v623", "v624", "v625", "v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660"].includes(VER);   // an array, so the next registration widens it
 // The differential's pair — constants, NOT `VER === "v619"`, so the registrar cannot widen them (t76 records why).
 const D_PRIOR = "v618", D_CUR = "v619";
 const require = createRequire(import.meta.url);
@@ -380,7 +380,7 @@ console.log("  L — a plan saved after it retired gets no home-move cash");
   const withCash = (P, x) => ({ ...clone(P), homeMoveCash: x });
   const after = { ...clone(BASE), retireYear: 2026, retireYearB: 2026, asOf: "2026-04-18" };
   const ext = P => { load(P); return JSON.stringify(g.runExtendedMC(2026, 30, 30, { ltcShocks: true, autoReplace: true, mortality: true, rng: mulberry(4) }).results); };
-  const mcPP = (P, RY) => { load(P); _src = mulberry(1); return g.runMonteCarlo(RY, 2).plannedPath; };
+  const mcPP = (P, RY) => { load(P); _src = mulberry(1); return g.runMonteCarlo(RY, 2, ["v660"].includes(VER) ? { taxSchedule: {} } : {}).plannedPath; };   // v6.60 (D-39): the tax reads the cash too; with none, the cash is the one difference
   if (POST) {
     T("L-1 retired January 2026, saved April 2026: the 30-year engine adds no home-move cash (the balance holds it)", ext(withCash(after, 100000)) === ext(withCash(after, 0)));
     T("L-2 …and neither does the 6-year engine", JSON.stringify(mcPP(withCash(after, 100000), 2026)) === JSON.stringify(mcPP(withCash(after, 0), 2026)));

@@ -26,15 +26,15 @@ import { spawnSync } from "child_process";
 const HERE = dirname(fileURLToPath(import.meta.url));
 const VER = process.argv[2] || "v629";
 const { holds2027: _h27_92 } = await import("./tables_v649.mjs"); const H27_92 = _h27_92(VER);   // v6.49: a leg holding the 2027 tables, by tag
-const KNOWN_VERSIONS = ["v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659"];
+const KNOWN_VERSIONS = ["v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660"];
 if (!KNOWN_VERSIONS.includes(VER)) {
   console.log(`\n  ✗ FATAL: version tag "${VER}" is not registered in this suite.`);
   console.log("    Registered: " + KNOWN_VERSIONS.join(", "));
   process.exit(1);
 }
-const POST = ["v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659"].includes(VER);   // an array, so the next registration widens it
+const POST = ["v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660"].includes(VER);   // an array, so the next registration widens it
 const KD = "[KNOWN DEFECT 2026-10-22, F-25 — flips at v6.29]";
-const U643 = ["v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659"].includes(VER);   // v6.43 (D-64, DD-2): What Breaks starts from today's holdings plus the contributions; an array, so the next registration widens it
+const U643 = ["v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660"].includes(VER);   // v6.43 (D-64, DD-2): What Breaks starts from today's holdings plus the contributions; an array, so the next registration widens it
 
 // ══ CHILD MODE (--module): the module-level facts — events, Verify, the history and preset helpers, the Stress recovery ══
 if (process.argv.includes("--module")) {
@@ -365,7 +365,7 @@ if (POST) {
   const surv = t => { const m = NW(t).match(/Survivalrate\(yourassetmix\)(\d+)%/); return m ? Number(m[1]) : NaN; };
   T("B-7: SETUP — the example's backtest survival is high (≥ 90%) and the broke plan's low (< 90%)", surv(R.ex.backtest) >= 90 && surv(R.broke.backtest) < 90, `${surv(R.ex.backtest)} / ${surv(R.broke.backtest)}`);
   T("B-7b: above the threshold the survival note shows, naming what it leaves out (other income streams, income tax)",
-    has(R.ex.backtest, "Why the survival rate is high:") && has(R.ex.backtest, "counts only Social Security and the pension as income (not your other income streams) and charges no income tax"));
+    has(R.ex.backtest, "Why the survival rate is high:") && has(R.ex.backtest, ["v660"].includes(VER) ? "counts Social Security, the pension and the income streams you entered, each while it is paid, and charges no income tax" : "counts only Social Security and the pension as income (not your other income streams) and charges no income tax"));
   T("B-7c: below it the note is absent", !has(R.broke.backtest, "Why the survival rate is"));
   T("B-7d: the comparison names the Monte Carlo tab's 30-year run (above $500K), the header's 6-year run (above $800K) and the active preset",
     has(R.ex.backtest, "30-year runs count a path a success when it ends above $500K") && has(R.ex.backtest, "the 6-year simulation, ending above $800K") && has(R.ex.backtest, "the BULL-LEANING scenario weights"));
@@ -380,7 +380,7 @@ if (POST) {
   // v6.43 (D-64, DD-2 (a)): the rate is over the money What Breaks starts from — today's holdings plus the contributions planned before retirement —
   // and the line names that start (t107 F-8 holds the note to the helper's).
   T("B-8d: the withdrawal-rate line names what it is (last plan year, before tax, today's dollars) and draws no inference", U643
-    ? /Thelastplanyear'sdraw—spendinglessSocialSecurityandpension,beforetax,intoday'sdollars—is[\d.]+%oftheportfoliothisprojectionstartsfrom—today'sholdingsplus\$\d+Kofcontributionsplannedbeforeretirement,intoday'sdollars\./.test(NW(R.ex.wb))
+    ? /Thelastplanyear'sdraw—spendinglessSocialSecurityandpension,beforetax,intoday'sdollars—is[\d.]+%oftheportfoliothisprojectionstartsfrom—today'sholdingsplus\$\d+Kofcontributionsplannedbeforeretirement,intoday'sdollars\./.test(NW(R.ex.wb)) || (["v660"].includes(VER) && /Thelastplanyear'sdraw—spendinglessSocialSecurity,thepensionandanyincomestreamstillpaidthen,beforetax,intoday'sdollars—is[\d.]+%oftheportfoliothisprojectionstartsfrom—today'sholdingsplus\$\d+Kofcontributionsplannedbeforeretirement,intoday'sdollars,plus\$\d+Kofcashfromyourhomemove,intoday'sdollars\./.test(NW(R.ex.wb)))
     : /Thelastplanyear'sdraw—spendinglessSocialSecurityandpension,beforetax,intoday'sdollars—is[\d.]+%oftoday'sportfolio\./.test(NW(R.ex.wb)));
   // presets, rendered
   const bullRe = (MD.realEq.bull * 100).toFixed(1), histRe = (MD.realEq.historical * 100).toFixed(1);
@@ -405,7 +405,7 @@ const gapOf = t => { const m = NW(t).match(/Portfoliodrawduringgap\$([\d,]+)/); 
 // pension $900, the rental stream $1,200 at retirement, B's check $1,600. Computed here by month, independently of the app.
 // v6.52 (D-81): the gap counts the pension in today's dollars at retirement — by hand, $900 ÷ 1.02535⁵ = $794.11 → $794 (retiring 2031, the plan
 // dated 2026, BULL-LEANING 2.535%); through v6.51 at face.
-const PEN = ["v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659"].includes(VER) ? 794 : 900;   // an array, so the next registration widens it
+const PEN = ["v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660"].includes(VER) ? 794 : 900;   // an array, so the next registration widens it
 const R1 = 6000 - PEN - 1200, R2 = 6000 - PEN - 1200 - 1600, fmR = n => "$" + n.toLocaleString("en-US");
 const lateGap = (() => { let s = 0; const ret = 2031 * 12 + 1, aYM = 2033 * 12 + 6, bYM = 2034 * 12 + 6; for (let m = ret; m < aYM; m++) s += Math.max(0, 6000 - PEN - 1200 - (m >= bYM ? 1600 : 0)); return s; })();
 const lateGapOld = 29 * Math.max(0, 6000 - 1600 - 900 - 1200);
@@ -503,7 +503,7 @@ console.log("  E — privacy parity");
     ["plan-to ages", "plan-to ages"], ["\\bstate\\b", "state"], ["home value", "home value"], ["mortgage", "mortgage"], ["home-move cash", "home-move cash"],
     ["12 earlier messages|last 12 messages", "the conversation"], ["question", "the question"], ["attach", "attachments"],
     // v6.39 (D-69): the accounts by tax type and owner, and the salaries, are sent — each list names them
-    ...(["v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659"].includes(VER) ? [["by tax type", "account types"], ["owner", "account owners"], ["salar", "salaries"], ["bonus", "the bonus"]] : [])];
+    ...(["v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660"].includes(VER) ? [["by tax type", "account types"], ["owner", "account owners"], ["salar", "salaries"], ["bonus", "the bonus"]] : [])];
   const miss = (txt) => need.filter(([re]) => !new RegExp(re, "i").test(txt)).map(x => x[1]);
   if (POST) for (const [name, txt] of [["landing", landing], ["My Data", mydata], ["Field Manual", fmRow]])
     T(`E-2: the ${name} list names every part the request carries`, miss(txt).length === 0, miss(txt).join(", "));
@@ -511,7 +511,7 @@ console.log("  E — privacy parity");
   // and every item the lists name is sent (each is in the live context or the plan description)
   // v6.39 (D-69): the live context's contributions are aiPlanFacts' line, so "401(k) contribs" gives way to the helper's call. An array, so the
   // next registration widens it.
-  const D69 = ["v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659"].includes(VER);
+  const D69 = ["v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660"].includes(VER);
   const liveFacts = ["retiring", "Portfolio $", "Pre-retire $", D69 ? "aiPlanFacts(PORTFOLIO" : "401(k) contribs", "SS $", "pension $", "Roth conversions", "Guardrails:", "MC results"];
   T("E-3: every item the lists name is in the request (the live context's own fields)", liveFacts.every(k => sysS.includes(k)), liveFacts.filter(k => !sysS.includes(k)).join(", "));
 }
@@ -534,7 +534,7 @@ if (POST) {
   // v6.30 (D-60; docs/SCOPE_D60_DOLLAR_UNITS_V630.md): the two DF-7 sentences described the mixed dollar units, which v6.30 removes; their
   // measured figures counted only Social Security and were too small. On that leg the Field Manual must no longer carry them, and must say so
   // in the v6.29 entry's place. An array, so register_tag2 widens it each release.
-  const U630 = ["v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659"].includes(VER), DF7 = [FM_HAS[6][0], FM_HAS[7][0]];
+  const U630 = ["v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660"].includes(VER), DF7 = [FM_HAS[6][0], FM_HAS[7][0]];
   for (const [p, why] of FM_HAS) {
     if (U630 && DF7.includes(p)) T(`F-1 (v6.30): the Field Manual no longer says: ${why} — the units it described are fixed`, !DOCS.includes(p), p.slice(0, 80));
     else T(`F-1: the Field Manual says: ${why}`, DOCS.includes(p), p.slice(0, 80)); }
@@ -566,7 +566,7 @@ if (POST) {
     310477 - 212552 === 97925 && 286507 - 213670 === 72837 && 212552 - 195674 === 16878 && 213670 - 212779 === 891);
   else
   T("F-3b: its arithmetic holds ($283,375 − $212,552 and $254,334 − $213,670)", 283375 - 212552 === 70823 && 254334 - 213670 === 40664);
-  if (["v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659"].includes(VER))
+  if (["v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660"].includes(VER))
     T("F-4 (v6.30): the in-app units sentences describe one unit — each year's own dollars — and the two-directions sentences are gone",
       SRC.includes("Every figure is in that year's own dollars") && !SRC.includes("so read as each year's own dollars these rows run <strong>low</strong>")
       && !SRC.includes("so read as future dollars their totals run <em>low</em>, and the Monte Carlo, which grows them with inflation again, runs slightly <em>high</em>"));

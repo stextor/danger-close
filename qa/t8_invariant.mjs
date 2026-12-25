@@ -171,7 +171,10 @@ T.applyLoadedData({ portfolio: port, expenses: [], incomeFromForm: true });
   const uses = (SRC.match(/taxableInitFromPositions\(/g) || []).length;
   ck("taxableInitFromPositions: 1 definition + exactly 1 caller (taxableInitAll)", uses === 2, `found ${uses}`);
   const usesAll = (SRC.match(/taxableInitAll\(/g) || []).length;
-  ck("taxableInitAll: 1 definition + 7 call sites (v6.36: What Breaks' left with its Engine A call)", usesAll === 8, `found ${usesAll}`);
+  // v6.60 (D-39): three of the seven (Engines B and C and the ladder's dividend base) and the funding gate read `taxableBaseAt`, which adds the home-move cash; it calls
+  // this helper twice, the Taxes tab's line twice, and Engine A's three plans once each (they carry the cash as `homeMove`, t123 F-3).
+  const usesBase = (SRC.match(/taxableBaseAt\(/g) || []).length;
+  ck("taxableInitAll: 1 definition, 7 calls and one mention in a comment, and taxableBaseAt: 1 definition + 4 (v6.60)", usesAll === 9 && usesBase === 5, `found ${usesAll} / ${usesBase}`);
   // v5.53 (D-10 modelling half) added the eighth call: the Roth ladder's `_divLadder` reads the
   // same taxable base Engine C does, which is the point of the release. This census pin CAUGHT
   // that addition and went red — working as intended. ⚠ t8 takes no version tag; it reads the
@@ -184,7 +187,7 @@ T.applyLoadedData({ portfolio: port, expenses: [], incomeFromForm: true });
   //    after-tax money. EXTINCTION: the raw balance sum must never come back.
   ck("Roth funding gate no longer counts EVERY Other account as spendable",
      !SRC.includes('(PORTFOLIO.otherAccounts || []).reduce((t, a) => t + (a.balance || 0), 0)'));
-  ck("Roth funding gate measures after-tax money only", SRC.includes('rothTaxFunding === "taxable" && taxableInitAll() < 1000'));
+  ck("Roth funding gate measures after-tax money only (v6.60: with the home-move cash)", SRC.includes('rothTaxFunding === "taxable" && taxableBaseAt(retireYear) < 1000'));
 
   // 4) K1 — the helper must NOT be inside retireStartBalances: that constructor applies contribAccrual
   //    and no accrual flows to taxable. Asserted positionally, and the stale comment is gone.

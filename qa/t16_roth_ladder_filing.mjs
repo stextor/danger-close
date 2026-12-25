@@ -82,6 +82,7 @@ const ck = (name, ok, detail = "") => {
 
 const require = createRequire(import.meta.url);
 require(process.argv[2] || "./dom_bundle.cjs");
+if (window.__g && window.__g.PORTFOLIO && !/v6[0-5]\d(?!\d)/.test(process.argv[2] || "")) window.__g.PORTFOLIO().homeMoveCash = 0;   // v6.60 (D-39): this suite's hand reference has no home-move cash; without it every v6.59 pin must hold as it stood (t123 holds the cash)
 const { root, act, DangerClose } = window.__mount(window.document.getElementById("root"));
 const T = window.__test;
 const React = require("react");
