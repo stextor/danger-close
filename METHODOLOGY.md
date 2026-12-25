@@ -1063,12 +1063,10 @@ A gap called out in earlier revisions is now closed: **other income streams are 
 module.** Each stream (rental / job / annuity / other) carries a monthly amount in today's
 dollars, an inclusive start/end-year window, an owner (either spouse or joint — an owner's
 stream ends at that person's projected or sampled death), a COLA flag, and taxable vs tax-free
-treatment. Streams flow through every engine but two — planned trajectory, both Monte Carlo engines,
+treatment. Streams flow through every engine — planned trajectory, both Monte Carlo engines,
 the withdrawal schedule, the tax engine (job rows also pay payroll tax — an employee row as wages, per earner up to the
-wage base, with the Additional Medicare Tax; a self-employed row self-employment tax, both halves; see *Payroll tax on job income*, v6.14, v6.16), IRMAA MAGI, and the Roth optimizer. **Backtest and What-Breaks credit no stream** (corrected
-at v6.23; through v6.22 this paragraph listed What-Breaks among the engines): their income is Social Security and the pension, so a
-plan's rental or job income never lowers their draws, while What-Breaks' tax does include the streams' tax (through v6.35 the Roth
-tab's strategy engine's; from v6.36 the Monte Carlo's schedule, *What Breaks pays the Monte Carlo's tax*, v6.36). Conservative; MissingFeatures **D-57**. Entering any stream replaces the built-in part-time taper, which from v6.23
+wage base, with the Additional Medicare Tax; a self-employed row self-employment tax, both halves; see *Payroll tax on job income*, v6.14, v6.16), IRMAA MAGI, and the Roth optimizer. **Backtest and What-Breaks credited no stream through v6.59** and count every one from v6.60 (*Home-move
+cash and other income on every tab*, below; MissingFeatures **D-57**, closed). Entering any stream replaces the built-in part-time taper, which from v6.23
 only the example household carries (*Built-in work is the example's alone*, v6.23), and the old negative-expense-row workaround is superseded (moving such rows
 into the module lets the tax engines see the income). **From v5.63 the Roth optimizer charges FICA
 on job rows only, as the tax engine always has.** Through v5.62 it charged payroll tax on every
@@ -2591,8 +2589,8 @@ the Roth tab's ladder never read the figure; they are bit-identical across v6.16
 +$130,000, $0, −$105,000, +$250,000 or missing.
 
 **Simplifications, stated.**
-- **Only the Monte Carlo figures include it** (DC-4). The Withdrawal tab's schedule, and the Taxes, IRMAA and Roth tabs, do not see the cash —
-  so a large positive figure is in the Monte Carlo's portfolio but not in the Withdrawal tab's pool (MissingFeatures **D-39**).
+- **Through v6.59 only the Monte Carlo figures included it** (DC-4; MissingFeatures **D-39**). From v6.60 every projection does (*Home-move cash and
+  other income on every tab*, below).
 - **It arrives in the retirement quarter** (DC-5); a move years before or after retirement is not modelled.
 - **The sale is treated as tax-free.** 26 U.S.C. §121 excludes the gain on a principal residence up to $250,000 ($500,000 on a joint return)
   when the ownership and use tests (two of the last five years) are met; a gain above that, or a sale that fails them, is not taxed here —
@@ -2852,7 +2850,7 @@ every path: measured at the build, the three 6-year runs (10,000 paths) take 0.3
   which switches the taper off). The taper itself — every such plan, single ones included, got the example's spouse-B wages in four engines
   — was corrected at v6.23 (*Built-in work is the example's alone*); what remains is about the example alone. MissingFeatures **D-49**.
 - **An expense row for income tax would be charged twice** — the simulation now pays the tax itself. The Field Manual says so.
-- **The home-move cash** is not in Engines A–D (D-39), so not in the tax either; consistent with the Taxes tab.
+- **The home-move cash** was not in Engines A–D (D-39), so not in the tax either; it is in both from v6.60.
 - **D-44's Withdrawal half** was left open here (DC-5 (a)): a one-time row dated before the retirement year was not in the Withdrawal tab's
   schedule. Closed at v6.35, with Backtest and What Breaks, which had the same gap (*STAY UNDER IRMAA, the last working years, and one-time
   rows before retirement (v6.35)*).
@@ -3028,7 +3026,7 @@ with no income streams loses the wages: the figures above, in the directions abo
   credit them, and the Monte Carlo pays their tax: conservative by $14,479 on the example (measured at v6.20, above). Moving them into
   visible rows needs a phase rule for the Income tab — its own release (the other precondition, the tab's phone layout, was met at v6.38:
   UsabilityFlaws **F-20**). MissingFeatures **D-49**.
-- **Backtest and What-Breaks credit no income stream** (MissingFeatures **D-57**) — conservative.
+- **Backtest and What-Breaks credited no income stream** (MissingFeatures **D-57**; closed at v6.60).
 
 ## My Data keeps each expense row's months (v6.24)
 
@@ -4393,3 +4391,51 @@ entered. An end written with one digit or a fraction ("2040-9", "2036.5-06") had
 
 **Disclosed, not changed.** A plan with some holdings still applies their mix to the whole household, however small they are. Three narrower cases of a missing mix are filed
 (MissingFeatures **D-89**).
+
+## Home-move cash and other income on every tab (v6.60)
+
+`docs/SCOPE_D39_D57.md`, DY-1 to DY-4 (a) (Steve, 2026-12-24). MissingFeatures **D-39** and **D-57** closed.
+
+**The cash from a home move (D-39).** Through v6.59 only the two Monte Carlo engines had it, while the tax they paid was worked out without it. From v6.60 every projection that starts
+at retirement has it, at the amount entered, in the retirement year's dollars. A plan whose retirement quarter is before its as-of quarter gets none, which is the Monte Carlo's rule.
+
+| Where | A positive figure | A negative figure |
+|---|---|---|
+| Withdrawal (Engine D) | joins the after-tax money, at full basis (the sale is treated as tax-free) | out of the after-tax money, its basis pro rata; then the retirement accounts pro rata; then the rest under Other accounts |
+| Backtest, What Breaks | added to the start, ÷ the inflation to retirement | taken from it |
+| Taxes, IRMAA, the Roth ladder | its value today joins the balance whose dividends are taxed | leaves that balance, never below $0 |
+| Roth comparison (Engine A) | joins the after-tax pool, at full basis | out of that pool, then the retirement accounts pro rata |
+
+The after-tax money is the pool the Withdrawal tab spends first. A draw from it is taxed by the mix the pool holds, so with a Traditional IRA under Other accounts part of the draw is
+still ordinary income.
+
+**Other income (D-57).** Backtest and What Breaks counted Social Security and the pension only, although What Breaks charged the tax on the rest. Each now counts every stream in the years
+it is paid: a stream with a COLA grows with the projection's inflation, as Social Security does; one without enters as the fixed pension does; a stream stops at its owner's
+planned death.
+
+**What Breaks' crash question** now adds a later-retiring spouse's contributions, as its main projection has since v6.44 (DY-4). Its last-year draw reads 0% when income covers
+spending; it read a negative figure.
+
+**Measured** (BASE, $70,000 conversions, 2% yield; the Monte Carlo figure is the share of 3,000 30-year paths ending above $500,000):
+
+| | v6.59 | v6.60 |
+|---|---|---|
+| The example, +$130,000: the Withdrawal plan ends with | $2,068,000 | $2,412,000 |
+| … What Breaks and Backtest start from | $1,742,000 | $1,861,000 |
+| … What Breaks: spending limit, shock absorbed | 1.30×, $700,000 | 1.35×, $800,000 |
+| … tax in 2029; over the plan, in today's dollars | $20,345; $200,000 | $14,087; $202,000 |
+| … Monte Carlo | 86.6% | 86.3% |
+| No move, $1,500 a month of rent: What Breaks' spending limit, shock absorbed | 1.25×, $600,000 | 1.45×, $1,050,000 |
+| The same rent, every account at 60% | runs out of money | 1.15×, $400,000 |
+
+**The Roth comparison.** On the example the order of the seven strategies is unchanged but for the last two, $3,000 apart on about $2,350,000, which trade places. The best amount in the
+solve-for grid stays $130,000 a year.
+
+**Unchanged.** A plan with no home move and no streams is bit-identical, but for What Breaks' two changes above.
+
+**Disclosed, not changed.**
+- **Backtest charges no income tax**, so there the income counts in full.
+- **The tax tabs' dividend balance is never spent down**, so the cash earns taxable dividends for the whole plan. That was already so of all after-tax money; conservative.
+- **A negative figure larger than the after-tax money** is not taken from the Traditional balance the Taxes and IRMAA tabs figure required distributions on; conservative.
+- **The example's built-in wages for spouse B** stay out of Backtest and What Breaks, as they stay out of the Monte Carlo. What Breaks still charges their tax. Conservative.
+- A home move in a year other than retirement is not modelled.

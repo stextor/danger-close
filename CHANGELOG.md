@@ -1,5 +1,57 @@
 # Changelog
 
+## v6.60 — home-move cash and other income count on every tab (D-39, D-57)
+
+**A modelling change to the Withdrawal, Taxes, IRMAA, Roth, Backtest and What Breaks tabs.** Scoped in `docs/SCOPE_D39_D57.md` (retired by this release, §7 the build record). Steve, 2026-12-24:
+DY-1 to DY-4 (a), each as recommended. Built on v6.59 (source `6f42f9a1…`). ⚠ **The example's figures move**, because it has $130,000 of home-move cash.
+
+**What changed.**
+- **The cash from a home move (D-39)** was only in the Monte Carlo, which paid a tax worked out without it. It now joins the after-tax money on the Withdrawal tab and in the Roth comparison, at
+  full basis; the start of Backtest and What Breaks; and the balance whose dividends the tax tabs charge. A negative figure comes out of the after-tax money, then the retirement accounts.
+- **Rental, job, annuity and other income (D-57)** now counts in Backtest and What Breaks, each stream in the years it is paid. What Breaks had charged the tax on it and left the income out.
+- **What Breaks' crash question** adds a later-retiring spouse's contributions, as its main projection does. Its last-year draw reads 0%, not a negative figure, when income covers spending.
+- **Copy:** every sentence that said these were left out, a §13 note in the Field Manual, METHODOLOGY's new section, two lines of the README. A saved plan's description for Ask AI has its one
+  outdated phrase replaced when the plan loads. A draw rate with nothing to divide by prints a dash. The four version sites read v6.60.
+
+**Measured** (BASE, $70,000 conversions). The example's Withdrawal plan ends with $2,412,000 ($2,068,000 before); What Breaks and Backtest start from $1.86M ($1.74M); its spending limit is 1.35×
+(1.30×) and the shock it absorbs $800,000 ($700,000). Its 30-year Monte Carlo reads 86.3% (86.6%, 3,000 paths). With $1,500 a month of rent and no move, the spending limit goes from 1.25× to 1.45×; the same
+plan with every account at 60% was told it runs out of money, and now has room for a $400,000 shock. On the Roth tab the order of the strategies holds but for the last two, a near-tie, which trade places.
+
+**MC parity:** seven of ten fingerprints identical; `mc`, `extMC` and `stress` changed, as intended, through the tax.
+
+**Tests.**
+- **`t123_home_cash_income.mjs` (new, both legs;** the v6.59 leg pins the defects). **§A:** the starts by hand, a positive figure against the same money in a taxable account, a negative one.
+  **§B:** the tax tabs' dividends, the Roth pool, the strategy order. **§C:** Backtest and What Breaks against loops written in the suite, for seven kinds of income. **§D:** the crash question.
+  **§E:** EXTINCTION — more cash never lowers a projection and more income never makes either tab worse. **§F:** bit-identity without either, and the declarations that differ. **§G:** the copy and pages.
+- **Run without the example's cash.** Twenty-three older suites whose subject is not the cash (`t16` `t19` `t23` `t24` `t25` `t28` `t32` `t40` `t42` `t49` `t58` `t71` `t72` `t76` `t81` `t83` `t94` `t95` `t98` `t100` `t107` `t108` `t121`), and `domdiff` for this
+  pair, set it to $0 on the v6.60 leg, where every v6.59 pin holds as it stood. `t42`'s planned path is v6.59's less $130,000 grown 13 quarters.
+- **Re-gated:** `t8` (the census of the after-tax helper), `t29` (eight surcharge years, not nine), `t80` and `t82` (the Monte Carlo's cash pin, with no tax), `t83`, `t86`, `t92`, `t98`, `t107` (wording), `t108` (one more reader), `t2` (the parity list).
+- **Registered.** `v660` by an AST registration (377 array entries, 366 gate extensions). By hand: `t1`'s and `t4`'s version maps, `t33` PINS, `t93`'s prior map, `t45`/`t47`/`t48`. `runsuite.sh` lists `t123`;
+  `qa-baseline/dom_entry_v660.jsx` is new.
+
+**Counts**, from the full suite run from the packaged copies:
+- **13,510 app checks across 122 app suites, 0 failed, 0 DIED**: 7,356 current-leg, 5,671 prior-leg (v6.59), 235 and 238 in the two attribution runs, MC parity 10/10 (seven identical, three changed as intended).
+- Tooling: `t21` 64, `domdiff` 32, `sets` 12 + 12. GRAND **13,630**, 0 failed.
+- ⚠ **Forty-one checks in six suites first ran red; every one was the suite, not the app.** five of them (`t8`, `t16`, `t19`, `t28`, `t49`) met the example's home-move cash, which now reaches the engines they hold to hand figures, and `t86` read METHODOLOGY's new sentence on its v6.59 leg; the pre-run sweep had missed them by their file names. The first five now run without the cash, or name the new helper. Every v6.59 figure in them holds as it stood. The six were re-run alone, on both legs where there are two, and the totals count those runs.
+  The rest of the suite was not re-run: no app file changed.
+- Against v6.59, the current leg (+101): `t123` new (103; 8 on the v6.59 leg) and `t122` 147 → 145 (its comparison with v6.58's source, which this folder does not hold, is skipped). The prior leg (+145): `t122`'s v6.59 leg (145, against 8 on v6.58's) and `t123`'s 8.
+
+**Controls.** `qa/tools/controls_v660_cash.py`, run on a copy of the run folder: **35 of 35 as expected**, files restored. On a first run three were silent: a basis left behind by a negative figure, the crash
+question on a plan whose cash hid it, and a control aimed at a function this release changes. The first two checks were tightened and the control re-aimed.
+
+**The review.** An agent that had not seen the build read the diff, probed the engines and drove the pages (read-only, no suite). Taken, before the final run: the Roth comparison's treatment of a large negative
+figure; seven sentences that were untrue or missing; NaN and Infinity on a plan with nothing left; the gaps in `t123` above.
+
+**Corrected.** ⚠ D-57 was filed Low. A plan could be told it runs out of money when it does not. ⚠ The manifest gave v6.59's ship date as 2026-12-23; it shipped 2026-12-24.
+
+**Disclosed, not changed.**
+- Backtest charges no income tax, so there the income counts in full.
+- The example's built-in part-time wages for spouse B stay out of Backtest and What Breaks, as they stay out of the Monte Carlo. Both tabs say so.
+- The Taxes and IRMAA tabs do not lower future required distributions when a negative figure is paid from the retirement accounts, which overstates their tax a little.
+- A home move in a year other than retirement is not modelled.
+
+**Provenance.** Source `cf28dccbe385009a3ee8ebb0ebbab5d0` · built `index.html` `26e9f5ac0ac8618d1940f79f3870fd27` (vite 5.4.21, `npm ci`) · `smoke_built` 22 of 22 on the packaged page.
+
 ## v6.59 — plans with no holdings, and expense dates the app could not read (D-86, D-87)
 
 **What a plan may hold, and one new optional entry in My Data.** Scoped in `docs/SCOPE_D86_D87.md` (retired by this release, §7 the build record). Steve, 2026-12-24: DX-1 (a),

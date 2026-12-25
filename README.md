@@ -19,13 +19,13 @@ Or download `index.html` from this repository and double-click it. It is a singl
 Danger Close projects a household retirement plan — the drawdown years, from retirement on — against a deliberately pessimistic model of the future, then shows you where it breaks.
 
 - **Regime-switching Monte Carlo** — each simulated year is drawn from one of six probability-weighted economic regimes (base, optimistic, pessimistic, recession, stagflation, crisis) rather than a single normal distribution, producing fatter left tails and coupling returns with inflation. The simulations apply Guyton-Klinger spending guardrails: spending is cut when a path's balance falls below 80% of the planned path and raised above 120%.
-- **Historical backtest** — the same plan replayed against actual market history (1928–2025) on its own tab. It holds the asset mix constant and counts Social Security and the pension as its only income.
+- **Historical backtest** — the same plan replayed against actual market history (1928–2025) on its own tab. It holds the asset mix constant and counts Social Security, the pension and your other income streams, and charges no income tax.
 - **Mortality and long-term care** — deaths at the ages you enter by default, with an optional stochastic-longevity toggle (a Gompertz curve anchored to those ages); long-term care as a one-time cost per person or as a drawn multi-year care duration (the tail that actually breaks plans).
 - **Federal and state tax engines** — bracket-aware, with a 51-jurisdiction state module, NIIT, and a simplified AMT check.
 - **Roth conversion modeling** — a six-strategy comparator and a 25-cell solve-for grid run through the full deterministic engine, with **IRMAA** two-year-lookback tier effects and a wealth-crossover break-even ("does not break even" is a possible honest answer).
 - **Per-spouse ownership** — every retirement holding has an owner, so each spouse's RMDs begin at their own SECURE 2.0 age (73 or 75 by birth year) on their own balance, conversions land in the converter's own Roth, and the first death triggers a spousal rollover.
 - **A year-by-year withdrawal plan** — which accounts the spending comes from each year; the Taxes and IRMAA tabs tax the draws it makes. It is a fixed schedule: the adaptive spending guardrails are the Monte Carlo's, not this plan's.
-- **Other income streams** — rental, post-retirement work, annuities and more, each with its own start/end years, owner, COLA flag, and tax treatment. The tax engines, the withdrawal plan and the Monte Carlo count them; the Historical Backtest and What Breaks do not.
+- **Other income streams** — rental, post-retirement work, annuities and more, each with its own start/end years, owner, COLA flag, and tax treatment. Every projection counts them.
 - **ACA premium subsidy modeling** — Roth strategies are charged for the marketplace subsidies they destroy in pre-Medicare bridge years, with a STAY UNDER ACA CLIFF solver and a current-law-vs-enhanced scenario toggle — constants checked against IRS Rev. Proc. 2025-25 and the HHS poverty guidelines.
 
 ### A note on the numbers
