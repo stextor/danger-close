@@ -259,7 +259,8 @@ export function census(G) {
       ...G.retireStartBalances(_ry), ladderEndA: tl.rothLadderEndA, ladderEndB: tl.rothLadderEndB,
       survivor: single ? "A" : ((tl.dobA.year + tl.lifeExpA) >= (tl.dobB.year + tl.lifeExpB) ? "A" : "B"),
       taxableInit: G.taxableInitAll(), taxYieldPct: 2.0, currentConv: _conv,
-      ordDrawByYr: G.withdrawalPlanSeries({ retireYear: _ry, rothAmount: _conv, scenarioPreset: "bull" }).ordDrawByYr };
+      // v6.61 (D-68): the tab passes the household's spending (each strategy pays it from its own accounts) and the home-move cash; before it, the draw series
+      ...(G.rothSpendByYr ? { spendByYr: G.rothSpendByYr(_ry), homeMove: Number(P.homeMoveCash) || 0 } : { ordDrawByYr: G.withdrawalPlanSeries({ retireYear: _ry, rothAmount: _conv, scenarioPreset: "bull" }).ordDrawByYr }) };
     const _res = G.runRothStrategies(_PX), _n = _res.find(r => r.key === "none"), _c = _res.find(r => r.key === "current");
     if (_n && _c) _xo = G.rothCrossover(_n.wealthByYr, _c.wealthByYr);
     _curA = _c || null;
