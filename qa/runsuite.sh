@@ -580,6 +580,10 @@ tally "t122-$CUR"   node t122_no_holdings.mjs "$CUR"
 # starts by hand, both tabs against loops written in the suite, extinction, bit-identity without either. T123_SECTIONS is the controls' only.
 tally "t123-$PRIOR" node t123_home_cash_income.mjs "$PRIOR"
 tally "t123-$CUR"   node t123_home_cash_income.mjs "$CUR"
+# t124 (v6.61) — the Roth comparison pays for the household's spending from each strategy's own accounts (D-68) and its grid is computed on the settings in
+# force (D-90): years by hand, the books, extinction, running out, the rendered tab, no other tab moved. T124_SECTIONS is the controls' only.
+tally "t124-$PRIOR" node t124_roth_spending.mjs "$PRIOR"
+tally "t124-$CUR"   node t124_roth_spending.mjs "$CUR"
 echo "== TOOLING (not counted in APP TOTAL) =="
 tally "t21" node t21_tools.mjs
 tally "domdiff" node domdiff_withdrawal.mjs "$PRIOR" "$CUR"

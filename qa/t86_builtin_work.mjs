@@ -27,13 +27,13 @@ console.error = () => {}; console.warn = () => {};
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const VER = process.argv[2] || "v623";
-const KNOWN_VERSIONS = ["v622", "v623", "v624", "v625", "v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660"];
+const KNOWN_VERSIONS = ["v622", "v623", "v624", "v625", "v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661"];
 if (!KNOWN_VERSIONS.includes(VER)) {
   console.log(`\n  ✗ FATAL: version tag "${VER}" is not registered in this suite.`);
   console.log("    Registered: " + KNOWN_VERSIONS.join(", "));
   process.exit(1);
 }
-const POST = ["v623", "v624", "v625", "v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660"].includes(VER);   // an array, so the next registration widens it
+const POST = ["v623", "v624", "v625", "v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661"].includes(VER);   // an array, so the next registration widens it
 // The differential's pair — constants, NOT `VER === "v623"`, so the registrar cannot widen them (t76 records why).
 const D_PRIOR = "v622", D_CUR = "v623";
 const require = createRequire(import.meta.url);
@@ -106,7 +106,8 @@ console.log("  A — who is paid the built-in work");
     T("A-9: spouseBWorkTaper's first statement returns 0 unless builtinWorkApplies() — the only gate",
       !!first && first.type === "IfStatement" && SRC.slice(first.test.start, first.test.end) === "!builtinWorkApplies()", first ? SRC.slice(first.start, first.end) : "");
     let calls = 0; walk.full(AST, n => { if (n.type === "CallExpression" && n.callee.type === "Identifier" && n.callee.name === "spouseBWorkTaper") calls++; }, W);
-    T("A-10: spouseBWorkTaper is still read at exactly the six sites of the scope's census (no engine changed)", calls === 6, `${calls}`);
+    // v6.61 (D-68): seven — the Roth engine's own spending step counts these wages against the year's need, as the Withdrawal tab does
+    const N86 = ["v661"].includes(VER) ? 7 : 6; T(`A-10: spouseBWorkTaper is read at exactly the ${N86} sites of the census${N86 === 7 ? " (the scope's six and v6.61's Roth spending step)" : " (no engine changed)"}`, calls === N86, `${calls}`);
     // The marker: written by the four places that build a plan, each `true`.
     const props = []; walk.full(AST, n => { if (n.type === "Property" && !n.computed && (n.key.name || n.key.value) === "workRowsV623") props.push(n); }, W);
     T("A-11: workRowsV623 is written true in exactly four object literals — DEFAULT_PORTFOLIO, the guided setup, Start Fresh, buildPortfolio",
@@ -258,7 +259,7 @@ console.log("  E — rendered (the example first; the notices; Save & Apply; the
   await go("withdrawal");
   if (POST) T("E-3: the example's Withdrawal tab Step 1 names its income streams and its built-in work, not spouse B's work income",
     // v6.28 (F-23): the steps were rewritten; Step 1 still names the streams and the example's built-in work
-    (["v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660"].includes(VER) ? /Step 1: Income — Social Security, the pension and income streams \(and the example's built-in work\) — covers what it can\./
+    (["v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661"].includes(VER) ? /Step 1: Income — Social Security, the pension and income streams \(and the example's built-in work\) — covers what it can\./
       : /Take Social Security \+ pension \+ other income \(income streams and the example's built-in work\) — guaranteed floor/).test(txt()) && !/Spouse B work income/.test(txt())
     && /column itemizes post-retirement job income \(from My Data → Other Income Streams, and the example household's built-in part-time work for spouse B\)/.test(txt()));
   else T(`E-3 ${KD}: the Withdrawal tab's Step 1 tells every plan it takes "Spouse B work income"`, /Spouse B work income — guaranteed floor/.test(txt()));
@@ -295,7 +296,7 @@ console.log("  E — rendered (the example first; the notices; Save & Apply; the
   if (POST) T("E-7: its Taxes tab shows no built-in-work line (the line lists only figures above zero)", !/built-in work\)/.test(txt()) && !/Spouse B earned income/.test(txt()));
   await go("withdrawal");
   if (POST) T("E-7c: its Withdrawal tab's Step 1 names income streams only, and the Work column note no built-in work",
-    (["v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660"].includes(VER) ? /Step 1: Income — Social Security, the pension and income streams — covers what it can\./   // v6.28 (F-23): Step 1 rewritten
+    (["v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661"].includes(VER) ? /Step 1: Income — Social Security, the pension and income streams — covers what it can\./   // v6.28 (F-23): Step 1 rewritten
       : /Take Social Security \+ pension \+ other income \(income streams\) — guaranteed floor/).test(txt()) && /column itemizes post-retirement job income \(from My Data → Other Income Streams\) separately/.test(txt()));
   await go("monte carlo");
   const nmc = q('[data-dc-builtin-work-notice="mc"]');
@@ -346,10 +347,10 @@ console.log("  G — the Field Manual and METHODOLOGY");
     T("G-1: the Field Manual's limitations entry says the built-in work belongs to the example alone, and what changed", /belongs to the example household alone/.test(SRC) && /Through v6\.22 it was paid to every plan with no income streams, single plans included/.test(SRC));
     T("G-2: …and no longer says it applies to every plan", !/applies to every plan with no income streams, single plans included/.test(SRC));
     T("G-3: the Monte Carlo entry speaks of the example household only", /For the example household, whose spouse B works part-time in its retirement year and the two after/.test(SRC) && !/For a plan with no other income streams entered, the Taxes tab also taxes/.test(SRC));
-    const D57 = ["v660"].includes(VER);   // v6.60 (D-57 closed): both tabs count streams, and the built-in wages stay out. An array, so the next registration widens it
+    const D57 = ["v660", "v661"].includes(VER);   // v6.60 (D-57 closed): both tabs count streams, and the built-in wages stay out. An array, so the next registration widens it
     T(D57 ? "G-4: (v6.60) the Field Manual says Backtest and What Breaks count streams, and that the built-in wages stay out" : "G-4: the Field Manual says Backtest and What Breaks count no income stream (D-57)",
       D57 ? /From v6\.60 Backtest and What Breaks count income streams too; .{0,120} The example’s built-in wages stay out of both, as they stay out of the simulation\./.test(SRC) : /Backtest and What Breaks count no income stream/.test(SRC));
-    T("G-5: the Field Manual's D-10 sentence no longer says the ladder reads one spouse's earned income as a live gap", (["v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660"].includes(VER)   // v6.29 (F-25, 1749): the ladder's MAGI misses TWO terms — the spending draw's ordinary income (Engine C's since v5.74) and gains
+    T("G-5: the Field Manual's D-10 sentence no longer says the ladder reads one spouse's earned income as a live gap", (["v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661"].includes(VER)   // v6.29 (F-25, 1749): the ladder's MAGI misses TWO terms — the spending draw's ordinary income (Engine C's since v5.74) and gains
       ? /<strong>Two terms are still missing<\/strong>: the ordinary-income dollars the withdrawal plan spends each year/.test(SRC) && !/One smaller term is still missing/.test(SRC)
       : /One smaller term is still missing<\/strong>: realized capital gains/.test(SRC)) && !/Two smaller terms are still missing/.test(SRC));
     T("G-6: METHODOLOGY has the v6.23 section and no longer says streams flow through What-Breaks", /## Built-in work is the example's alone \(v6\.23\)/.test(meth)

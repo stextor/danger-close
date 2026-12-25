@@ -15,9 +15,9 @@ import { dirname, join } from "path";
 import { fileURLToPath } from "url";
 console.error = () => {}; console.warn = () => {};
 const HERE = dirname(fileURLToPath(import.meta.url)), VER = process.argv[2] || "v660", require = createRequire(import.meta.url);
-const KNOWN_VERSIONS = ["v659", "v660"];
+const KNOWN_VERSIONS = ["v659", "v660", "v661"];
 if (!KNOWN_VERSIONS.includes(VER)) { console.log(`\n  ✗ FATAL: version tag "${VER}" is not registered in this suite. Registered: ${KNOWN_VERSIONS.join(", ")}`); process.exit(1); }
-const POST = ["v660"].includes(VER);   // an array, so the next registration widens it
+const POST = ["v660", "v661"].includes(VER);   // an array, so the next registration widens it
 const C_PRIOR = "v" + "659";           // §F's prior leg — spelled so the registrar cannot widen it
 const KD = id => `[KNOWN DEFECT 2026-12-24, ${id} — flips at v6.60]`;
 const ON = x => !process.env.T123_SECTIONS || process.env.T123_SECTIONS.split(",").includes(x);   // the negative controls' switch only
@@ -100,7 +100,8 @@ if (ON("B")) {
     const r4 = R(-400000), a0 = oA(r0), a4 = oA(r4), ret = a => a.tradA + a.tradB + a.rothA + a.rothB, k4 = (ret(a0) - (400000 - a0.taxBal)) / ret(a0);
     T("B-7 by hand: −$400,000 empties the pool and the rest comes off the retirement accounts in proportion; more than everything leaves 0, never below", a4.taxBal === 0 && a4.basis === 0 && ["tradA", "tradB", "rothA", "rothB"].every(q => near(a4[q], a0[q] * k4)) && k4 < 1 && ret(oA(rN)) === 0 && oA(rN).taxBal === 0 && rN.every(r => Number.isFinite(r.estate)), J([a0, a4]));
     const order = r => [...r].sort((a, b) => b.estateToday - a.estateToday).map(x => x.key).join(" ");
-    T("B-8 the example's strategy order, both ways of paying: the top five are v6.59's; the last two, $3K apart, trade places when paid from cash", order(r1) === "fill12 current irmaa1 fill22 none fill24 acaCliff" && order(r0) === "fill12 current irmaa1 fill22 none acaCliff fill24", J([order(r1), order(r0)]));
+    if (["v661"].includes(VER)) T("B-8 the example's strategy order now that each strategy pays for the spending (v6.61): fill 12% first and the slider second either way; the cash moves only the near-tie for third", order(r1) === "fill12 current none irmaa1 fill22 acaCliff fill24" && order(r0) === "fill12 current irmaa1 none fill22 acaCliff fill24", J([order(r1), order(r0)]));
+    else T("B-8 the example's strategy order, both ways of paying: the top five are v6.59's; the last two, $3K apart, trade places when paid from cash", order(r1) === "fill12 current irmaa1 fill22 none fill24 acaCliff" && order(r0) === "fill12 current irmaa1 fill22 none acaCliff fill24", J([order(r1), order(r0)]));
   } else {
     T(`B-1 ${KD("D-39")}: the Taxes and IRMAA rows, the Monte Carlo's tax and the Roth comparison are the same with and without $130,000`, (() => { const f = c => [J(rows(c).map(x => x.rows)), J(R(c)), first()]; return J(f(0)) === J(f(130000)); })());
   }
