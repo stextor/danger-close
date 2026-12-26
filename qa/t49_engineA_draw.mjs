@@ -18,7 +18,7 @@
 //
 // Current leg only (the feature does not exist on the prior leg). Run: node t49_engineA_draw.mjs <tag>
 const VER = process.argv[2] || "";
-const KNOWN_VERSIONS = ["v584", "v585", "v586", "v587", "v588", "v589", "v590", "v591", "v593", "v594", "v595", "v596", "v597", "v598", "v599", "v600", "v601", "v602", "v603", "v604", "v605", "v606", "v607", "v608", "v609", "v610", "v611", "v612", "v613", "v614", "v615", "v616", "v617", "v618", "v619", "v620", "v621", "v622", "v623", "v624", "v625", "v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661"];
+const KNOWN_VERSIONS = ["v584", "v585", "v586", "v587", "v588", "v589", "v590", "v591", "v593", "v594", "v595", "v596", "v597", "v598", "v599", "v600", "v601", "v602", "v603", "v604", "v605", "v606", "v607", "v608", "v609", "v610", "v611", "v612", "v613", "v614", "v615", "v616", "v617", "v618", "v619", "v620", "v621", "v622", "v623", "v624", "v625", "v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662"];
 let pass = 0, fail = 0; const fails = [];
 const CK = (n, ok, d = "") => { if (ok) { pass++; console.log(`  \u2713 ${n}`); } else { fail++; const m = `  \u2717 ${n}${d ? " \u2014 " + d : ""}`; console.log(m); fails.push(m); } };
 const done = () => { console.log(`\nt49 SUITE (${VER}): ${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0); };
@@ -26,7 +26,7 @@ console.log(`t49 \u2014 ENGINE A SEES THE SPENDING DRAW (${VER})`);
 if (!KNOWN_VERSIONS.includes(VER)) { CK(`0-0 version tag ${JSON.stringify(VER)} is registered`, false, `registered: ${KNOWN_VERSIONS}`); done(); }
 const { existsSync, readFileSync } = await import("fs");
 const MOD = await import(`./app_${VER}.mjs`); const g = MOD.__g;
-if (["v660", "v661"].includes(VER)) g.PORTFOLIO().homeMoveCash = 0;   // v6.60 (D-39): the example's $130,000 of home-move cash now reaches this engine; this suite's subject is not that cash, so it runs without it and every v6.59 pin must hold as it stood. t123 holds the cash. An array, so the next registration widens it
+if (["v660", "v661", "v662"].includes(VER)) g.PORTFOLIO().homeMoveCash = 0;   // v6.60 (D-39): the example's $130,000 of home-move cash now reaches this engine; this suite's subject is not that cash, so it runs without it and every v6.59 pin must hold as it stood. t123 holds the cash. An array, so the next registration widens it
 const { HOUSEHOLDS, build } = await import("./tools/fixture/households.mjs");
 
 // ── H · hand-verified: one year, pension only, no SS, no state tax, no balances — a draw's tax is its bracket arithmetic ──────
@@ -109,7 +109,7 @@ walk.simple(engA, { VariableDeclarator(d) { if (d.id.name === "base" && /draw/i.
 CK("X-1 Engine A's ordinary `base` includes the draw", baseOk);
 // v6.61 (D-68): the callers pass the household's SPENDING, which each strategy pays from its own accounts, in place of the slider's own draw series; so no
 // cell of the grid reads the slider, and it left the grid's dependencies. The engine still takes a harness plan's `ordDrawByYr` (the checks above).
-const V661 = ["v661"].includes(VER);
+const V661 = ["v661", "v662"].includes(VER);
 const decls = {}; walk.simple(ast, { VariableDeclarator(d) { if (d.id.type === "Identifier" && d.init && d.init.type === "ObjectExpression") (decls[d.id.name] = decls[d.id.name] || []).push(d); } }, wb);
 const calls = []; walk.simple(ast, { CallExpression(n) { if (n.callee.type === "Identifier" && n.callee.name === "runRothStrategies") calls.push(n); } }, wb);
 const passes = calls.map(c => { const a = c.arguments[0]; if (!a || a.type !== "Identifier") return [c.loc.start.line, false];
@@ -117,7 +117,7 @@ const passes = calls.map(c => { const a = c.arguments[0]; if (!a || a.type !== "
   return [c.loc.start.line, !!d && d.init.properties.some(p => p.key && (p.key.name || p.key.value) === (V661 ? "spendByYr" : "ordDrawByYr") && (V661 ? /^rothSpendByYr\(retireYear\)$/ : /withdrawalPlanSeries\(/).test(src.slice(p.value.range[0], p.value.range[1])))]; });
 // v6.36 (D-66): What Breaks reads the Monte Carlo's schedule and no longer calls runRothStrategies, so the app's callers are the Roth tab's
 // three from v6.36 (four through v6.35). An array, so the next registration widens it.
-const RRS_N = ["v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661"].includes(VER) ? 3 : 4;
+const RRS_N = ["v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662"].includes(VER) ? 3 : 4;
 CK(`X-2 every app call of runRothStrategies (${calls.length}; ${RRS_N} expected on this build) passes ${V661 ? "spendByYr from rothSpendByYr — the household's spending" : "ordDrawByYr from withdrawalPlanSeries — the one bridge B and C use"}`,
    calls.length === RRS_N && passes.every(p => p[1]), JSON.stringify(passes));
 let depsOk = null;
