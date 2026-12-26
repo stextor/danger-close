@@ -1,5 +1,41 @@
 # Changelog
 
+## v6.63 — the first change you make on My Data is kept (D-95)
+
+**A data-entry fix. No figure, engine or saved field changes.** Scoped in `docs/SCOPE_D95_FIRST_EDIT.md`; approved by Steve, 2026-12-26, as its own small release. Built on v6.62 (source `14ad2e16…`).
+
+**What was wrong.** The first change made on My Data after opening the tab, or after a save, was thrown away. The box went back to what it held, and the rest of the typing landed on the old value: selecting 2029 and typing `2031` gave `2029031`. A dropdown went back to its old choice.
+In a real browser, the first edit was lost in **422 of the 457 boxes** on the example's My Data tab: all 211 text boxes, both dates and all 209 dropdowns. The 35 checkboxes were safe. The guided setup opened from My Data lost its first key too. It had been so since v5.9.1.
+
+**⚠ If you have changed your plan since v5.9.1, look over My Data once** for a figure you did not mean. The wrong value was on screen, but Save & Apply took it. The app cannot tell such a figure from one that was meant.
+
+**Why.** The tab marks itself changed, to show *"● Unsaved changes"*, as soon as anything in it is edited. It did so before the edited box had read the edit. The page redrew on the mark and put the old value back.
+
+**What changed.** The tab now marks itself changed after the box has read the edit, in the same step. One line. The four version sites read v6.63, and the Field Manual's §13 has a note.
+
+**⚠ Corrected.** D-95 was filed as the first *key*, with a one-line fix that a trial build had confirmed on two text boxes. Measured across the tab, dropdowns lost their first choice too, and that fix would have left all of them broken. The fix shipped is a different line.
+
+**MC parity:** ten of ten identical.
+
+**Tests.**
+- **`t126_mydata_first_edit.mjs` (new, both legs;** the v6.62 leg pins the cause). **§A,** by parser: EXTINCTION — nothing in the app handles an event before the box that was edited; one mark, from `onChange`; no declaration but My Data and the Field Manual differs from v6.62's, and My Data by that one line. **§B:** the rendered tab edited by
+  script. **§P:** the first edit in every box on the tab, from the keyboard, in Chromium on the built page (`qa/tools/mydata_first_edit.py`), with a year typed and saved, the first key after a save, the guided setup, a mouse and a phone by touch. It takes about five minutes.
+- **`t125`:** P-6, which pinned D-95, now checks that the key is kept. Its two comparisons with v6.61 run only where that build is in the folder, and its browser section only where the folder's page is its own build's.
+- **Registered.** `v663` by an AST registration (450 array entries, 364 gate extensions). By hand: `t1`'s and `t4`'s version maps, `t33` PINS, `t93`'s prior map, `t45`/`t47`/`t48`. `runsuite.sh` lists `t126`; `qa-baseline/dom_entry_v663.jsx` is new.
+
+**Counts**, from the full suite run from the packaged copies:
+- **13,872 app checks across 125 app suites, 0 failed, 0 DIED**: 7,501 current-leg, 5,888 prior-leg (v6.62), 235 and 238 in the two attribution runs, MC parity 10/10.
+- Tooling: `t21` 64, `domdiff` 32, `sets` 12 + 12. GRAND **13,992**, 0 failed.
+- Against v6.62, the current leg (+19): `t126` new (+20) and `t125` −1 (89 to 88: its comparison of every tab with v6.61 needs that build in the folder); every other suite is unchanged. The prior leg (+77): `t125` 8 to 78 (v6.62 is now its prior leg, where the Roth amounts are checked) and `t126`'s 7; every other suite is unchanged.
+
+**Controls.** `qa/tools/controls_v663_first_edit.py`, run on a copy of the run folder: **16 of 16 (C0 and 15 planted faults) as expected**, files restored. Three of them edit the built page: the old handler back, the fix first recorded, and no mark at all. One stayed silent at first and was re-aimed: a save rebuilds the tab, so the line it removed changes nothing.
+
+**Filed, not fixed here: D-97** (Medium, older than this release). A change made on My Data with a button alone, such as deleting a row or choosing Single, is not counted as unsaved. Leaving the tab does not ask, and the change is gone. Pressing Save & Apply does keep it. **D-96** (the false "saved" when the browser refuses to store the plan) is still open.
+
+**Not tested:** Safari, Firefox and a real phone. The browser here is Chromium, with touch simulated.
+
+**Provenance.** Source `d0fb3352aeb066746504821bd634058d` · built `index.html` `e3c9a04922063503dc20687e5f6c41af` (vite 5.4.21, `npm ci`) · `smoke_built` 22 of 22 on the packaged page.
+
 ## v6.62 — a Roth amount for each year, kept with the plan (D-92)
 
 **A new control on the Roth tab. No figure moves until an amount is changed.** Scoped in `docs/SCOPE_ROTH_BY_YEAR.md` (Release 1 of two; §9 is the build record). Steve, 2026-12-25: EB-1 to EB-6 (a), each as recommended; EB-4 to EB-6 belong to
