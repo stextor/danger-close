@@ -1,5 +1,43 @@
 # Changelog
 
+## v6.64 — unsaved changes, and saves the browser refuses (D-96, D-97, D-98)
+
+**About keeping your changes. No figure or engine changes, and a save that works stores what it did.** Scoped in `docs/SCOPE_D96_D97_SAVES.md`; approved by Steve, 2026-12-26, with FA-1 (a) as recommended. Built on v6.63 (source `d0fb3352…`).
+
+**What was wrong.**
+- **D-97.** A change made on My Data with a button alone was not counted as unsaved. Delete a row, or choose Single, and no *"● Unsaved changes"* came up. Leaving the tab did not ask, no draft was kept, and the change was gone.
+- **D-96.** When the browser refused to store the plan, because its storage was full or blocked, Save & Apply still said *"✓ SAVED & APPLIED"*. The other ways of putting in a plan said nothing about it.
+- **D-98 (new).** A refused save could leave half a plan. The browser stores a plan in parts, and one short of room can take one and refuse the next. The next visit then opened new figures mixed with old ones. Reproduced with a browser's storage really full.
+
+**What changed.**
+- **Every button on My Data that changes the form marks it as changed**, eleven kinds in all. Leaving asks first, and a draft is kept. A click that changes nothing, such as Couple on a couple's plan, marks nothing.
+- **A refused save says so:** *"Not saved: this browser refused to store your plan"*. The notice says the plan is in use for this visit only and what the browser still holds, and points to Export Backup. It stays until you close it or a later save works. It comes up on every path that stores a plan: Save & Apply, a restored
+  backup or draft, the sample, Start Fresh and the guided setup.
+- **A save is all or nothing.** The first refusal stops it, and what was already written is put back. What was stored before stays byte for byte as it was. If the old plan cannot be put back either, the notice says the copy may be incomplete.
+- My Data's own *"✓ Saved"* line, which was set before the save had run, is gone. The four version sites read v6.64, and the Field Manual's §13 has a note.
+
+**MC parity:** ten of ten identical.
+
+**Tests.**
+- **`t127_unsaved_refused.mjs` (new, both legs;** the v6.63 leg pins the three defects). **§A,** by parser: EXTINCTION — every button on My Data marks the form or is named as changing nothing; every place that stores a plan ends in the one function that speaks for it; no engine and no other tab differs from v6.63's. **§C:** EXTINCTION — the save
+  against a storage that refuses each part in turn, and one with a fixed amount of room and 6,000 random saves: a refused save leaves the storage byte for byte as it was. **§D, §E:** each button, and the notice on each path, in the rendered app. **§P:** in Chromium on the built page (`qa/tools/refused_save.py`): storage really full, storage
+  blocked, a row deleted with the mouse, two phone widths, and the notice's contrast on all thirteen skins.
+- **`t126`:** B-5, which pinned D-97, now checks that a deleted row is marked. Its two comparisons with v6.62 run only where that build is in the folder.
+- **Registered.** `v664` by an AST registration (453 array entries, 364 gate extensions). By hand: `t1`'s and `t4`'s version maps, `t33` PINS, `t93`'s prior map, `t45`/`t47`/`t48`. `runsuite.sh` lists `t127`; `qa-baseline/dom_entry_v664.jsx` is new, and `qa-baseline/shim.txt` exposes the save to the suites.
+
+**Counts**, from the full suite run from the packaged copies:
+- **13,929 app checks across 126 app suites, 0 failed, 0 DIED**: 7,545 current-leg, 5,901 prior-leg (v6.63), 235 and 238 in the two attribution runs, MC parity 10/10.
+- Tooling: `t21` 64, `domdiff` 32, `sets` 12 + 12. GRAND **14,049**, 0 failed.
+- Against v6.63, the current leg (+44): `t127` new (+46) and `t126` −2 (20 to 18: its two comparisons with v6.62 need that build in the folder); every other suite is unchanged. The prior leg (+13): `t126` 7 to 11 (v6.63 is now its prior leg, where the first edit is kept) and `t127`'s 9; every other suite is unchanged.
+
+**Controls.** `qa/tools/controls_v664_saves.py`, run on a copy of the run folder: **28 of 28 (C0 and 27 planted faults) as expected**, files restored. Four of them edit the built page. The first runs were not clean, and that was their use: one check could not fail (C-5, whether the save stops at the first refusal) and was sharpened, and seven faults broke the suite or the browser script instead of turning a check red, so both now go on past a missing notice.
+
+**Disclosed, not changed.** The checklist, the theme and the other small settings are stored one by one and say nothing when refused. A browser that refuses them will normally refuse the plan too, and the notice then speaks.
+
+**Not tested:** Safari, Firefox and a real phone. The browser here is Chromium, with touch simulated.
+
+**Provenance.** Source `fad9ca81e2a868cf51b563c8070ab89f` · built `index.html` `23017ee3da2c07a40ee490c1b2289d57` (vite 5.4.21, `npm ci`) · `smoke_built` 22 of 22 on the packaged page.
+
 ## v6.63 — the first change you make on My Data is kept (D-95)
 
 **A data-entry fix. No figure, engine or saved field changes.** Scoped in `docs/SCOPE_D95_FIRST_EDIT.md`; approved by Steve, 2026-12-26, as its own small release. Built on v6.62 (source `14ad2e16…`).

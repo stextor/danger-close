@@ -12,11 +12,12 @@ import { spawnSync } from "child_process";
 import { dirname, join } from "path";
 import { fileURLToPath } from "url";
 console.error = () => {}; console.warn = () => {};
-const HERE = dirname(fileURLToPath(import.meta.url)), VER = process.argv[2] || "v663", require = createRequire(import.meta.url);
-const KNOWN_VERSIONS = ["v662", "v663"];
+const HERE = dirname(fileURLToPath(import.meta.url)), VER = process.argv[2] || "v664", require = createRequire(import.meta.url);
+const KNOWN_VERSIONS = ["v662", "v663", "v664"];
 if (!KNOWN_VERSIONS.includes(VER)) { console.log(`\n  ✗ FATAL: version tag "${VER}" is not registered in this suite. Registered: ${KNOWN_VERSIONS.join(", ")}`); process.exit(1); }
-const POST = ["v663"].includes(VER);   // an array, so the next registration widens it
+const POST = ["v663", "v664"].includes(VER);   // an array, so the next registration widens it
 const C_PRIOR = "v" + "662";           // the prior build — spelled so the registrar cannot widen it
+const D97 = ["v664"].includes(VER);    // v6.64 (D-97): the buttons mark the form too, through the same `mark` — an array, so the next registration widens it
 const KD = "[KNOWN DEFECT 2026-12-26, D-95 — flips at v6.63]";
 const ON = x => !process.env.T126_SECTIONS || process.env.T126_SECTIONS.split(",").includes(x);   // the negative controls' switches only: which sections, and
 const EVERY = process.env.T126_EVERY || "1";                                                       // …to edit only each Nth box
@@ -44,7 +45,7 @@ if (ON("A")) {
   const ret = ed.body.body.filter(s => s.type === "ReturnStatement").pop().argument, attrs = ret.openingElement.attributes.map(a => a.name.name);
   if (POST) {
     T("A-1 [EXTINCTION] no handler in the app runs in the capture phase, before the box that was edited has read the edit", !cap.length && lis.length >= 2 && !phase.length, [...cap, ...phase].map(at).join(", "));
-    T("A-2 My Data marks itself changed in one place, the outermost element's onChange, and that is its only handler", marks.length === 1 && J(attrs) === J(["onChange"]) && code(ret.openingElement.attributes[0].value) === "{() => { if (!dirty) setDirty(true); }}", J([marks.map(at), attrs]));
+    T("A-2 My Data marks itself changed in one place, the outermost element's onChange, and that is its only handler", marks.length === 1 && J(attrs) === J(["onChange"]) && code(ret.openingElement.attributes[0].value) === (D97 ? "{mark}" : "{() => { if (!dirty) setDirty(true); }}") && (!D97 || marks[0].anc.some(a => a.type === "VariableDeclarator" && a.id.name === "mark" && code(a.init) === "() => { if (!dirty) setDirty(true); }")), J([marks.map(at), attrs]));
     const inp = all(ed, n => n.type === "JSXAttribute" && /^onInput/.test(n.name.name)); T("A-3 nothing on the tab handles \"input\" by itself: a dropdown sends it ahead of the \"change\" its own handler waits for", !inp.length, inp.map(at).join());
     const stop = all(AST, n => n.type === "CallExpression" && n.callee.type === "MemberExpression" && /^stop(Immediate)?Propagation$/.test(n.callee.property.name)).filter(({ anc }) => !anc.some(a => a.type === "JSXAttribute" && a.name.name === "onClick"));
     T("A-4 nothing stops an edit on its way up: the app's stopPropagation calls are all on clicks", !stop.length, stop.map(at).join());
@@ -91,7 +92,8 @@ if (ON("B")) {
   await click(btn(/SAVE & APPLY NOW/)); await flush(500); T("B-4 Save & Apply stores it, clears the mark and drops the draft", read("portfolio").nameA === "Spouse Ann" && !chip() && read("draft") === null, J([read("portfolio").nameA, chip()]));
   // D-97, open: buttons that change the form send no edit event
   await tab("my data"); const rows = () => BD().querySelectorAll('button[title="Delete"]').length, n0 = rows(); await click(BD().querySelector('button[title="Delete"]')); const n1 = rows(), mk = chip(); await tab("skins"); const as = asked(); await tab("my data");
-  T("B-5 [KNOWN DEFECT 2026-12-26, D-97 — older than this release] a change made with a button alone (here a deleted row) is not marked: leaving does not ask, and the row is back", n1 === n0 - 1 && !mk && !as && rows() === n0, J([n0, n1, mk, as, rows()]));
+  if (D97) { await click(btn(/DISCARD & LEAVE/)); await tab("my data"); T("B-5 a change made with a button alone (here a deleted row) is marked, and leaving asks (D-97, fixed at v6.64; t127 presses every button)", n1 === n0 - 1 && mk && as && rows() === n0, J([n0, n1, mk, as, rows()])); }
+  else T("B-5 [KNOWN DEFECT 2026-12-26, D-97 — flips at v6.64] a change made with a button alone (here a deleted row) is not marked: leaving does not ask, and the row is back", n1 === n0 - 1 && !mk && !as && rows() === n0, J([n0, n1, mk, as, rows()]));
   await act(async () => { root.unmount(); });
 }
 

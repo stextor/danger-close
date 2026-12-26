@@ -15,10 +15,10 @@ import { spawnSync } from "child_process";
 import { dirname, join } from "path";
 import { fileURLToPath } from "url";
 console.error = () => {}; console.warn = () => {};
-const HERE = dirname(fileURLToPath(import.meta.url)), VER = process.argv[2] || "v663", require = createRequire(import.meta.url);
-const KNOWN_VERSIONS = ["v661", "v662", "v663"];
+const HERE = dirname(fileURLToPath(import.meta.url)), VER = process.argv[2] || "v664", require = createRequire(import.meta.url);
+const KNOWN_VERSIONS = ["v661", "v662", "v663", "v664"];
 if (!KNOWN_VERSIONS.includes(VER)) { console.log(`\n  ✗ FATAL: version tag "${VER}" is not registered in this suite. Registered: ${KNOWN_VERSIONS.join(", ")}`); process.exit(1); }
-const POST = ["v662", "v663"].includes(VER);   // an array, so the next registration widens it
+const POST = ["v662", "v663", "v664"].includes(VER);   // an array, so the next registration widens it
 const C_PRIOR = "v" + "661";           // the prior build — spelled so the registrar cannot widen it
 const KD = "[KNOWN DEFECT 2026-12-25, D-92 — flips at v6.62]";
 const DUMP = process.argv[3] === "--dump" ? process.argv[4] : null;
@@ -115,7 +115,7 @@ if (ON("C") && POST) {
   { // why the page warns after a copy: STAY UNDER IRMAA's own years, put into the plan, cross its line on the IRMAA tab
     let over = 0, yrs = 0; const by = []; for (const [, P] of HH) { const tl = load(P), R = tl.targetRetireYear, r = g.runRothStrategies(planP()).find(q => q.key === "irmaa1"), byYear = {}; for (let y = R; y <= tl.rothLadderEnd; y++) byYear[y] = Math.floor(r.convByYr[y] || 0); const e = engines({ all: 0, byYear }, "bull"); if (r.totIrmaaToday !== 0) by.push(NaN); for (const q of e.C) if (q.yr <= tl.rothLadderEnd) { yrs++; if (q.surchargeAnnual > 0) { over++; by.push(q.magi - r.magiByYr[q.yr]); } } }
     const mid = Math.round(by.sort((x, y) => x - y)[Math.floor(by.length / 2)] / 100) * 100;
-    T(`C-5 the warning is needed: STAY UNDER IRMAA, which pays no surcharge in the comparison, copied, is over the first line on the IRMAA tab in ${over} of ${yrs} years on ${HH.length} households, the tab's income above the comparison's by $${mid} at the median`, over > 0 && yrs > 150 && by.every(Number.isFinite) && (!["v662", "v663"].includes(VER) || (over === 101 && yrs === 234 && HH.length === 20 && mid === 4700)), `${over}/${yrs}/${HH.length}/${mid}`); }
+    T(`C-5 the warning is needed: STAY UNDER IRMAA, which pays no surcharge in the comparison, copied, is over the first line on the IRMAA tab in ${over} of ${yrs} years on ${HH.length} households, the tab's income above the comparison's by $${mid} at the median`, over > 0 && yrs > 150 && by.every(Number.isFinite) && (!["v662", "v663", "v664"].includes(VER) || (over === 101 && yrs === 234 && HH.length === 20 && mid === 4700)), `${over}/${yrs}/${HH.length}/${mid}`); }
   T(`C-4 after one spouse's window closes, the comparison converts only the other's money and the Withdrawal, Taxes and IRMAA tabs convert from both, as the tab's note says (${lateRuns} households)`, lateRuns >= 5 && !late.length, J(late.slice(0, 4)));
   // the page's ladder is not a module function: §F reads it off the page
 }
@@ -350,7 +350,7 @@ if (ON("P")) {
       T("P-4 twelve amounts typed in one run, Tab between them, all land, in the saved plan too", o.run && o.runStored, J(o.runBoxes));
       T("P-5 a click away applies; a reload keeps them", o.away === "$8,000" && o.reload === "$8,000", J([o.away, o.reload]));
       T("P-7 on a phone, by touch: a tap in a box already entered selects the amount, and a second try replaces the first", o.tap === "$40,000" && o.tapSmall === "$36,000" && o.tapCaret === "$45,000", J([o.tap, o.tapSmall, o.tapCaret]));
-      const D95 = ["v663"].includes(VER);   // an array, so the next registration widens it
+      const D95 = ["v663", "v664"].includes(VER);   // an array, so the next registration widens it
       T(D95 ? "P-6 the first key typed on My Data after the tab opens is kept (D-95, fixed at v6.63; t126 edits every box)" : "[KNOWN DEFECT 2026-12-25, D-95 — flips at v6.63] P-6 the first key typed on My Data after the tab opens is lost: \"Spouse A\" + XYZ reads \"Spouse AYZ\"", o.myData === (D95 ? "Spouse AXYZ" : "Spouse AYZ"), o.myData);
     }
   }

@@ -592,6 +592,10 @@ tally "t125-$CUR"   node t125_roth_by_year.mjs "$CUR"
 # in Chromium on the built page (about five minutes). The v6.62 leg pins the capture-phase handler that lost it.
 tally "t126-$PRIOR" node t126_mydata_first_edit.mjs "$PRIOR"
 tally "t126-$CUR"   node t126_mydata_first_edit.mjs "$CUR"
+# t127 (v6.64) — unsaved changes, and saves the browser refuses (D-96, D-97, D-98): every button on My Data by parser and by pressing it, the save against
+# a storage that refuses, the notice on every path that stores a plan, and Chromium with its storage really full. The v6.63 leg pins the three defects.
+tally "t127-$PRIOR" node t127_unsaved_refused.mjs "$PRIOR"
+tally "t127-$CUR"   node t127_unsaved_refused.mjs "$CUR"
 echo "== TOOLING (not counted in APP TOTAL) =="
 tally "t21" node t21_tools.mjs
 tally "domdiff" node domdiff_withdrawal.mjs "$PRIOR" "$CUR"
