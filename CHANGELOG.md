@@ -1,5 +1,64 @@
 # Changelog
 
+## v6.62 — a Roth amount for each year, kept with the plan (D-92)
+
+**A new control on the Roth tab. No figure moves until an amount is changed.** Scoped in `docs/SCOPE_ROTH_BY_YEAR.md` (Release 1 of two; §9 is the build record). Steve, 2026-12-25: EB-1 to EB-6 (a), each as recommended; EB-4 to EB-6 belong to
+Release 2. Built on v6.61 (source `e0256cd8…`).
+
+**What was wrong.** The Roth tab had one slider. The same dollars were converted in every year, so a plan could not convert nothing for two years and then start. It moved in steps of $5,000: asking for $36,000 gave $35,000. It was never
+saved. Save & Apply or a reload put it back to $70,000, and no backup held it.
+
+**What changed.**
+- **A box for each conversion year**, in that year's dollars, and one box that sets every year at once. Press Enter or leave the box to apply an amount; `36000`, `$36,000` and `36k` are the same. An entry that is not an amount
+  changes nothing, and the tab says so.
+- **The amounts are saved with the plan**, go into its backups and are removed by Clear All Data. A plan saved before v6.62 opens at $70,000 in every year. On a plan that is not saved, such as the example, they last for the visit. The tab says which, and says so
+  if the browser refuses to store them or another window has changed the stored plan.
+- **"Copy to my years"** on each other row of the strategy comparison puts that approach's own yearly conversions into the boxes, as a starting point to edit. An **Undo** puts back what a copy or "set every year" replaced, after several copies too.
+- **A year that converts less than you set** is listed under the ladder table, with both figures. The years only one spouse still converts are marked.
+- **The Events reminder** names the year's own amount and raises no alarm for a year set to $0. **Ask AI** is told every run of years and its amount.
+- **Wording:** every tab, the Field Manual and METHODOLOGY now speak of your Roth amounts, not a slider. The comparison's row is YOUR AMOUNTS. The four version sites read v6.62.
+
+**Under the hood.** The engines take a table of years or a plain number and read either through one helper, `convFor`. One amount in every year equals v6.61 to the bit in Engines A to D, the Monte Carlo's tax and What Breaks.
+
+**MC parity:** ten of ten identical.
+
+**Tests.**
+- **`t125_roth_by_year.mjs` (new, both legs;** the v6.61 leg pins the defect). **§A:** the helpers by hand. **§B:** a level table is v6.61's number to the bit, on every household. **§C:** EXTINCTION — an amount typed for one year changes nothing in an earlier year;
+  every engine converts the same amount in the same year. **§D:** years worked by hand. **§E:** by parser, no engine and no line of the page uses an amount except through its readers; no text calls it a slider. **§F:** the rendered app: typing, saving, reload, backup, an
+  older draft, a draft from another plan, a damaged plan, a second window, wipe, the unsaved example, copy, undo, each tab that names the amounts, and every number on every tab but Docs, My Data and Skins against v6.61's. **§G:** the reminder by date. **§P:** typing, clicking and
+  tabbing in Chromium on the built page (`qa/tools/roth_typing.py`), which also pins D-95.
+- **New helper `qa/roth_input.mjs`:** the slider or the every-year box, whichever the build has. Read by `t24`, `t76`, `t83`, `t109`, `t112` and `t124`, which moved the slider.
+- **Re-gated for the new wording or structure:** `t40`, `t70`, `t71`, `t83`, `t89`, `t90`, `t91`, `t104` (one more grid on the Roth tab), `t109`, `t124`, and `domdiff` (five phrases on the Withdrawal tab, set aside for this pair only).
+- **Registered.** `v662` by an AST registration (439 array entries, 364 gate extensions). By hand: `t1`'s and `t4`'s version maps, `t33` PINS, `t93`'s prior map, `t45`/`t47`/`t48`. `runsuite.sh` lists `t125`; `qa-baseline/dom_entry_v662.jsx` is new.
+- `package_check`'s open-scope list gains the scope: Release 2 is not built.
+
+**Counts**, from the full suite run from the packaged copies:
+- **13,776 app checks across 124 app suites, 0 failed, 0 DIED**: 7,482 current-leg, 5,811 prior-leg (v6.61), 235 and 238 in the two attribution runs, MC parity 10/10.
+- Tooling: `t21` 64, `domdiff` 37, `sets` 12 + 12. GRAND **13,901**, 0 failed.
+- Against v6.61, the current leg (+86): `t125` new (+89) and `t124` −3 (43 to 40: its three comparisons with v6.60 need that build in the folder); every other suite is unchanged. The prior leg (+40): `t124` 8 to 40 (v6.61 is now its prior leg, where the fixed behaviour is checked) and `t125`'s 8 pins; every other suite is unchanged.
+
+**Controls.** `qa/tools/controls_v662_roth_years.py`, run on a copy of the run folder: **59 of 59 (C0 and 58 planted faults) as expected**, files restored. The first runs were not clean, and that was their use: three showed a check that
+  could not fail (F-18, F-25c, F-32), which were sharpened; six controls crashed or aimed at the wrong check and were rewritten; one was dropped, because the cap it removed is applied twice.
+
+**The review.** An agent that had not seen the build read the diff, probed the engines and used the page with a real mouse and keyboard (read-only, no suite). It found no engine fault and no figure that moves. Taken, before the final run: a second try in the same box typed
+into the middle of the old amount, and could store $10,000,000; two copies in a row lost the typed amounts; a draft restored after the sample was loaded took the sample's amounts; the page did not say what a year without a box converts; two windows could mix two plans; a refused
+save read "saved", and a second look found that blamed on another window when Save & Apply itself had been refused; the Events text of a plan with no conversion years; passed years not marked; and gaps in `t125`, among them that no suite typed as a person does. It also found **D-95** and led to **D-96**.
+
+**⚠ Filed, not fixed here: D-95 (High), in the app since v5.9.1.** The first key typed on My Data after opening the tab is lost: selecting 2029 and typing `2027` gives `2029027`. It is outside what was decided for this release; the cause is known and the fix is one line. **D-96** (low–medium, older too) is filed with it: Save & Apply says "saved" when the browser refused to store the plan.
+
+**Corrected.** ⚠ The scope said an amount is saved as it is typed, and that a $0 year has no reminder. Neither is quite what was built (scope §9.1).
+
+**Disclosed, not changed.**
+- ⚠ **A copied approach can go over its own line on the other tabs.** The comparison solves its years in its own projection. On 20 households, copying STAY UNDER IRMAA leaves 101 of 234 years over the first line on the IRMAA tab. The Roth tab says so beside the boxes after
+  a copy.
+- A year with no box, such as the one the −1 YEAR button adds, converts the every-year amount unless it has been set. The tab says so, with the amount.
+- An amount does not grow with inflation, as the slider's did not.
+- The 25-cell grid still tests one amount for every year and the bracket and IRMAA fills. It does not search year-by-year patterns.
+- Each spouse's conversions end at that spouse's own year in the ladder and the comparison, and at the later year on the Withdrawal, Taxes and IRMAA tabs (EA-3). The boxes now mark those years.
+- Losing a marketplace premium credit is still charged only in the comparison (**D-93**, filed; optimistic), and nothing holds a year's income under the marketplace line (**D-94**, filed). Both are Release 2.
+
+**Provenance.** Source `14ad2e16943896900a238852df49a292` · built `index.html` `0cee0f89b40276736e2e7a79fda19880` (vite 5.4.21, `npm ci`) · `smoke_built` 22 of 22 on the packaged page.
+
 ## v6.61 — the Roth comparison pays for the household's spending (D-68), and its grid is never out of date (D-90)
 
 **A modelling change to the Roth tab's strategy comparator and solve-for grid.** Scoped in `docs/SCOPE_D68_ROTH_SPENDING.md` (retired by this release, §8 the build record). Steve, 2026-12-25: EA-1 to EA-4 (a), each as

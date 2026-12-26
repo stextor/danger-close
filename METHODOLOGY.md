@@ -794,7 +794,7 @@ The Withdrawal tab's schedule (Engine D, `computeWithdrawalPlan`) draws the firs
 (taxable, HSA and everything entered under Other accounts) first, then the retirement buckets in
 sleeve order (cash → bonds → equity → hedge), with Traditional and Roth money drawn **in
 proportion within each sleeve**. RMDs are forced Traditional withdrawals from each spouse's own
-start age. The Roth slider's amount is converted each ladder year, capped at the Traditional money
+start age. The Roth tab's amount for each year (from v6.62; one slider amount through v6.61) is converted in that year, capped at the Traditional money
 the buckets and convertible accounts hold. The schedule computes **no income tax** — on draws,
 RMDs, gains or conversions; the Taxes tab figures the tax from these draws — and it applies **no
 guardrails**.
@@ -806,7 +806,7 @@ change compounding, checked once a year) are applied by the 6-year and 30-year M
 only. The section also pointed to a comparison of cash-first, tax-optimized and fixed-real
 strategies. That was a descriptive table on the Withdrawal tab, closed by a "Recommendation" to blend
 the three, which said the schedule modelled that blend. The schedule draws in the one order above
-and converts the slider's amount; it models no strategy choice. The table was removed at v6.28. The
+and converts the Roth tab's amounts; it models no strategy choice. The table was removed at v6.28. The
 Guardrails tab shows the bands and what the Monte Carlo does at each; no engine changes a Roth
 conversion in response to a band.
 
@@ -2749,16 +2749,16 @@ which v6.18's did not, stepping by a quarter in some months and not at all in ot
 
 **The rule.** Both Monte Carlo engines pay one income-tax schedule — `mcIncomeTaxSchedule`, the Taxes tab's `totalTax` (federal, capital
 gains, NIIT, AMT, payroll tax on job income and state) for each year of the plan, computed exactly as the Taxes tab computes it: Engine D's
-bridge (`withdrawalPlanSeries`) into Engine B (`computeTaxPlan`), at the **live conversion slider, QCD and dividend-yield settings** and the
+bridge (`withdrawalPlanSeries`) into Engine B (`computeTaxPlan`), at the **live Roth conversion amounts (one slider through v6.61), QCD and dividend-yield settings** and the
 selected scenario preset. In each retirement quarter an engine subtracts a quarter of that calendar year's tax, **times the quarter's
 inflator** — the planned inflation on the planned path, the path's own cumulative inflation on a simulated path — times the share of the
 quarter the plan lives through (a part first quarter pays a twelfth of the year's tax per counted month). Nothing is charged before
 retirement (pre-retirement income tax is withheld from pay, and the contributions the engines add are net of it). A year after the
 schedule's last row — a survivor who outlives the plan's horizon under stochastic longevity — pays the last row's tax, inflated; a retired
-year before the first row pays nothing. The app computes the schedule once per retirement year whenever the slider, QCD, yield or preset
+year before the first row pays nothing. The app computes the schedule once per retirement year whenever a Roth amount, the QCD, the yield or the preset
 changes, so the 6-year runs re-run about 300 ms after the control settles, on whatever tab is open (the header's success rate is on every
-tab and shows "…" meanwhile), and the 30-year runs, the stress set and the mortgage what-if re-run when their tabs are next opened. The
-slider is not saved, so every visit starts at $70,000, as the Taxes tab does. A caller that passes no inputs gets the Taxes tab's opening
+tab and shows "…" meanwhile), and the 30-year runs, the stress set and the mortgage what-if re-run when their tabs are next opened. *(Through
+v6.61 the slider was not saved, so every visit started at $70,000; from v6.62 the plan keeps its Roth amounts —* A Roth amount for each year (v6.62)*.)* A caller that passes no inputs gets the Taxes tab's opening
 values under BASE — the weights the scenarios hold when the app loads.
 
 **The expense table, by the quarter (D-44, D-45).** One read, built once per run (`mcQuarterSeries`), for both engines: a quarter's
@@ -3099,7 +3099,7 @@ above, gives the corrected ones).
 **What changed (DU-1 to DU-9, all as recommended).**
 - **One clock.** Every engine prices each year from the as-of year, as the Monte Carlo already did: spending, Social Security and COLA'd
   streams grow from today at the plan's inflation, *i* — the probability-weighted inflation of the active preset (about 2.5% under the
-  default BULL-LEANING prior, 2.7% under BASE). A pension, a stream without COLA, the conversion slider, the example's built-in part-time
+  default BULL-LEANING prior, 2.7% under BASE). A pension, a stream without COLA, a Roth conversion amount, the example's built-in part-time
   work and a QCD are the dollars paid in that year (DU-9: the built-in work is a fixed amount, the conservative reading).
   *(v6.33: the one clock is for dollars, not for the published tables. Through v6.32 the engines also indexed the 2026 tables from the
   as-of year, which for a plan dated after 2026 left every threshold short; from v6.33 each table indexes from its own year — The tables
@@ -3741,7 +3741,7 @@ plan with no Traditional money at all). On the example with its Roth removed the
 by 2040 (the carried seed, $384,642, grown at 4.5%).
 
 **What changed.** The seeds are the plan's own, always: Roth = `carryStartBalances(…).rothInitA + rothInitB`; Traditional =
-`tradInitA` / `tradInitB` carried, 0 when the plan has none. A ladder in which nothing converts while the slider is above $0 says so in
+`tradInitA` / `tradInitB` carried, 0 when the plan has none. A ladder in which nothing converts while an amount is above $0 says so in
 a line above the table — keyed to the ladder's result, not the start balance, because a plan with $0 at the start can still convert a
 later-retiring spouse B's contributions (v6.44), and a plan whose Traditional is all annuity money converts nothing.
 
@@ -4507,3 +4507,44 @@ Across 42 cases (21 households, two scenarios):
   engine does on a plan with such an account. The yearly need is the same.
 
 **Unchanged.** Engines B, C and D, the Monte Carlo, Backtest, What Breaks and every other tab. Given a plan object without the spending series, the engine is v6.60's to the bit. `t124` holds this section.
+
+## A Roth amount for each year (v6.62)
+
+`docs/SCOPE_ROTH_BY_YEAR.md`, Release 1, EB-1 to EB-3 (a) (Steve, 2026-12-25). MissingFeatures **D-92** closed; **D-93** and **D-94** filed for Release 2.
+
+**What was wrong.** The Roth tab had one slider. Its amount was converted in every year from retirement to the year before the later spouse's required withdrawals begin, so a plan could not convert nothing for two years
+and then start. It moved in steps of $5,000. It was never saved: Save & Apply or a reload put it back to $70,000, and no backup held it.
+
+**What the amounts are now.** A dollar amount for each conversion year, in that year's own dollars, as the slider's was: it does not grow with inflation. The plan holds them as `rothPlan`, `{ all, byYear }`.
+- `byYear` has the years that were typed or copied, a typed $0 included.
+- `all` is the every-year amount, the last one set for every year at once. It covers any year not in `byYear`, such as the one the −1 YEAR button adds. The tab says so, with the amount.
+- A plan with no `rothPlan`, which is every plan saved before v6.62, reads $70,000 in every year. That is where the slider opened, so no figure moves until an amount is changed.
+
+**One reader.** Engines A, B, C and D, the Monte Carlo's tax schedule and What Breaks take either that table or a plain number, and read it only through `convFor(amounts, year)`. The rules around it have not changed. Each engine
+converts the year's amount up to the Traditional money there is, after the required distribution, and never annuity money. The Withdrawal tab takes it from the holdings first, then from a Traditional IRA under Other accounts.
+
+**Saved with the plan.** An amount applies when Enter is pressed or the box is left. It is then written into the stored plan as one field, and nothing else in that plan is rewritten. It is in the backup and is removed by Clear All Data. On a
+plan that is not stored, such as the example opened to look around, the amounts last for the visit, and the tab says so. If the browser refuses to store them, or another window has changed the stored plan since the page last read it, the tab says that and nothing is
+written over it. A saved amount is checked on loading like the other typed numbers: whole dollars, $0 to $10,000,000. What cannot be read is dropped, and My Data says what changed (five years by name, then a count). My Data has no box for them, so restoring
+a draft leaves the plan's own amounts, unless another plan has been loaded since the draft was written; then the draft's are used.
+
+**Copy to my years.** Each row of the strategy comparator can put its own yearly conversions into the boxes, in whole dollars rounded down, so in the comparator a copy of a strategy that stops at a line does not cross it. It fills the years shown and leaves any other. The YOUR AMOUNTS row then shows
+that strategy's figures. The copy is a starting point to edit, not a recommendation.
+
+⚠ **A copied strategy does not keep its promise on the other tabs.** Its years are solved in the comparator's own projection of income, and each other tab has its own, so the same dollars can go over the line there. Measured on 20 households
+(BULL-LEANING): after copying STAY UNDER IRMAA, 101 of 234 conversion years are over the first line on the IRMAA tab, whose income in those years is $4,700 above the comparator's at the median (`t125` C-5). The tab says so beside the boxes after a copy. The page does
+not search for amounts that would hold on every tab.
+
+**What the page says.**
+- Where the years differ, a tab that used to name the slider gives the lowest and highest amount and says they are set by year. Ask AI is told every run of years and its amount.
+- A year that converts less than was typed is listed under the ladder table, with both figures.
+- The years in which only one spouse still converts are marked. In them the ladder table and the comparator convert that spouse's money only; the Withdrawal, Taxes and IRMAA tabs convert from both spouses' (EA-3, decided at v6.61).
+- The Events reminder names the year's own amount. A year set to $0 raises no alarm.
+- On a plan already retired, the years that have passed are marked. The model starts at the retirement year, so it converts in them too.
+
+**The 25-cell grid is unchanged.** It still tries the same amount in every year, and the bracket and IRMAA fills. It does not search over year-by-year patterns, so a pattern of your own can rank above all 25.
+
+**What did not change.** Every engine figure: with one amount in every year, all of them equal v6.61's to the bit on every test household. `t125` holds this section.
+
+**Not in this release, and disclosed.** Losing a marketplace premium credit is still charged only in the Roth comparison (**D-93**, optimistic for a household that loses one). Nothing yet holds a year's income under the marketplace
+line; for many households the plan's own withdrawals cross it with nothing converted (**D-94**). Both are Release 2 of the scope.
