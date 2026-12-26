@@ -588,6 +588,10 @@ tally "t124-$CUR"   node t124_roth_spending.mjs "$CUR"
 # earlier year, the source by parser, the rendered app from storage, the Events reminder. The v6.61 leg pins the one unsaved slider.
 tally "t125-$PRIOR" node t125_roth_by_year.mjs "$PRIOR"
 tally "t125-$CUR"   node t125_roth_by_year.mjs "$CUR"
+# t126 (v6.63) — the first change made on My Data is kept (D-95): the source by parser, the rendered tab, and the first edit in every one of its boxes
+# in Chromium on the built page (about five minutes). The v6.62 leg pins the capture-phase handler that lost it.
+tally "t126-$PRIOR" node t126_mydata_first_edit.mjs "$PRIOR"
+tally "t126-$CUR"   node t126_mydata_first_edit.mjs "$CUR"
 echo "== TOOLING (not counted in APP TOTAL) =="
 tally "t21" node t21_tools.mjs
 tally "domdiff" node domdiff_withdrawal.mjs "$PRIOR" "$CUR"

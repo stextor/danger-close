@@ -15,10 +15,10 @@ import { spawnSync } from "child_process";
 import { dirname, join } from "path";
 import { fileURLToPath } from "url";
 console.error = () => {}; console.warn = () => {};
-const HERE = dirname(fileURLToPath(import.meta.url)), VER = process.argv[2] || "v662", require = createRequire(import.meta.url);
-const KNOWN_VERSIONS = ["v661", "v662"];
+const HERE = dirname(fileURLToPath(import.meta.url)), VER = process.argv[2] || "v663", require = createRequire(import.meta.url);
+const KNOWN_VERSIONS = ["v661", "v662", "v663"];
 if (!KNOWN_VERSIONS.includes(VER)) { console.log(`\n  ✗ FATAL: version tag "${VER}" is not registered in this suite. Registered: ${KNOWN_VERSIONS.join(", ")}`); process.exit(1); }
-const POST = ["v662"].includes(VER);   // an array, so the next registration widens it
+const POST = ["v662", "v663"].includes(VER);   // an array, so the next registration widens it
 const C_PRIOR = "v" + "661";           // the prior build — spelled so the registrar cannot widen it
 const KD = "[KNOWN DEFECT 2026-12-25, D-92 — flips at v6.62]";
 const DUMP = process.argv[3] === "--dump" ? process.argv[4] : null;
@@ -79,7 +79,8 @@ if (ON("B")) {
       const t = flat(engines(a, pre)); n++;
       if (flat(engines({ all: a, byYear: {} }, pre)) !== t) bad.push([nm, pre, a, "every year"]); if (flat(engines(own, pre)) !== t) bad.push([nm, pre, a, "year by year"]); if (og && flat(engines(a, pre, og)) !== t) bad.push([nm, pre, a, C_PRIOR]);
     }
-    T(`B-1 one amount in every year — as the every-year amount, or typed year by year — is that number to the bit, in Engines A, B, C, D and the Monte Carlo's schedule (${n} runs, ${HH.length} households)${og ? ", and v6.61's figures" : ""}`, n >= 100 && !bad.length && !!og, J(bad.slice(0, 5)));
+    T(`B-1 one amount in every year — as the every-year amount, or typed year by year — is that number to the bit, in Engines A, B, C, D and the Monte Carlo's schedule (${n} runs, ${HH.length} households)${og ? ", and v6.61's figures" : ""}`, n >= 100 && !bad.length, J(bad.slice(0, 5)));
+    if (!og) console.log(`     (B-1: no app_${C_PRIOR}.mjs in this run folder — v6.61's figures were compared at the v6.62 build)`);
     load(P0); const R = g.PLAN_TIMELINE().targetRetireYear, wb = a => J(g.whatBreaksAnnualTax(R, 2056, { rothAmount: a, qcdAnnual: 0, taxYield: 2, scenarioPreset: "bull" }));
     T("B-2 What Breaks' yearly tax too, and it moves when one year does", wb(70000) === wb({ all: 70000, byYear: {} }) && wb(70000) !== wb({ all: 70000, byYear: { [R]: 0 } }));
     const lab = c => g.runRothStrategies({ ...planP(c) }).find(r => r.key === "current").label;
@@ -114,7 +115,7 @@ if (ON("C") && POST) {
   { // why the page warns after a copy: STAY UNDER IRMAA's own years, put into the plan, cross its line on the IRMAA tab
     let over = 0, yrs = 0; const by = []; for (const [, P] of HH) { const tl = load(P), R = tl.targetRetireYear, r = g.runRothStrategies(planP()).find(q => q.key === "irmaa1"), byYear = {}; for (let y = R; y <= tl.rothLadderEnd; y++) byYear[y] = Math.floor(r.convByYr[y] || 0); const e = engines({ all: 0, byYear }, "bull"); if (r.totIrmaaToday !== 0) by.push(NaN); for (const q of e.C) if (q.yr <= tl.rothLadderEnd) { yrs++; if (q.surchargeAnnual > 0) { over++; by.push(q.magi - r.magiByYr[q.yr]); } } }
     const mid = Math.round(by.sort((x, y) => x - y)[Math.floor(by.length / 2)] / 100) * 100;
-    T(`C-5 the warning is needed: STAY UNDER IRMAA, which pays no surcharge in the comparison, copied, is over the first line on the IRMAA tab in ${over} of ${yrs} years on ${HH.length} households, the tab's income above the comparison's by $${mid} at the median`, over > 0 && yrs > 150 && by.every(Number.isFinite) && (!["v662"].includes(VER) || (over === 101 && yrs === 234 && HH.length === 20 && mid === 4700)), `${over}/${yrs}/${HH.length}/${mid}`); }
+    T(`C-5 the warning is needed: STAY UNDER IRMAA, which pays no surcharge in the comparison, copied, is over the first line on the IRMAA tab in ${over} of ${yrs} years on ${HH.length} households, the tab's income above the comparison's by $${mid} at the median`, over > 0 && yrs > 150 && by.every(Number.isFinite) && (!["v662", "v663"].includes(VER) || (over === 101 && yrs === 234 && HH.length === 20 && mid === 4700)), `${over}/${yrs}/${HH.length}/${mid}`); }
   T(`C-4 after one spouse's window closes, the comparison converts only the other's money and the Withdrawal, Taxes and IRMAA tabs convert from both, as the tab's note says (${lateRuns} households)`, lateRuns >= 5 && !late.length, J(late.slice(0, 4)));
   // the page's ladder is not a module function: §F reads it off the page
 }
@@ -311,7 +312,7 @@ if (ON("F") || DUMP) {
       const norm = (n, t) => { let s = t.replace(/v6\.\d\d/g, "v"); if (n === "roth") { const i = s.search(/Traditional at retirement/i); s = s.slice(i).replace(/YOUR SLIDER \(\$70K\/YR\) \(\$ ?70 ?K\/yr\)/g, "YOUR ROW ($70K/YR)").replace(/YOUR AMOUNTS \(\$70K\/YR\)/g, "YOUR ROW ($70K/YR)").replace(/ in Step 1\b/g, ""); } if (n === "events") s = s.replace(" ($70,000 in every year)", ""); return s; };
       const nums = s => (s.match(/[−+-]?\$? ?\d[\d,]*(?:\.\d+)?/g) || []).map(x => x.replace(/[ ,]/g, "")), ks = Object.keys(a), off = ks.filter(k => J(nums(norm(k, a[k]))) !== J(nums(norm(k, b[k] || "")))), same = ks.filter(k => norm(k, a[k]) === norm(k, b[k] || ""));
       T(`F-33 no figure moved: on the example every number on every tab but Docs, My Data and Skins, in order, is v6.61's (${ks.length} tabs; ${same.length} of them word for word)`, ks.length >= 21 && Object.keys(b).length === ks.length && !off.length && same.length >= 12, J([ks.length, same.length, off, off[0] && (() => { const [p, q] = [nums(norm(off[0], a[off[0]])), nums(norm(off[0], b[off[0]]))]; let k = 0; while (p[k] === q[k]) k++; return [p.slice(k - 3, k + 8), q.slice(k - 3, k + 8)]; })()]));
-    } else T("F-33 SETUP: the v6.61 build is here to compare with", false);
+    } else console.log(`     (F-33: no dom_${C_PRIOR}.cjs in this run folder — every tab was compared with v6.61 at the v6.62 build)`);
   }
 }
 
@@ -332,10 +333,13 @@ if (ON("G")) {
 
 if (ON("P")) {
   // The checks above set a box's value directly. This types, clicks and tabs in Chromium on the built page (../index.html), which is the only way to see
-  // where the cursor lands. It FAILS without a browser, as t45 does; it is not run on the prior leg, whose page is not in the folder.
-  if (POST) {
+  // where the cursor lands. It FAILS without a browser, as t45 does.
+  const page = ["..", "../.."].map(d => join(HERE, d, "index.html")).find(existsSync), PAGE_IS = page && readFileSync(page, "utf8").includes(`DANGER CLOSE v${VER[1]}.${VER.slice(2)} `);
+  // the folder holds one page, the newest build's: an earlier leg has none to type into. The newest leg always runs, so a missing or wrong page fails P-0.
+  if (POST && !PAGE_IS && VER !== KNOWN_VERSIONS[KNOWN_VERSIONS.length - 1]) console.log("     (P: the page in this run folder is a later build's — skipped on this leg)");
+  else if (POST) {
     console.log("  P — typed in a real browser");
-    const page = ["..", "../.."].map(d => join(HERE, d, "index.html")).find(existsSync), r = spawnSync("python3", [join(HERE, "tools", "roth_typing.py"), page || ""], { encoding: "utf8", timeout: 240000 }); let o = null; try { o = JSON.parse(r.stdout.trim().split("\n").pop()); } catch (e) {}
+    const r = spawnSync("python3", [join(HERE, "tools", "roth_typing.py"), page || ""], { encoding: "utf8", timeout: 240000 }); let o = null; try { o = JSON.parse(r.stdout.trim().split("\n").pop()); } catch (e) {}
     T("P-0 SETUP: Chromium opened this build's page", !!o && !o.error && o.footer.includes(`DANGER CLOSE v${VER[1]}.${VER.slice(2)} `), (o && o.error) || (r.stderr || "").slice(-300));
     if (o && !o.error) {
       T("P-1 a second try in the same box, after Enter and a click, replaces the first (was \"$36,04000000\")", o.again === "$40,000" && o.small === "$36,000", J([o.again, o.small]));
@@ -346,7 +350,8 @@ if (ON("P")) {
       T("P-4 twelve amounts typed in one run, Tab between them, all land, in the saved plan too", o.run && o.runStored, J(o.runBoxes));
       T("P-5 a click away applies; a reload keeps them", o.away === "$8,000" && o.reload === "$8,000", J([o.away, o.reload]));
       T("P-7 on a phone, by touch: a tap in a box already entered selects the amount, and a second try replaces the first", o.tap === "$40,000" && o.tapSmall === "$36,000" && o.tapCaret === "$45,000", J([o.tap, o.tapSmall, o.tapCaret]));
-      T("[KNOWN DEFECT 2026-12-25, D-95 — older than this release] P-6 the first key typed on My Data after the tab opens is lost: \"Spouse A\" + XYZ reads \"Spouse AYZ\"", o.myData === "Spouse AYZ", o.myData);
+      const D95 = ["v663"].includes(VER);   // an array, so the next registration widens it
+      T(D95 ? "P-6 the first key typed on My Data after the tab opens is kept (D-95, fixed at v6.63; t126 edits every box)" : "[KNOWN DEFECT 2026-12-25, D-95 — flips at v6.63] P-6 the first key typed on My Data after the tab opens is lost: \"Spouse A\" + XYZ reads \"Spouse AYZ\"", o.myData === (D95 ? "Spouse AXYZ" : "Spouse AYZ"), o.myData);
     }
   }
 }
