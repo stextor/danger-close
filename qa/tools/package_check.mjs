@@ -865,6 +865,9 @@ console.log("\nI. Scope status lines \u2014 candidates for retirement (reports, 
     //   v5.42–v5.47. I-2 would have caught both. This list excused them, for four releases.
     //   Removed at v5.57.1 after re-verifying every premise by content against v5.57.
     const OPEN = new Set([
+      // ── ADDED at the v6.62 ship (2026-12-25): OPEN-because-HALF-BUILT. Release 1 (D-92) shipped at v6.62; Release 2 (D-93, D-94) is decided and not built.
+      //    Remove it in the package that builds Release 2 and marks the scope FULFILLED.
+      "SCOPE_ROTH_BY_YEAR.md",
       "SCOPE_STANDING_AUDIT.md",                  // not a build scope at all (OPERATIONS §K)
       // ── REMOVED at the v6.53 ship (2026-12-19): "SCOPE_D82_STREAMS_TODAYS_DOLLARS.md" — added 2026-12-19 (ops package of that date) as
       //    OPEN-because-UNDECIDED. DQ-1 to DQ-4 decided (a) the same day; v6.53 built it, marked the scope FULFILLED with its §8 build
