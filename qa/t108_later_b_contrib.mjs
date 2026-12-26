@@ -55,13 +55,13 @@ console.error = () => {}; console.warn = () => {};
 const HERE = dirname(fileURLToPath(import.meta.url));
 const VER = process.argv[2] || "v644";
 const DUMP = process.argv[3] === "--dumpdom";
-const KNOWN_VERSIONS = ["v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661"];
+const KNOWN_VERSIONS = ["v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662"];
 if (!KNOWN_VERSIONS.includes(VER)) {
   console.log(`\n  ✗ FATAL: version tag "${VER}" is not registered in this suite.`);
   console.log("    Registered: " + KNOWN_VERSIONS.join(", "));
   process.exit(1);
 }
-const POST = ["v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661"].includes(VER);   // an array, so the next registration widens it
+const POST = ["v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662"].includes(VER);   // an array, so the next registration widens it
 const C_PRIOR = "v643";                // §C's prior module — a constant, so the registrar cannot widen it
 const KD71 = "[KNOWN DEFECT 2026-11-03, D-71 — flips at v6.44]", KD72 = "[KNOWN DEFECT 2026-11-03, D-72 — flips at v6.44]",
   KD73 = "[KNOWN DEFECT 2026-11-03, D-73 — flips at v6.44]";
@@ -85,7 +85,7 @@ const mountApp = async ver => {
   const ex = [...body().querySelectorAll("button, [role=button], div")].filter(x => /use example data/i.test(x.textContent || "") && x.children.length === 0)[0];
   await click(ex); await flush(); await flush();
   const DG = window.__g;
-  if (["v660", "v661"].includes(VER)) DG.PORTFOLIO().homeMoveCash = 0;   // v6.60 (D-39): see below
+  if (["v660", "v661", "v662"].includes(VER)) DG.PORTFOLIO().homeMoveCash = 0;   // v6.60 (D-39): see below
   const DP0 = clone(DG.PORTFOLIO()), DX0 = clone(DG.EXPENSES());
   const visit = async (tab, P, X = DX0) => { await act(async () => { DG.applyLoadedData({ portfolio: clone(P), expenses: clone(X) }); }); await flush(); await flush();
     await click(tabBtn("dashboard")); await flush(100); await click(tabBtn(tab)); await flush(200); return text(); };
@@ -106,7 +106,7 @@ if (DUMP) {
 
 const M = await import(pathToFileURL(join(HERE, `app_${VER}.mjs`)).href);
 const g = M.__g, E = M.__engines;
-if (["v660", "v661"].includes(VER)) g.PORTFOLIO().homeMoveCash = 0;   // v6.60 (D-39): the example's $130,000 of home-move cash now reaches these tabs; this suite's subject is not that cash, so it runs without it and every v6.59 pin must hold as it stood. t123 holds the cash. An array, so the next registration widens it
+if (["v660", "v661", "v662"].includes(VER)) g.PORTFOLIO().homeMoveCash = 0;   // v6.60 (D-39): the example's $130,000 of home-move cash now reaches these tabs; this suite's subject is not that cash, so it runs without it and every v6.59 pin must hold as it stood. t123 holds the cash. An array, so the next registration widens it
 const SRC = readFileSync(join(HERE, "..", `${VER}.jsx`), "utf8");
 const { Parser } = require("acorn"); const jsx = require("acorn-jsx");
 const AST = Parser.extend(jsx()).parse(SRC, { ecmaVersion: 2022, sourceType: "module", locations: true, ranges: true });
@@ -184,9 +184,9 @@ console.log("  A — the source, by AST");
     const nSeq = where.filter(x => x === "runSequence").length, nProj = where.filter(x => x === "project").length, nLb = where.filter(x => x === "_lbGrown").length;
     const ladder = calls.filter(c => { const blk = c.anc.slice().reverse().find(a => a.type === "BlockStatement"); return blk && /tradBalB \+= _lb\.trad;\s*rothBal \+= _lb\.roth/.test(SRCOF(blk)); });
     const series = topFn("laterBContribSeries");
-    T(`A-1 \`laterBContribAt\` is module-level and called by Engine D (1), Engine B (1), Engine C (1), Backtest's \`runSequence\` (1), What Breaks' \`project\` (1)${["v660", "v661"].includes(VER) ? " and `projectWithCrash` (1, v6.60 DY-4)" : ""}, the Roth ladder's year loop (1), the RMD cards' \`_lbGrown\` (1) and \`laterBContribSeries\` (1) — ${calls.length} calls`,
+    T(`A-1 \`laterBContribAt\` is module-level and called by Engine D (1), Engine B (1), Engine C (1), Backtest's \`runSequence\` (1), What Breaks' \`project\` (1)${["v660", "v661", "v662"].includes(VER) ? " and `projectWithCrash` (1, v6.60 DY-4)" : ""}, the Roth ladder's year loop (1), the RMD cards' \`_lbGrown\` (1) and \`laterBContribSeries\` (1) — ${calls.length} calls`,
       !!LB && nW === 1 && nB === 1 && nC === 1 && nSeq === 1 && nProj === 1 && ladder.length === 1 && nLb === 1 && !!series && callsOf(series, "laterBContribAt").length === 1
-      && calls.length === (["v660", "v661"].includes(VER) ? 9 : 8) && (!["v660", "v661"].includes(VER) || where.filter(x => x === "projectWithCrash").length === 1), JSON.stringify({ n: calls.length, nW, nB, nC, nSeq, nProj, ladder: ladder.length, nLb, where }));
+      && calls.length === (["v660", "v661", "v662"].includes(VER) ? 9 : 8) && (!["v660", "v661", "v662"].includes(VER) || where.filter(x => x === "projectWithCrash").length === 1), JSON.stringify({ n: calls.length, nW, nB, nC, nSeq, nProj, ladder: ladder.length, nLb, where }));
     // Engine A reads P only: no call to the helper or its series inside it, and its step reads `P.laterB`
     const RR = topFn("runRothStrategies");
     const aStep = RR ? all(RR, n => n.type === "IfStatement" && /P\.laterB\s*&&\s*P\.laterB\[yr\]/.test(SRCOF(n.test))) : [];

@@ -32,13 +32,13 @@ console.error = () => {}; console.warn = () => {};
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const VER = process.argv[2] || "v624";
-const KNOWN_VERSIONS = ["v623", "v624", "v625", "v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661"];
+const KNOWN_VERSIONS = ["v623", "v624", "v625", "v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662"];
 if (!KNOWN_VERSIONS.includes(VER)) {
   console.log(`\n  ✗ FATAL: version tag "${VER}" is not registered in this suite.`);
   console.log("    Registered: " + KNOWN_VERSIONS.join(", "));
   process.exit(1);
 }
-const POST = ["v624", "v625", "v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661"].includes(VER);   // an array, so the next registration widens it
+const POST = ["v624", "v625", "v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662"].includes(VER);   // an array, so the next registration widens it
 const KD = "[KNOWN DEFECT 2026-10-20, D-52 — flips at v6.24]";
 const require = createRequire(import.meta.url);
 const M = await import(pathToFileURL(join(HERE, `app_${VER}.mjs`)).href);
@@ -200,7 +200,7 @@ if (POST) {
   ];
   seed(PS, OD); await revisit("my data"); await save(); const XO = stored("expenses") || [];
   // v6.59 (D-86, DX-1 (a)): the loader makes a date the engines cannot match year-month; the month is what the editor shows. A plain date with a day is still verbatim.
-  const D86 = ["v659", "v660", "v661"].includes(VER), W5 = OD.slice(0, 5).map((e, i) => !D86 ? e : { ...e, ...[{ start: "2029-01", end: "2034-12" }, { start: "2029-04", end: "2034-04" }, {}, { start: "2031-06", end: "2031-06" }, {}][i] });   // an array, so the next registration widens it
+  const D86 = ["v659", "v660", "v661", "v662"].includes(VER), W5 = OD.slice(0, 5).map((e, i) => !D86 ? e : { ...e, ...[{ start: "2029-01", end: "2034-12" }, { start: "2029-04", end: "2034-04" }, {}, { start: "2031-06", end: "2031-06" }, {}][i] });   // an array, so the next registration widens it
   T(D86 ? "A-7g: (v6.59) \"2029\", \"2029-4\" and a one-time \"2031\" become the months the editor shows; \"2026-03-15\" is stored verbatim; a row with no deductible key gets none"
     : "A-7g: an unedited date the editor did not write is stored verbatim — \"2029\", \"2029-4\", \"2026-03-15\", a one-time \"2031\" — and a row with no deductible key gets none",
     same(XO.slice(0, 5), W5), rowDiffs(W5, XO.slice(0, 5)).join(" | "));

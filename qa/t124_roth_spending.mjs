@@ -13,10 +13,10 @@ import { spawnSync } from "child_process";
 import { dirname, join } from "path";
 import { fileURLToPath } from "url";
 console.error = () => {}; console.warn = () => {};
-const HERE = dirname(fileURLToPath(import.meta.url)), VER = process.argv[2] || "v661", require = createRequire(import.meta.url);
-const KNOWN_VERSIONS = ["v660", "v661"];
+const HERE = dirname(fileURLToPath(import.meta.url)), VER = process.argv[2] || "v662", require = createRequire(import.meta.url);
+const KNOWN_VERSIONS = ["v660", "v661", "v662"];
 if (!KNOWN_VERSIONS.includes(VER)) { console.log(`\n  ✗ FATAL: version tag "${VER}" is not registered in this suite. Registered: ${KNOWN_VERSIONS.join(", ")}`); process.exit(1); }
-const POST = ["v661"].includes(VER);   // an array, so the next registration widens it
+const POST = ["v661", "v662"].includes(VER);   // an array, so the next registration widens it
 const C_PRIOR = "v" + "660";           // the prior leg — spelled so the registrar cannot widen it
 const KD = id => `[KNOWN DEFECT 2026-12-25, ${id} — flips at v6.61]`;
 const DUMP = process.argv[3] === "--dump" ? process.argv[4] : null;
@@ -188,10 +188,11 @@ if (ON("F") || DUMP) {
   const tabNames = async () => { await click(btns().find(b => /SHOW ALL TABS/.test(b.textContent || ""))); return [...BD().querySelectorAll("button.tab")].map(b => b.textContent.trim().toLowerCase()); };
   const tab = async n => { await click([...BD().querySelectorAll("button.tab")].find(b => b.textContent.trim().toLowerCase() === n)); await flush(300); return text(); };
   if (DUMP) { await mount(P0); await flush(2500); const o = {}; for (const n of await tabNames()) if (!/^(roth|docs|my data|skins)$/.test(n)) { let a = await tab(n), b; for (let i = 0; i < 12; i++) { await flush(700); b = text(); if (a === b && !/recalculat|computing|running/i.test(a)) break; a = b; } o[n] = a.replace(/v6\.\d\d/g, "v6.x"); } writeFileSync(DUMP, J(o)); finished = true; process.exit(0); }
-  const card = t => { const m = /YOUR CURRENT SLIDER PICK \(live\)(.*?)Model's ranked sweep/i.exec(t), c = m ? m[1] : ""; return { rank: Number((/rank # ?(\d+) of/.exec(c) || [])[1]), gap: (/([−+]\$[\d.]+[KM]) vs #1|= #1/.exec(c) || [""])[0], text: c.replace(/\s+/g, " ") }; };
+  const card = t => { const m = /YOUR (?:CURRENT SLIDER PICK|AMOUNTS) \(live\)(.*?)Model's ranked sweep/i.exec(t), c = m ? m[1] : ""; return { rank: Number((/rank # ?(\d+) of/.exec(c) || [])[1]), gap: (/([−+]\$[\d.]+[KM]) vs #1|= #1/.exec(c) || [""])[0], text: c.replace(/\s+/g, " ") }; };
   const cells = t => { const i = t.search(/ranked sweep — top 10/i), s = t.slice(i, t.indexOf("Top 10 of", i)); return [...s.matchAll(/# ?(\d+)(?: BEST)? · (.*?) (?:\$|runs)/g)].map(m => m[2].trim()); };
   const best = t => (/Model's best cell: (.*?) → (\S+)/.exec(t) || []).slice(1).map(x => x.trim());
-  const slide = async v => { const e = [...BD().querySelectorAll("input[type=range]")].find(r => r.max === "400000"), set = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, "value").set; await act(async () => { set.call(e, String(v)); e.dispatchEvent(new window.Event("input", { bubbles: true })); }); await flush(150); };
+  const { rothControl } = await import("./roth_input.mjs");   // v6.62 (D-92): the slider, or the "every year" box
+  const slide = async v => { await rothControl(window, act).set(v); await flush(150); };
   const GOALS = { estate: [x => x.estateToday, (a, b) => a > b], tax: [x => x.totTaxToday + x.totIrmaaToday, (a, b) => a < b], widow: [x => x.widowTaxToday, (a, b) => a < b] };
   const fresh = (goal = "estate", slider = 70000) => { const [f, bt] = GOALS[goal], P = planP({}, DG), rows = DG.runRothStrategies(P, GRID), r = [...rows].sort((a, b) => DG.rothRowOrder(a, b, f, bt)), c = DG.runRothStrategies(P, FIX(slider))[0]; return { cells: r.slice(0, 10).map(x => x.label), rank: r.filter(x => DG.rothRowOrder(x, c, f, bt) < 0).length + 1, plain: r.filter(x => bt(f(x), f(c))).length + 1, out: c.outYr }; };
   const pickGoal = async v => { const e = [...BD().querySelectorAll("select")].find(x => [...x.options].some(o => o.value === "widow")), set = Object.getOwnPropertyDescriptor(window.HTMLSelectElement.prototype, "value").set; await act(async () => { set.call(e, v); e.dispatchEvent(new window.Event("change", { bubbles: true })); }); await flush(150); };
@@ -200,7 +201,7 @@ if (ON("F") || DUMP) {
     let f = fresh(); const same = (t, f) => J(cells(t)) === J(f.cells) && card(t).rank === f.rank;
     T("F-1 first view: the ten cells and the slider's rank are a fresh calculation's on the scenario in force — #8, Fill 12% best at $1.40M", same(t, f) && f.rank === 8 && J(best(t)) === J(["FILL 12%", "$1.40M"]), J([cells(t), f, card(t).rank, best(t)]));
     const roth = t => t.slice(t.indexOf("Step 3 · strategy comparator")), sees = roth(t); await slide(60000); const moved = roth(text()); await slide(70000); T("F-2 …so moving the slider and putting it back leaves the table and the grid as they were", roth(text()) === sees && moved !== sees);
-    await slide(200000); T("F-3 the ranked cells do not move with the slider, as the tab says", J(cells(text())) === J(f.cells) && /so moving the slider updates your live comparison, not the ranked cells/.test(text())); await slide(70000);
+    await slide(200000); T("F-3 the ranked cells do not move with the slider, as the tab says", J(cells(text())) === J(f.cells) && /[Ss]o (?:moving the slider|changing your amounts) updates your live comparison, not the ranked cells/.test(text())); await slide(70000);
     await click(btns().find(b => /ENHANCED EXTENDED/.test(b.textContent || ""))); f = fresh(); t = text(); T("F-4 switching the ACA law moves the grid with the slider's card", same(t, f) && roth(t) !== sees, J([cells(t), f, card(t).rank])); await click(btns().find(b => /CURRENT LAW \(400%/.test(b.textContent || "")));
     await tab("monte carlo"); await click(btns().find(b => (b.textContent || "").trim() === "BASE")); await flush(300); t = await tab("roth"); f = fresh(); T("F-5 changing the scenario moves it too", same(t, f) && best(t)[1] !== "$1.40M", J([cells(t), f, card(t).rank, best(t)])); const preCut = roth(t);
     await tab("ss"); { const c = btns().find(b => /OASI fund alone/.test(b.textContent || "")); T("F-6 SETUP: a Social Security cut is found and applied", !!c && await click(c)); } t = await tab("roth"); f = fresh(); T("F-7 the Social Security cut moves it too", same(t, f) && roth(t) !== preCut, J([cells(t), f, card(t).rank, best(t)]));

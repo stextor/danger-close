@@ -41,13 +41,13 @@ console.error = () => {}; console.warn = () => {};
 const HERE = dirname(fileURLToPath(import.meta.url));
 const VER = process.argv[2] || "v640";
 const DUMP = process.argv.includes("--dump");
-const KNOWN_VERSIONS = ["v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661"];
+const KNOWN_VERSIONS = ["v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662"];
 if (!KNOWN_VERSIONS.includes(VER)) {
   console.log(`\n  ✗ FATAL: version tag "${VER}" is not registered in this suite.`);
   console.log("    Registered: " + KNOWN_VERSIONS.join(", "));
   process.exit(1);
 }
-const POST = ["v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661"].includes(VER);   // an array, so the next registration widens it
+const POST = ["v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662"].includes(VER);   // an array, so the next registration widens it
 const B_PRIOR = "v639";                // §B's comparison leg — a constant, so the registrar cannot widen it (t76 records why)
 const F30B = Number(VER.slice(1)) >= 641;   // v6.41 (docs/SCOPE_F30B_PHONE_V641.md, DG-6): R1 gains dc-cards-sub700 and a 600 px minimum; §13's
                                             // desktop item is reworded and the v6.40 note's last sentence corrected (t105 §C holds the new text)
@@ -123,7 +123,7 @@ const SRCOF = n => SRC.slice(n.range[0], n.range[1]);
 // v6.42 (F-32, docs/SCOPE_F32_UI_SIZE_V642.md): the phone rules moved from the window's media query to the class .dc-narrow on the app's
 // zoomed root (the layout width), and the 699 px rule to .dc-sub700w. From v6.42 PHONE reads the .dc-narrow rules with that prefix taken off and
 // SUB700 the .dc-sub700w rule, so every check below reads the same rules on every leg; t106 holds the move itself (EXTINCTION of the media query).
-const NARROWKEY = ["v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661"].includes(VER);   // an array, so the next registration widens it
+const NARROWKEY = ["v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662"].includes(VER);   // an array, so the next registration widens it
 const keyed = (css, key) => css.split("\n").map(l => l.trim()).filter(l => l.startsWith(key + " "))
   .map(l => l.split(", ").map(x => x.startsWith(key + " ") ? x.slice(key.length + 1) : x).join(", ")).join("\n");
 const unkeyed = css => css.split("\n").filter(l => !l.trim().startsWith(".dc-narrow ") && !l.trim().startsWith(".dc-sub700w ")).join("\n");
@@ -197,8 +197,10 @@ const pxOf = v => typeof v === "number" ? v : typeof v === "string" && /^\s*\d+(
 const scrolls = g => g.parCls.split(" ").includes("dc-scrollx") && (g.parFloor === undefined || pxOf(g.parFloor) >= 200);
 const floored = g => pxOf(g.minW) >= 200;
 const unprotected = [...G.roth, ...G.stress].filter(g => g.shrink >= 2 && !exempt(g) && !scrolls(g) && !floored(g) && !PHONE_CLASSES.some(c => g.cls.split(" ").includes(c)));
-T("A-5 SETUP: the walk sees every grid of the two tabs (8 on Roth, 5 on Stress at v6.39's count) and reads the comparator's two templates",
-  G.roth.length === 8 && G.stress.length === 5 && find("roth", "1.5fr repeat(6, minmax(0, 1fr))", 0).length === 1, `${G.roth.length} ${G.stress.length}`);
+// v6.62 (D-92): one more on Roth, the boxes for each year's amount.
+const N_ROTH = ["v662"].includes(VER) ? 9 : 8;   // an array, so the next registration widens it
+T(`A-5 SETUP: the walk sees every grid of the two tabs (${N_ROTH} on Roth, 5 on Stress) and reads the comparator's two templates`,
+  G.roth.length === N_ROTH && G.stress.length === 5 && find("roth", "1.5fr repeat(6, minmax(0, 1fr))", 0).length === 1, `${G.roth.length} ${G.stress.length}`);
 if (POST) T("A-6 EXTINCTION: no grid on the Roth or Stress tab with two or more tracks that can shrink to zero stands unprotected (a new one fails here)",
   unprotected.length === 0, unprotected.map(g => `L${g.line} ${g.tps.join(" | ")}`).join("; "));
 else T(`A-6 ${KD} exactly the six sites stand unprotected`, unprotected.length === 6, unprotected.map(g => `L${g.line}`).join(" "));

@@ -584,6 +584,10 @@ tally "t123-$CUR"   node t123_home_cash_income.mjs "$CUR"
 # force (D-90): years by hand, the books, extinction, running out, the rendered tab, no other tab moved. T124_SECTIONS is the controls' only.
 tally "t124-$PRIOR" node t124_roth_spending.mjs "$PRIOR"
 tally "t124-$CUR"   node t124_roth_spending.mjs "$CUR"
+# t125 (v6.62) — a Roth amount for each year, kept with the plan (D-92): the helpers, a level table to the bit, an amount typed for one year changes no
+# earlier year, the source by parser, the rendered app from storage, the Events reminder. The v6.61 leg pins the one unsaved slider.
+tally "t125-$PRIOR" node t125_roth_by_year.mjs "$PRIOR"
+tally "t125-$CUR"   node t125_roth_by_year.mjs "$CUR"
 echo "== TOOLING (not counted in APP TOTAL) =="
 tally "t21" node t21_tools.mjs
 tally "domdiff" node domdiff_withdrawal.mjs "$PRIOR" "$CUR"

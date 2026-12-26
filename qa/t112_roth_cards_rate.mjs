@@ -42,13 +42,13 @@ console.error = () => {}; console.warn = () => {};
 const HERE = dirname(fileURLToPath(import.meta.url));
 const VER = process.argv[2] || "v648";
 const DUMP = process.argv[3] === "--dumpdom";
-const KNOWN_VERSIONS = ["v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661"];
+const KNOWN_VERSIONS = ["v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662"];
 if (!KNOWN_VERSIONS.includes(VER)) {
   console.log(`\n  ✗ FATAL: version tag "${VER}" is not registered in this suite.`);
   console.log("    Registered: " + KNOWN_VERSIONS.join(", "));
   process.exit(1);
 }
-const POST = ["v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661"].includes(VER);   // an array, so the next registration widens it
+const POST = ["v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662"].includes(VER);   // an array, so the next registration widens it
 const D_PRIOR = "v647";                // §D's prior bundle — a constant, so the registrar cannot widen it
 const KD34 = "[KNOWN DEFECT 2026-11-06, F-34 — flips at v6.48]";
 const KD35 = "[KNOWN DEFECT 2026-11-06, F-35 — flips at v6.48]";
@@ -106,9 +106,8 @@ const mountApp = async ver => {
   await click(ex); await flush(); await flush();
   const DG = window.__g, DT = window.__test || {};
   const DP0 = clone(DG.PORTFOLIO()), DX0 = clone(DG.EXPENSES());
-  const setNative = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, "value").set;
-  const slider = () => [...body().querySelectorAll("input[type=range]")].find(s => s.max === "400000" && s.step === "5000");
-  const drive = async v => { const s = slider(); if (!s) return false; await act(async () => { setNative.call(s, String(v)); s.dispatchEvent(new window.Event("input", { bubbles: true })); }); await flush(); await flush(); return true; };
+  const { rothControl } = await import("./roth_input.mjs");   // v6.62 (D-92): the slider, or the "every year" box
+  const drive = async v => { const ok = await rothControl(window, act).set(v); if (!ok) return false; await flush(); await flush(); return true; };
   const pick = async tag => { const b = [...body().querySelectorAll("button.rbtn")].find(x => (x.textContent || "").includes(tag)); await click(b); await flush(100); return !!b; };
   const visit = async (P, { slide = 70000, sel = "PLANNED" } = {}) => {
     await act(async () => { DG.applyLoadedData({ portfolio: clone(P), expenses: clone(DX0) }); }); await flush(); await flush();

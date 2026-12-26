@@ -28,18 +28,18 @@ console.error = () => {}; console.warn = () => {};
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const VER = process.argv[2] || "v613";
-const KNOWN_VERSIONS = ["v612", "v613", "v614", "v615", "v616", "v617", "v618", "v619", "v620", "v621", "v622", "v623", "v624", "v625", "v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661"];
+const KNOWN_VERSIONS = ["v612", "v613", "v614", "v615", "v616", "v617", "v618", "v619", "v620", "v621", "v622", "v623", "v624", "v625", "v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662"];
 if (!KNOWN_VERSIONS.includes(VER)) {
   console.log(`\n  ✗ FATAL: version tag "${VER}" is not registered in this suite.`);
   console.log("    Registered: " + KNOWN_VERSIONS.join(", "));
   process.exit(1);
 }
-const POST = ["v613", "v614", "v615", "v616", "v617", "v618", "v619", "v620", "v621", "v622", "v623", "v624", "v625", "v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661"].includes(VER);   // an array, so the next registration widens it
+const POST = ["v613", "v614", "v615", "v616", "v617", "v618", "v619", "v620", "v621", "v622", "v623", "v624", "v625", "v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662"].includes(VER);   // an array, so the next registration widens it
 // v6.18 (D-41): Engine A taxes the spending draw it gets from the bridge, and that draw moved with Engine D's year-by-year spending read —
 // so the recovered crossover in §E moved a year (2062 → 2061). PIN18 picks the v6.18 figure; the v6.18 leg is ALSO run with
 // DC_V617_SPENDING=1, where §E's households load v6.17's spending as a table (qa/tools/v617_spending.mjs) and the v6.17 figure must
 // come out exactly.
-const POST_D41 = ["v618", "v619", "v620", "v621", "v622", "v623", "v624", "v625", "v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661"].includes(VER);   // an array, so the registrar widens it
+const POST_D41 = ["v618", "v619", "v620", "v621", "v622", "v623", "v624", "v625", "v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662"].includes(VER);   // an array, so the registrar widens it
 const SPEND17 = POST_D41 && process.env.DC_V617_SPENDING === "1";
 const PIN18 = POST_D41 && !SPEND17;
 const { v617Table } = await import(pathToFileURL(join(dirname(fileURLToPath(import.meta.url)), "tools", "v617_spending.mjs")).href);
@@ -49,7 +49,7 @@ if (SPEND17) console.log("  (DC_V617_SPENDING=1 — §E on v6.17's spending, as 
 const D_PRIOR = "v612", D_CUR = "v613";
 const require = createRequire(import.meta.url);
 const M = await import(pathToFileURL(join(HERE, `app_${VER}.mjs`)).href);
-if (["v660", "v661"].includes(VER)) M.__g.PORTFOLIO().homeMoveCash = 0;   // v6.60 (D-39): the example's $130,000 of home-move cash now reaches these tabs; this suite's subject is not that cash, so it runs without it and every v6.59 pin must hold as it stood. t123 holds the cash. An array, so the next registration widens it
+if (["v660", "v661", "v662"].includes(VER)) M.__g.PORTFOLIO().homeMoveCash = 0;   // v6.60 (D-39): the example's $130,000 of home-move cash now reaches these tabs; this suite's subject is not that cash, so it runs without it and every v6.59 pin must hold as it stood. t123 holds the cash. An array, so the next registration widens it
 const { __g: g, __engines: E } = M;
 const SRC = readFileSync(join(HERE, "..", `${VER}.jsx`), "utf8");
 const { Parser } = require("acorn"); const jsx = require("acorn-jsx"); const walk = require("acorn-walk");
@@ -173,7 +173,7 @@ console.log("  C — C-9: the annuity is carried, not a fixed share");
   // v6.30 (D-60; docs/SCOPE_D60_DOLLAR_UNITS_V630.md): Engine A carries today's balances to the retirement year at the plan's inflation, so the
   // annuity enters retirement as $100,000 × (1+i)^(retire − as-of) — i the module's plan inflation, Σ prob × inflation over its SCENARIOS
   // table — and then compounds untouched. 1 on every earlier leg. An array, so register_tag2 widens it.
-  const RB76 = ["v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661"].includes(VER) ? Math.pow(1 + Object.values(g.SCENARIOS()).reduce((t, sc) => t + sc.prob * sc.inflation, 0), rb.P.retireYr - rb.P.asOfYr) : 1;
+  const RB76 = ["v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662"].includes(VER) ? Math.pow(1 + Object.values(g.SCENARIOS()).reduce((t, sc) => t + sc.prob * sc.inflation, 0), rb.P.retireYr - rb.P.asOfYr) : 1;
   const want = GROWTH === null ? NaN : 100000 * RB76 * Math.pow(1 + GROWTH, n);
   T(`C-${k++} [EXTINCTION C-9]: Engine A — the annuity rides to ${rb.P.horizonYr} untouched: end Traditional exceeds the no-annuity run's by $100,000${RB76 !== 1 ? " × " + RB76.toFixed(5) + " (carried to retirement)" : ""} × (1 + ${GROWTH})^${n}, within $1`,
     GROWTH !== null && Math.abs((rb.r.endTrad - ra.r.endTrad) - want) <= 1, `${usd(rb.r.endTrad - ra.r.endTrad)} vs ${usd(want)}`);
@@ -207,7 +207,7 @@ if (VER === D_CUR && existsSync(DP)) {
 console.log("  E — the rendered card");
 {
   require(`./dom_${VER}.cjs`);
-  if (["v660", "v661"].includes(VER)) window.__g.PORTFOLIO().homeMoveCash = 0;
+  if (["v660", "v661", "v662"].includes(VER)) window.__g.PORTFOLIO().homeMoveCash = 0;
   const { census } = await import(pathToFileURL([join(HERE, "tools", "boundaries.mjs"), join(HERE, "boundaries.mjs")].find(existsSync)).href);
   const { root, act, DangerClose } = window.__mount(window.document.getElementById("root"));
   const React = require("react");
@@ -219,9 +219,9 @@ console.log("  E — the rendered card");
   await click([...body().querySelectorAll("button,[role=button],div")].filter(el => /use example data/i.test(el.textContent || "") && el.children.length === 0)[0]);
   await flush(); await click(tabBtn("roth")); await flush(); await flush();
   const gd = window.__g;   // the DOM bundle's own module copy — the household the page rendered (OPERATIONS §C)
-  const slider = () => [...body().querySelectorAll("input[type=range]")].find(s => s.max === "400000" && s.step === "5000");
-  const setNative = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, "value").set;
-  const drive = async v => { const s = slider(); await act(async () => { setNative.call(s, String(v)); s.dispatchEvent(new window.Event("input", { bubbles: true })); }); await flush(); await flush(); };
+  const { rothControl } = await import("./roth_input.mjs");   // v6.62 (D-92): the slider, or the "every year" box
+  const ctl = rothControl(window, act), slider = () => ctl.el() && { value: String(ctl.get()) };
+  const drive = async v => { await ctl.set(v); await flush(); await flush(); };
   const card = () => { const h = [...body().querySelectorAll("div")].find(d => d.children.length === 0 && /^BREAK-EVEN — WEALTH CROSSOVER vs NO CONVERSIONS$/.test((d.textContent || "").trim()));
     return h ? h.parentElement.textContent : null; };
   const outcome = t => !t ? "no card" : t.includes("catches the NO CONVERSIONS path") ? "recovered" : t.includes("never fall behind") ? "never behind"
@@ -250,12 +250,12 @@ console.log("  E — the rendered card");
   // Both spouses to 100, $5,000: the recovered outcome renders (measured at the scope: 2062 — age 98 / 96).
   // v6.61 (D-68): with the plan's spending paid from the accounts, both spouses to 100 never recovers on the example; spouse A to 76 and B to 100 does
   // (a long widowhood at Single rates). An array, so the next registration widens it.
-  const V661 = ["v661"].includes(VER), LA = V661 ? 76 : 100, YR76 = V661 ? "2061 — age 97 / 95" : "2059 — age 95 / 93";
+  const V661 = ["v661", "v662"].includes(VER), LA = V661 ? 76 : 100, YR76 = V661 ? "2061 — age 97 / 95" : "2059 — age 95 / 93";
   await loadDom({ ...EX, lifeExpA: LA, lifeExpB: 100 });
   // v6.30 (D-60): at $5,000 the v6.17-table leg no longer recovers inside the plan (measured: it does from $10,000 on both legs), so the
   // v6.30 leg drives $10,000. The year is MEASURED at the build on the main leg (2059 — age 95 / 93; 2060 — age 96 / 94 before the build review's accrual fix) and only the outcome is asserted on the
   // v6.17-table leg (the census row is fixed at $70,000, so it cannot second-check a $10,000 card). An array, so register_tag2 widens it.
-  const U76 = ["v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661"].includes(VER), AMT76 = U76 ? 10000 : 5000;
+  const U76 = ["v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662"].includes(VER), AMT76 = U76 ? 10000 : 5000;
   await drive(AMT76);
   const tlL = gd.buildPlanTimeline(), cL = card() || "";
   T(`E-0c: SETUP — spouse A to ${LA} and B to 100 are rendered and the slider moved to $${AMT76.toLocaleString()} (the native-setter route, t24)`,

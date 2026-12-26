@@ -24,13 +24,14 @@ import { createHash } from "crypto";
 const HERE = dirname(fileURLToPath(import.meta.url));
 const VER = process.argv[2] || "v626";
 const CLAUDE = process.argv.includes("--claude");
-const KNOWN_VERSIONS = ["v625", "v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661"];
+const KNOWN_VERSIONS = ["v625", "v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662"];
 if (!KNOWN_VERSIONS.includes(VER)) {
   console.log(`\n  ✗ FATAL: version tag "${VER}" is not registered in this suite.`);
   console.log("    Registered: " + KNOWN_VERSIONS.join(", "));
   process.exit(1);
 }
-const POST = ["v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661"].includes(VER);   // an array, so the next registration widens it
+const POST = ["v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662"].includes(VER);   // an array, so the next registration widens it
+const U662 = ["v662"].includes(VER);   // v6.62 (D-92): the Roth amounts by year, not a slider; an array, so the next registration widens it
 const KD = "[KNOWN DEFECT 2026-10-21, D-55 — flips at v6.26]";
 const require = createRequire(import.meta.url);
 globalThis.IS_REACT_ACT_ENVIRONMENT = true; window.IS_REACT_ACT_ENVIRONMENT = true;
@@ -318,7 +319,7 @@ if (POST) {
     LS.split("\n").slice(2, 3).join("").slice(0, 160));
   T("D-5: a couple is still named as two", /Investor names: Ann \(primary\) & Bo \(spouse\)\./.test(L0) && /Ann \(retiring \d{4}\) & Bo\./.test(L0));
   T("D-6: each success rate says what it measures — ending above $800K", /Retire \d{4}: success \(ends above \$800K\)=\d/.test(LEx) && !/success=/.test(LEx), (LEx.match(/Retire \d{4}: [^,]*/) || [""])[0]);
-  T("D-7: the Roth line names the slider amount the results ran at (the example's $70,000 a year)", /Roth conversions \d{4}-\d{4} at \$70,000\/yr \(the Roth slider these results ran at\)/.test(LEx), (LEx.match(/Roth conversions[^.]*/) || [""])[0]);
+  T("D-7: the Roth line names the amount the results ran at (the example's $70,000 a year)", (U662 ? /Roth conversions \d{4}-\d{4} at \$70,000\/yr \(the Roth amounts these results ran at\)/ : /Roth conversions \d{4}-\d{4} at \$70,000\/yr \(the Roth slider these results ran at\)/).test(LEx), (LEx.match(/Roth conversions[^.]*/) || [""])[0]);
 } else {
   T(`D-1 ${KD}: the live context's header names Section 2 for every plan`, /supersedes Section 2 balances/.test(L0));
   T(`D-2 ${KD}: every plan is told it holds hybrid LTC insurance`, /Hybrid LTC insurance per master prompt/.test(L0));
@@ -336,7 +337,7 @@ await go("ask AI");
 const tabText = txt();
 // v6.31 (AI-6; docs/SCOPE_D51_AI6_V631.md §0.6): Claude Opus 4.8's newer tokenizer — characters ÷ 3.5, × 1.35 (the migration guide's upper
 // figure). Through v6.30, characters ÷ 4. An array, so the registrar widens it.
-const A631 = ["v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661"].includes(VER);
+const A631 = ["v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662"].includes(VER);
 const tok = n => Math.round(A631 ? n / 3.5 * 1.35 : n / 4);
 console.log(`    request sizes, ${A631 ? "characters ÷ 3.5 × 1.35" : "characters ÷ 4"}: ${Object.entries(sizes).map(([k, v]) => `${k} ≈ ${tok(v).toLocaleString("en-US")}`).join(", ")}`);
 if (POST) {

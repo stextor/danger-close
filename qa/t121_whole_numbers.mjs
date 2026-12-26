@@ -12,9 +12,9 @@ import { dirname, join } from "path";
 import { fileURLToPath } from "url";
 console.error = () => {}; console.warn = () => {};
 const HERE = dirname(fileURLToPath(import.meta.url)), VER = process.argv[2] || "v658", require = createRequire(import.meta.url);
-const KNOWN_VERSIONS = ["v657", "v658", "v659", "v660", "v661"];
+const KNOWN_VERSIONS = ["v657", "v658", "v659", "v660", "v661", "v662"];
 if (!KNOWN_VERSIONS.includes(VER)) { console.log(`\n  ✗ FATAL: version tag "${VER}" is not registered in this suite. Registered: ${KNOWN_VERSIONS.join(", ")}`); process.exit(1); }
-const POST = ["v658", "v659", "v660", "v661"].includes(VER);   // an array, so the next registration widens it
+const POST = ["v658", "v659", "v660", "v661", "v662"].includes(VER);   // an array, so the next registration widens it
 const C_PRIOR = "v" + "657";           // §D's prior leg — spelled so the registrar cannot widen it
 const KD = id => `[KNOWN DEFECT 2026-12-23, ${id} — flips at v6.58]`;
 const ON = x => !process.env.T121_SECTIONS || process.env.T121_SECTIONS.split(",").includes(x);   // the negative controls' switch only
@@ -23,7 +23,7 @@ process.on("exit", c => { if (!finished) { console.log("\n  ✗ SUITE ABORTED be
 const T = (n, ok, d = "") => { if (ok) pass++; else { fail++; console.log(`  ✗ ${n}${d ? " — " + d : ""}`); } };
 const near = (a, b, e = 0.005) => Math.abs(a - b) <= e, J = JSON.stringify, clone = o => JSON.parse(J(o));
 const g = (await import(`./app_${VER}.mjs`)).__g;
-if (["v660", "v661"].includes(VER)) g.PORTFOLIO().homeMoveCash = 0;   // v6.60 (D-39): the example's $130,000 of home-move cash now reaches these tabs; this suite's subject is not that cash, so it runs without it and every v6.59 pin must hold as it stood. t123 holds the cash. An array, so the next registration widens it
+if (["v660", "v661", "v662"].includes(VER)) g.PORTFOLIO().homeMoveCash = 0;   // v6.60 (D-39): the example's $130,000 of home-move cash now reaches these tabs; this suite's subject is not that cash, so it runs without it and every v6.59 pin must hold as it stood. t123 holds the cash. An array, so the next registration widens it
 const P0 = clone(g.PORTFOLIO()), X0 = clone(g.EXPENSES());
 const load = (G, p, x = X0) => { G.applyLoadedData({ portfolio: clone(p), expenses: clone(x) }); return G.PLAN_TIMELINE(); };
 const withP = f => { const p = clone(P0); f(p); return p; };
@@ -137,7 +137,7 @@ if (ON("F")) {
     async set(k, v) { window.localStorage.setItem(PX + k, v); return { key: k, value: v }; }, async delete(k) { window.localStorage.removeItem(PX + k); return { key: k, deleted: true }; },
     async list(q = "") { const keys = []; for (let i = 0; i < window.localStorage.length; i++) { const k = window.localStorage.key(i); if (k.startsWith(PX + q)) keys.push(k.slice(PX.length)); } return { keys }; } };
   require(`./dom_${VER}.cjs`);
-  if (["v660", "v661"].includes(VER)) window.__g.PORTFOLIO().homeMoveCash = 0;   // v6.60 (D-39): the example's $130,000 of home-move cash now reaches these tabs; this suite's subject is not that cash, so it runs without it and every v6.59 pin must hold as it stood. t123 holds the cash. An array, so the next registration widens it
+  if (["v660", "v661", "v662"].includes(VER)) window.__g.PORTFOLIO().homeMoveCash = 0;   // v6.60 (D-39): the example's $130,000 of home-move cash now reaches these tabs; this suite's subject is not that cash, so it runs without it and every v6.59 pin must hold as it stood. t123 holds the cash. An array, so the next registration widens it
   const React = require("react"), DG = window.__g, B = () => window.document.body; let root = null, act, el;
   const flush = async (ms = 60) => { try { await act(async () => { await new Promise(r => setTimeout(r, ms)); }); } catch (e) {} };
   const click = async x => { if (!x) return false; try { await act(async () => { x.dispatchEvent(new window.MouseEvent("click", { bubbles: true, cancelable: true })); }); } catch (e) {} await flush(); return true; };

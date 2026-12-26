@@ -27,16 +27,17 @@ import { spawnSync } from "child_process";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const VER = process.argv[2] || "v628";
-const KNOWN_VERSIONS = ["v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661"];
+const KNOWN_VERSIONS = ["v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662"];
 if (!KNOWN_VERSIONS.includes(VER)) {
   console.log(`\n  ✗ FATAL: version tag "${VER}" is not registered in this suite.`);
   console.log("    Registered: " + KNOWN_VERSIONS.join(", "));
   process.exit(1);
 }
-const POST = ["v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661"].includes(VER);   // an array, so the next registration widens it
+const POST = ["v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662"].includes(VER);   // an array, so the next registration widens it
+const U662 = ["v662"].includes(VER);   // v6.62 (D-92): the Roth amounts by year, not a slider; an array, so the next registration widens it
 const KD = "[KNOWN DEFECT 2026-10-21, F-23 — flips at v6.28]";
 // v6.43 (D-64, DD-8 (a)): the holdings card prints Engine D's own opening at the retirement year (_wpOpen), not today's holdings.
-const U643 = ["v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661"].includes(VER);   // an array, so the next registration widens it
+const U643 = ["v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662"].includes(VER);   // an array, so the next registration widens it
 const KD24 = "[KNOWN DEFECT 2026-10-21, F-24 — flips at v6.28]";
 
 // ══ CHILD MODE (--events): the Events tab's items, from the app module, on fixed dates — no DOM, no clock ══
@@ -118,8 +119,8 @@ T("D-2: both Monte Carlo engines apply the guardrails (each reads GUARDRAILS and
 T("D-3: Engine D (the Withdrawal tab's schedule) applies none — it reads no GUARDRAILS and has no spendingAdj",
   ENG_D && !idents(ENG_D).has("GUARDRAILS") && !idents(ENG_D).has("spendingAdj"));
 const D_MIN = ENG_D ? all(ENG_D, n => n.type === "CallExpression" && n.callee.type === "MemberExpression" && n.callee.object.name === "Math" && n.callee.property.name === "min"
-  && n.arguments[0] && n.arguments[0].type === "Identifier" && n.arguments[0].name === "rothAmount") : [];
-T("D-4: Engine D converts the slider amount, capped (Math.min(rothAmount, …)) — not a bracket fill", D_MIN.length >= 1, D_MIN.length);
+  && n.arguments[0] && (U662 ? n.arguments[0].type === "CallExpression" && n.arguments[0].callee.name === "convFor" && n.arguments[0].arguments[0].name === "rothAmount" : n.arguments[0].type === "Identifier" && n.arguments[0].name === "rothAmount")) : [];
+T("D-4: Engine D converts the household's own amount, capped (Math.min(the amount, …)) — not a bracket fill", D_MIN.length >= 1, D_MIN.length);
 const D_FRAC = ENG_D ? all(ENG_D, n => n.type === "VariableDeclarator" && n.id.name === "tradDraw" && n.init && n.init.type === "BinaryExpression" && n.init.operator === "*") : [];
 T("D-5: Engine D draws Traditional in proportion within the buckets (tradDraw = … * tradFrac), not Roth last", D_FRAC.length >= 1 && D_FRAC.some(d => idents(d.init).has("tradFrac")));
 const C_MAGI = ENG_C ? all(ENG_C, n => n.type === "VariableDeclarator" && n.id.name === "magi") : [];
@@ -341,7 +342,7 @@ if (POST) {
     GK.every(k => Math.abs(NAMES.reduce((s, n) => s + GR_CARD[k].cats[n].gpa * GR_CARD[k].cats[n].w, 0) / 78 - GR_CARD[k].gpa) < 0.006));
   T("B-4: a category reads STATUS only at GPA 4.0, and DRAG otherwise, on every plan",
     // v6.29 (F-25, DF-11 a): a FIXED category's sentence is one the grade does not read, so it is labelled NOTE, not DRAG
-    GK.every(k => NAMES.every(n => { const c = GR_CARD[k].cats[n]; const fx = ["v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661"].includes(VER) && FIXED_CATS.includes(n);
+    GK.every(k => NAMES.every(n => { const c = GR_CARD[k].cats[n]; const fx = ["v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662"].includes(VER) && FIXED_CATS.includes(n);
       return (c.gpa === 4.0) === /STATUS:/.test(c.seg) && (c.gpa < 4.0 && !fx) === /DRAG:/.test(c.seg) && (c.gpa < 4.0 && fx) === /NOTE:/.test(c.seg); })),
     GK.flatMap(k => NAMES.filter(n => { const c = GR_CARD[k].cats[n]; return (c.gpa === 4.0) !== /STATUS:/.test(c.seg); }).map(n => `${k}/${n} ${GR_CARD[k].cats[n].gpa}`)).join(", "));
   T("B-5: the Monte Carlo category says, on every plan, that its rate is the 6-year Monte Carlo's and that it carries no long-term-care event",
@@ -425,12 +426,12 @@ if (POST) {
 const one = (k, tab) => R[k][tab].text;
 if (POST) {
   T("C-5: Survivor names the comparator's Single years, not a case for converting", /The Roth tab's comparator includes the survivor's Single years/.test(one("example", "survivor")) && !/argues for|front-load/i.test(one("example", "survivor")));
-  T("C-6: IRMAA: the Roth slider sets the conversion amount in each conversion year's MAGI (not every year's)", /The Roth slider sets the conversion amount in the MAGI of each conversion year/.test(one("example", "irmaa")));
+  T("C-6: IRMAA: the Roth tab's amount is in each conversion year's MAGI (not every year's)", (U662 ? /The Roth tab's amount for each year is the conversion in that year's MAGI/ : /The Roth slider sets the conversion amount in the MAGI of each conversion year/).test(one("example", "irmaa")));
   T("C-7: Stress: the cash-and-bond share is a fact, and the Monte Carlo draws at its mix — no 'Reserve defense'", /the Monte Carlo draws from the whole portfolio at its mix/.test(one("example", "stress")) && !/Reserve defense/.test(one("example", "stress")));
   T("C-8: Income: the gap is drawn from the portfolio, and the draw source is each engine's", /the model draws it from the portfolio/.test(one("example", "income"))
     && /in the Withdrawal tab's schedule from Other accounts first, then cash, bonds(,| and) equities( and hedges)?; in the Monte Carlo from the whole portfolio at its mix/.test(one("example", "income")));   // v6.29 (F-25): "and hedges"
   T("C-9: Dashboard: the guardrails are the Monte Carlo's and the schedule applies none", /The Monte Carlo's guardrails cut monthly spending/.test(one("example", "dashboard")) && /the Withdrawal tab's year-by-year schedule applies none/.test(one("example", "dashboard")));
-  T("C-10: Roth: the amount and the tax payment are the household's settings, not an ideal", /Conversion amount: the slider, \$/.test(one("example", "roth")) && /Tax payment: set in Step 2 below/.test(one("example", "roth"))
+  T("C-10: Roth: the amount and the tax payment are the household's settings, not an ideal", (U662 ? /Conversion amount: yours, set in Step 1/ : /Conversion amount: the slider, \$/).test(one("example", "roth")) && /Tax payment: set in Step 2 below/.test(one("example", "roth"))
     && !/\(ideal\)|classic guideline|standard advice/.test(one("example", "roth")));
   T("C-11: Checklist: the irrevocable trust is a question for an estate attorney, not a suggestion", /whether one fits is a question for an estate attorney/.test(one("example", "checklist")) && !/Consider whether/.test(one("example", "checklist")));
 }

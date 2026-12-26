@@ -37,22 +37,22 @@ console.error = () => {}; console.warn = () => {};
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const VER = process.argv[2] || "v635";
-const KNOWN_VERSIONS = ["v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661"];
+const KNOWN_VERSIONS = ["v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662"];
 if (!KNOWN_VERSIONS.includes(VER)) {
   console.log(`\n  ✗ FATAL: version tag "${VER}" is not registered in this suite.`);
   console.log("    Registered: " + KNOWN_VERSIONS.join(", "));
   process.exit(1);
 }
-const POST = ["v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661"].includes(VER);   // an array, so the next registration widens it
+const POST = ["v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662"].includes(VER);   // an array, so the next registration widens it
 // v6.43 (D-64): the buckets open with the planned contributions at face, after the one-time charge and the carry; Backtest and What Breaks
 // start from today's holdings plus them. An array, so the next registration widens it.
-const U643 = ["v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661"].includes(VER);
+const U643 = ["v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662"].includes(VER);
 const D_PRIOR = "v634";                // the differential's prior leg — a constant, so the registrar cannot widen it (t76 records why)
 const KD = "[KNOWN DEFECT 2026-10-28, D-62 — flips at v6.35]", KW = "[KNOWN DEFECT 2026-10-28, D-65 — flips at v6.35]", KO = "[KNOWN DEFECT 2026-10-28, D-44 — flips at v6.35]";
 const require = createRequire(import.meta.url);
 const M = await import(pathToFileURL(join(HERE, `app_${VER}.mjs`)).href);
 const g = M.__g, E = M.__engines, TS = M.__test || {};
-if (["v660", "v661"].includes(VER)) g.PORTFOLIO().homeMoveCash = 0;   // v6.60 (D-39): the example's $130,000 of home-move cash now reaches these tabs; this suite's subject is not that cash, so it runs without it and every v6.59 pin must hold as it stood. t123 holds the cash. An array, so the next registration widens it
+if (["v660", "v661", "v662"].includes(VER)) g.PORTFOLIO().homeMoveCash = 0;   // v6.60 (D-39): the example's $130,000 of home-move cash now reaches these tabs; this suite's subject is not that cash, so it runs without it and every v6.59 pin must hold as it stood. t123 holds the cash. An array, so the next registration widens it
 const X = n => (g[n] !== undefined ? g[n] : TS[n]);   // the v6.35 helpers live in the shim's __test object
 const PRIOR_PATH = join(HERE, `app_${D_PRIOR}.mjs`);
 const PM = POST && existsSync(PRIOR_PATH) ? await import(pathToFileURL(PRIOR_PATH).href) : null;
@@ -374,7 +374,7 @@ if (POST) {
     const obj = a.type === "ObjectExpression" ? a : a.type === "Identifier" ? decls.filter(d => d.id.name === a.name && d.start < call.start).sort((x, y) => y.start - x.start)[0]?.init : null;
     return !!obj && obj.properties.some(p => p.type === "Property" && ((p.key.type === "Identifier" && p.key.name === "workMagi") || p.key.value === "workMagi")); };
   // v6.36 (D-66): What Breaks' builder left with its call (it reads the Monte Carlo's schedule), so three sites from v6.36. An array, so the registrar widens it.
-  const B6_N = ["v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661"].includes(VER) ? 3 : 4;
+  const B6_N = ["v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662"].includes(VER) ? 3 : 4;
   if (POST) T(`B-6: every object passed to runRothStrategies carries workMagi — ${calls.length} call sites (${B6_N} expected; one more builder without it fails here)`, calls.length === B6_N && calls.every(carries),
     calls.filter(c => !carries(c)).map(c => `L${c.loc.start.line}`).join(", "));
   else T(`B-6 ${KW}: no object passed to runRothStrategies carries workMagi (${calls.length} call sites)`, calls.length === 4 && !calls.some(carries));
@@ -392,7 +392,7 @@ window.storage = {
 const grab = b => { window.__lastBlob = b; return "blob:t98"; };
 window.URL.createObjectURL = grab; window.URL.revokeObjectURL = () => {}; globalThis.URL.createObjectURL = grab; globalThis.URL.revokeObjectURL = () => {};
 require(`./dom_${VER}.cjs`);
-if (["v660", "v661"].includes(VER)) window.__g.PORTFOLIO().homeMoveCash = 0;
+if (["v660", "v661", "v662"].includes(VER)) window.__g.PORTFOLIO().homeMoveCash = 0;
 const React = require("react");
 const DG = window.__g, K = DG.STORAGE_KEYS();
 const DX = n => (DG[n] !== undefined ? DG[n] : (window.__test || {})[n]);
@@ -627,7 +627,7 @@ if (POST) {
       `${wr(wb0)} → ${wr(wb2)} (want ${(wr(wb0) * st0 / st2).toFixed(2)})`);
     T("C-6g: the Withdrawal tab's first card names the $300K before retirement beside its starting balance", (await go("withdrawal"), txt().includes("; the $300K of one-time expenses dated before 2029 comes out of its after-tax money first")));
     const DOCS = String(DG.DOCS_HTML());
-    T("C-6f: the Field Manual's Withdrawal Strategy entry says so, and EXTINCTION — the old \"is not in this schedule\" is gone everywhere", DOCS.includes(["v660", "v661"].includes(VER) ? "this schedule, Backtest and What Breaks start from today's holdings plus the contributions you plan to make before retiring and, from v6.60, the cash from a home move, less those rows" : U643
+    T("C-6f: the Field Manual's Withdrawal Strategy entry says so, and EXTINCTION — the old \"is not in this schedule\" is gone everywhere", DOCS.includes(["v660", "v661", "v662"].includes(VER) ? "this schedule, Backtest and What Breaks start from today's holdings plus the contributions you plan to make before retiring and, from v6.60, the cash from a home move, less those rows" : U643
       ? "A one-time row dated between today and the retirement year is paid from your savings before it: this schedule, Backtest and What Breaks start from today's holdings plus the contributions you plan to make before retiring, less those rows"
       : "A one-time row dated between today and the retirement year is paid from your savings before it: this schedule, Backtest and What Breaks start from today's holdings less those rows")
       && !DOCS.includes("A one-time row dated before the retirement year is not in this schedule.") && !/is not in this schedule\./.test(w0));

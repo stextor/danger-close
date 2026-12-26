@@ -43,14 +43,15 @@ console.error = () => {}; console.warn = () => {};
 const HERE = dirname(fileURLToPath(import.meta.url));
 const VER = process.argv[2] || "v645";
 const DUMP = process.argv[3] === "--dumpdom";
-const KNOWN_VERSIONS = ["v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661"];
+const KNOWN_VERSIONS = ["v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662"];
 if (!KNOWN_VERSIONS.includes(VER)) {
   console.log(`\n  ✗ FATAL: version tag "${VER}" is not registered in this suite.`);
   console.log("    Registered: " + KNOWN_VERSIONS.join(", "));
   process.exit(1);
 }
-const POST = ["v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661"].includes(VER);   // an array, so the next registration widens it
-const CARDS648 = ["v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661"].includes(VER);   // v6.48 (F-34): the parameter cards print the ladder's carried start — an array, so the registrar widens it
+const POST = ["v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662"].includes(VER);   // an array, so the next registration widens it
+const U662 = ["v662"].includes(VER);   // v6.62 (D-92): the Roth amounts by year, not a slider; an array, so the next registration widens it
+const CARDS648 = ["v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662"].includes(VER);   // v6.48 (F-34): the parameter cards print the ladder's carried start — an array, so the registrar widens it
 const C_PRIOR = "v644";                // §C's prior module — a constant, so the registrar cannot widen it
 const KD = "[KNOWN DEFECT 2026-11-04, D-76 — flips at v6.45]";
 const require = createRequire(import.meta.url);
@@ -90,7 +91,7 @@ const toA = Q => { Q.positions = Q.positions.map(p => ({ ...p, owner: "A" })); Q
 const pastA = P => { const Q = toA(clone(P)); Q.dobA = "1952-01-01"; return Q; };
 const bothPast = P => { const Q = clone(P); Q.dobA = "1950-01-01"; Q.dobB = "1951-01-01"; return Q; };
 const SHAPES = { noRoth, roth1, noTrad, noIra, annOnly, noTradLaterB2, rothToTrad, pastA, bothPast };
-const NOTE_TEXT = "Nothing converts in this ladder, so the slider has no effect here";
+const NOTE_TEXT = U662 ? "Nothing converts in this ladder, so your amounts have no effect here" : "Nothing converts in this ladder, so the slider has no effect here";
 
 // ── the rendered app ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
 const mountApp = async ver => {
@@ -113,9 +114,8 @@ const mountApp = async ver => {
   await click(ex); await flush(); await flush();
   const DG = window.__g;
   const DP0 = clone(DG.PORTFOLIO()), DX0 = clone(DG.EXPENSES());
-  const setNative = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, "value").set;
-  const slider = () => [...body().querySelectorAll("input[type=range]")].find(s => s.max === "400000" && s.step === "5000");
-  const drive = async v => { const s = slider(); if (!s) return false; await act(async () => { setNative.call(s, String(v)); s.dispatchEvent(new window.Event("input", { bubbles: true })); }); await flush(); await flush(); return true; };
+  const { rothControl } = await import("./roth_input.mjs");   // v6.62 (D-92): the slider, or the "every year" box
+  const drive = async v => { const ok = await rothControl(window, act).set(v); if (!ok) return false; await flush(); await flush(); return true; };
   const pick = async tag => { const b = [...body().querySelectorAll("button.rbtn")].find(x => (x.textContent || "").includes(tag)); await click(b); await flush(100); return !!b; };
   // load a plan, open the Roth tab at the planned year and the $70,000 slider, then move them as asked
   const visit = async (P, { slide = 70000, sel = "PLANNED" } = {}) => {
@@ -246,8 +246,8 @@ console.log("  A — the source");
   if (POST) {
     const nc = decl("_nothingConverts");
     const ncNames = nc.length === 1 ? new Set(all(nc[0].n.init, n => n.type === "Identifier").map(({ n }) => n.name)) : new Set();
-    T("A-4 the note's condition is declared once and reads the ladder's rows and the slider — not the start Traditional (the review's finding 1)",
-      nc.length === 1 && ["rothAmount", "rows", "conversion"].every(x => ncNames.has(x)) && !["_tradFromPortfolio", "tradBal0", "_rsbL", "_perSeed"].some(x => ncNames.has(x)), [...ncNames].join(","));
+    T("A-4 the note's condition is declared once and reads the ladder's rows and the amounts — not the start Traditional (the review's finding 1)",
+      nc.length === 1 && [U662 ? "rothSay" : "rothAmount", "rows", "conversion"].every(x => ncNames.has(x)) && !["_tradFromPortfolio", "tradBal0", "_rsbL", "_perSeed"].some(x => ncNames.has(x)), [...ncNames].join(","));
     const attr = all(AST, n => n.type === "JSXAttribute" && n.name && n.name.name === "data-dc-ladder-note");
     T("A-5 one element carries data-dc-ladder-note=\"nothing-converts\"", attr.length === 1 && attr[0].n.value && attr[0].n.value.value === "nothing-converts");
   }
