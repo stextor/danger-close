@@ -17,10 +17,10 @@ import { dirname, join } from "path";
 import { fileURLToPath } from "url";
 import { credit, guideline, people65, swap, year } from "./tools/aca_oracle.mjs";
 console.error = () => {}; console.warn = () => {};
-const HERE = dirname(fileURLToPath(import.meta.url)), VER = process.argv[2] || "v665", require = createRequire(import.meta.url);
-const KNOWN_VERSIONS = ["v664", "v665"];
+const HERE = dirname(fileURLToPath(import.meta.url)), VER = process.argv[2] || "v666", require = createRequire(import.meta.url);
+const KNOWN_VERSIONS = ["v664", "v665", "v666"];
 if (!KNOWN_VERSIONS.includes(VER)) { console.log(`\n  ✗ FATAL: version tag "${VER}" is not registered in this suite. Registered: ${KNOWN_VERSIONS.join(", ")}`); process.exit(1); }
-const POST = ["v665"].includes(VER);   // an array, so the next registration widens it
+const POST = ["v665", "v666"].includes(VER);   // an array, so the next registration widens it
 const C_PRIOR = "v" + "664";           // the prior build — spelled so the registrar cannot widen it
 const KD = d => `[KNOWN DEFECT 2026-12-25, ${d} — flips at v6.65]`;
 const ON = x => !process.env.T128_SECTIONS || process.env.T128_SECTIONS.split(",").includes(x);   // the negative controls' switch only
@@ -69,7 +69,7 @@ if (ON("A")) {
     T("A-2 …the credit is worked out by one function, called from one helper, the comparison and the Verify tab; the poverty line likewise", sub === "acaCreditAt,buildVerificationChecks,runRothStrategies" && fpl === "acaBelowFloor,acaContext,acaSubsidyAnnual,buildVerificationChecks,runRothStrategies", J([sub, fpl]));
     T("A-3 …and one rule says who is on the marketplace: the comparison's is the shared one by another name", heads.length === 2 && uniq(heads.map(h => top(h.anc))) === "acaContext,runRothStrategies" && code(heads.find(h => h.n.id.name === "acaHeads").n.init) === "acaCx.headsAt", J(heads.map(h => code(h.n).slice(0, 80))));
     const D1 = all(AST, n => call(n, "computeWithdrawalPlan", "withdrawalPlanSeries")), noY = D1.filter(({ n }) => !(n.arguments[0].type === "ObjectExpression" && n.arguments[0].properties.some(p => p.key && p.key.name === "taxYield")));
-    T(`A-4 all ${D1.length} calls of the Withdrawal plan are given the dividend yield, which the limit counts`, D1.length === 6 && !noY.length, J(noY.map(h => h.n.loc.start.line)));
+    T(`A-4 all ${D1.length} calls of the Withdrawal plan are given the dividend yield, which the limit counts`, D1.length === (["v666"].includes(VER) ? 7 : 6) /* the seventh from v6.66: the Roth tab's year table */ && !noY.length, J(noY.map(h => h.n.loc.start.line)));
     const b3 = all(AST, n => n.type === "SpreadElement" && call(n.argument, "acaPlanFields")), pb = all(AST, n => n.type === "Property" && n.key.name === "convTaxFunding");
     T("A-5 each of the three plans built for the comparison carries the limit, the cushion and spouse B's own retirement year", b3.length === 3 && pb.length === 3 && b3.every(h => pb.some(q => q.anc.at(-1) === h.anc.at(-1))), J([b3.length, pb.length]));
     const by = all(AST, n => n.type === "AssignmentExpression" && code(n).startsWith("byYr[y] =") && top([]) === "(module)").map(h => code(h.n)); T("A-6 the schedule's year is the tax, the surcharge and the lost credit", by.length === 1 && by[0] === "byYr[y] = taxByYr[y] + (irmaaByYr[y] || 0) + (acaByYr[y] || 0)", J(by));
@@ -270,8 +270,10 @@ if (ON("G")) {
 }
 
 if (ON("P") && POST) {
-  console.log("  P — in Chromium on the built page"); const page = join(HERE, "..", "index.html");
-  if (!existsSync(page)) T("P-0 SETUP: the built index.html is at the run folder's root", false);
+  console.log("  P — in Chromium on the built page"); const page = join(HERE, "..", "index.html"), PAGE_IS = existsSync(page) && readFileSync(page, "utf8").includes(`DANGER CLOSE v${VER[1]}.${VER.slice(2)} `);
+  // the folder holds one page, the newest build's. The newest leg always runs, so a missing or wrong page still fails there (as t125, t126 and t127 do it).
+  if (!PAGE_IS && VER !== KNOWN_VERSIONS[KNOWN_VERSIONS.length - 1]) console.log("     (P: the page in this run folder is a later build's — skipped on this leg)");
+  else if (!existsSync(page)) T("P-0 SETUP: the built index.html is at the run folder's root", false);
   else { const r = spawnSync("python3", [join(HERE, "tools", "aca_page.py"), page], { encoding: "utf8", timeout: 400000, maxBuffer: 1 << 26 }); let o = null; try { o = JSON.parse(r.stdout.trim().split("\n").pop()); } catch (e) {}
     if (!o) T("P-0 SETUP: a browser ran", false, (r.stderr || "").slice(-600)); else {
       T("P-1 the page is this version's", new RegExp(`DANGER CLOSE v${VER[1]}\\.${VER.slice(2)} `).test(o.footer), o.footer);

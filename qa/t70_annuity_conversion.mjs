@@ -15,6 +15,7 @@
 // INDEPENDENCE: §C and §E re-implement the balance recursions here from the rules in the scope, seeded from `retireStartBalances`'
 // PRIMITIVES (`tradInit*`, `rmdInit*` — the annuity is their difference), never from the app's `annShare*` round trip (t26's reasoning).
 import { createRequire } from "module";
+import { isTabs, noSpending, tabsYear } from "./ladder_v666.mjs";
 import { existsSync } from "fs";
 import { dirname, join } from "path";
 import { fileURLToPath, pathToFileURL } from "url";
@@ -27,13 +28,13 @@ console.error = () => {}; console.warn = () => {};
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const VER = process.argv[2] || "v607";
-const KNOWN_VERSIONS = ["v606", "v607", "v608", "v609", "v610", "v611", "v612", "v613", "v614", "v615", "v616", "v617", "v618", "v619", "v620", "v621", "v622", "v623", "v624", "v625", "v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665"];
+const KNOWN_VERSIONS = ["v606", "v607", "v608", "v609", "v610", "v611", "v612", "v613", "v614", "v615", "v616", "v617", "v618", "v619", "v620", "v621", "v622", "v623", "v624", "v625", "v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666"];
 if (!KNOWN_VERSIONS.includes(VER)) {
   console.log(`\n  ✗ FATAL: version tag "${VER}" is not registered in this suite.`);
   console.log("    Registered: " + KNOWN_VERSIONS.join(", "));
   process.exit(1);
 }
-const POST = ["v607", "v608", "v609", "v610", "v611", "v612", "v613", "v614", "v615", "v616", "v617", "v618", "v619", "v620", "v621", "v622", "v623", "v624", "v625", "v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665"].includes(VER);   // an array, so register_tag2 widens it each release
+const POST = ["v607", "v608", "v609", "v610", "v611", "v612", "v613", "v614", "v615", "v616", "v617", "v618", "v619", "v620", "v621", "v622", "v623", "v624", "v625", "v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666"].includes(VER);   // an array, so register_tag2 widens it each release
 const { __g: g, __engines: E } = await import(pathToFileURL(join(HERE, `app_${VER}.mjs`)).href);
 
 let pass = 0, fail = 0;
@@ -249,6 +250,7 @@ const deriveCards = (tl, r, RB = 1) => {
       grown[w] = Math.max(0, bal[w]) * (1 + G);
       cap[w] = Math.max(0, (y <= end[w] ? grown[w] - (POST ? an[w] * (1 + G) : 0) : 0) - rmd[w]);
     }
+    if (isTabs(VER)) { const t = tabsYear({ a: bal.A, b: bal.B, nA: an.A, nB: an.B, rA: rmd.A, rB: rmd.B, amount: 70000 }); bal = { A: t.a, B: t.b }; an = { A: t.nA, B: t.nB }; rows[y] = { bal: { ...bal }, an: { ...an }, rmdA: rmd.A }; continue; }   // v6.66 (D-99)
     const conv = Math.min(70000, cap.A + cap.B), cA = cap.A + cap.B > 0 ? conv * cap.A / (cap.A + cap.B) : 0, cv = { A: cA, B: conv - cA };
     for (const w of ["A", "B"]) { bal[w] = Math.max(0, grown[w] - cv[w] - rmd[w]); an[w] = Math.min(an[w] * (1 + G), bal[w]); }
     rows[y] = { bal: { ...bal }, an: { ...an }, rmdA: rmd.A };
@@ -278,6 +280,7 @@ T(`E-0b: the A-annuity fixture ${POST ? "leaves both cards where they are" : "mo
 {
   const require = createRequire(import.meta.url);
   require(`./dom_${VER}.cjs`);
+  if (isTabs(VER)) noSpending(window.__g);   // v6.66 (D-99): the cards count the plan's spending, which is not this suite's subject
   const { root, act, DangerClose } = window.__mount(window.document.getElementById("root"));
   const React = require("react");
   const flush = async () => { await act(async () => { await new Promise(res => setTimeout(res, 30)); }); };
@@ -309,7 +312,7 @@ T(`E-0b: the A-annuity fixture ${POST ? "leaves both cards where they are" : "mo
     withConv(c0, want0.A.yr) === want0.A.amt, `rendered ${withConv(c0, want0.A.yr)}`);
   // applyLoadedData takes a WRAPPER and does not re-render, so park off the target tab first (t16's §C pattern).
   await gotoTab("taxes");
-  await act(async () => { window.__test.applyLoadedData({ portfolio: clone(A_ANN) }); });
+  await act(async () => { window.__test.applyLoadedData({ portfolio: { ...clone(A_ANN), ...(isTabs(VER) ? { homeMoveCash: 0 } : {}) } }); });
   await flush(); await flush(); await gotoTab("roth");
   const c1 = readCards(), L1 = readLadder();
   T(`E-3: with A's annuity, spouse A's WITH-conversion card is ${usd(want1.A.amt)} — ${POST ? "unmoved by A's $150,000 annuity: never converted, and the card subtracts it" : "the static share (v6.06)"}`,
@@ -338,11 +341,11 @@ T(`E-0b: the A-annuity fixture ${POST ? "leaves both cards where they are" : "mo
     JSON.stringify({ capB, capC, headA, attr }));
   // v6.08 (D-34) rewrote Engine D's conversion (docs/SCOPE_D34_ENGINE_D_OTHER_IRA_V608.md; t71 carries it): figured after the draws, bucket
   // money first, then a Traditional IRA entered under Other accounts — never annuity money, which is not in that IRA's tracker. Gated per leg.
-  const D34 = ["v608", "v609", "v610", "v611", "v612", "v613", "v614", "v615", "v616", "v617", "v618", "v619", "v620", "v621", "v622", "v623", "v624", "v625", "v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665"].includes(VER);   // an array, so register_tag2 widens it each release
+  const D34 = ["v608", "v609", "v610", "v611", "v612", "v613", "v614", "v615", "v616", "v617", "v618", "v619", "v620", "v621", "v622", "v623", "v624", "v625", "v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666"].includes(VER);   // an array, so register_tag2 widens it each release
   const capD607 = /const conv_y = yr <= _ladderEnd \? Math\.min\(rothAmount, Math\.max\(0, tradNotional_boy - rmd_y\)\) : 0;/.test(SRC);
   // v6.65 (D-94): the Traditional money the buckets gave up is named (`_tradSpent`) — still the proportional share, unless the year is held under the
   // marketplace limit, when it is what the hold left. An array, so the next registration widens it.
-  const capD608 = (["v665"].includes(VER)
+  const capD608 = (["v665", "v666"].includes(VER)
       ? /const _bucketConvCap = Math\.max\(0, tradNotional_boy - _bucketRmdTaken - _tradSpent\);/.test(SRC) && /const _tradSpent = _held \? _held\.trad : _spendFromBuckets \* tradFrac,/.test(SRC)
       : /const _bucketConvCap = Math\.max\(0, tradNotional_boy - _bucketRmdTaken - _spendFromBuckets \* tradFrac\);/.test(SRC))
     && /const _sleeveConvCap = Math\.max\(0, taxRmdA \+ taxRmdB\);/.test(SRC);

@@ -40,7 +40,8 @@ const calls = (SRC_NOCOMMENT.match(/retireStartBalances\(/g) || []).length;
 const callsRaw = (SRC.match(/retireStartBalances\(/g) || []).length;
 // v6.36 (D-66): What Breaks no longer builds an Engine A P object (it reads the Monte Carlo's schedule), so one consumer of each of
 // retireStartBalances and taxableInitAll left with it: 9 → 8 and 8 → 7 (measured at the v6.36 build).
-ck("retireStartBalances: 1 definition + 8 consumer call sites (comments excluded)", calls === 9,
+// v6.66 (D-99): the Roth tab's RMD cards read the Taxes tab's figures and seed nothing, so their call left: 8 → 7.
+ck("retireStartBalances: 1 definition + 7 consumer call sites (comments excluded)", calls === 8,
    `found ${calls} in code (${callsRaw} including comments)`);
 // v6.43 (D-70): the single-plan owner rule and its comment now open the constructor, so its accrual call sits ~1,000 characters in;
 // the window is widened to 1,400 (still well inside the function, which runs past 5,000).
@@ -69,9 +70,10 @@ ck("IRMAA planner seeds PER-PERSON trad balances (v5.11, C-2C-3)",
 // v6.30 (D-60): the seed is the constructor's balance carried to the ladder start at inflation (`_rbC0`, the same factor as the ladder's own
 // seed) — still the constructor, never a local positions reduce. The pre-v6.30 form is accepted too, so a run on an older source still reads it.
 // v6.30 (D-60, DU-7 (a)): …through the one carry helper (holdings carried, the accrual at face) — still the constructor, never a local reduce
-ck("STEP-1 RMD cards read t0 from the constructor", /const t0 = \{ A: _rsbC\.tradInitA, B: _rsbC\.tradInitB \}/.test(SRC)
-  || (/const _cC0 = carryStartBalances\(_rsbC, _rbC0\);/.test(SRC) && /const t0 = \{ A: _cC0\.tradInitA, B: _cC0\.tradInitB \}/.test(SRC)));
-ck("STEP-1 and ladder share one anchor — the selected retirement year (v6.32; was rothLadderStart)", SRC.includes("const _rsbC = retireStartBalances(retireYear);") && SRC.includes("const _rsbL = retireStartBalances(retireYear);")
+// v6.66 (D-99): the cards and the table are one call's result now, on the other tabs' figures, so neither holds a seed that could part from the other's.
+ck("the RMD cards and the year table are one call's result (v6.66; was: the cards read t0 from the constructor)", (SRC.match(/rothYearTable\(/g) || []).length === 2
+  && SRC.includes("const { rows, firstRmd: _firstRmd } = rothYearTable({ retireYear, rothAmount, qcdAnnual, taxYield, scenarioPreset });") && !/const t0 = \{ A:/.test(SRC));
+ck("the start cards are anchored at the selected retirement year (v6.32; was rothLadderStart), and no second seed stands beside them", !SRC.includes("const _rsbC = retireStartBalances(retireYear);") && SRC.includes("const _rsbL = retireStartBalances(retireYear);")
   && !SRC.includes("retireStartBalances(tl.rothLadderStart)") && !SRC.includes("retireStartBalances(_tlRoth.rothLadderStart)"));
 
 // 5) Explicitly-unchanged consumers still read the SUM mirrors (MC parity by construction).
@@ -174,7 +176,7 @@ T.applyLoadedData({ portfolio: port, expenses: [], incomeFromForm: true });
   // v6.60 (D-39): three of the seven (Engines B and C and the ladder's dividend base) and the funding gate read `taxableBaseAt`, which adds the home-move cash; it calls
   // this helper twice, the Taxes tab's line twice, and Engine A's three plans once each (they carry the cash as `homeMove`, t123 F-3).
   const usesBase = (SRC.match(/taxableBaseAt\(/g) || []).length;
-  ck("taxableInitAll: 1 definition, 7 calls and one mention in a comment, and taxableBaseAt: 1 definition + 5 (v6.60; the fifth is Engine D's dividend base for the marketplace limit, v6.65)", usesAll === 9 && usesBase === 6, `found ${usesAll} / ${usesBase}`);
+  ck("taxableInitAll: 1 definition, 7 calls and one mention in a comment, and taxableBaseAt: 1 definition + 4 (v6.60; one is Engine D's dividend base for the marketplace limit, v6.65; the Roth table's own left at v6.66)", usesAll === 9 && usesBase === 5, `found ${usesAll} / ${usesBase}`);
   // v5.53 (D-10 modelling half) added the eighth call: the Roth ladder's `_divLadder` reads the
   // same taxable base Engine C does, which is the point of the release. This census pin CAUGHT
   // that addition and went red — working as intended. ⚠ t8 takes no version tag; it reads the

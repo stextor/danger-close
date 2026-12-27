@@ -232,6 +232,7 @@ export const __test = {
   carryStartBalances: _g("carryStartBalances"),
   irmaaThresholdFor: _g("irmaaThresholdFor"),
   workEarners: _g("workEarners"),
+  rothYearTable: _g("rothYearTable"),   // v6.66 (D-99) — the Roth tab's year table, on the other tabs' figures (t129). GUARDED: absent before v6.66
   setChainedGap: (typeof CHAINED_CPI_GAP !== "undefined") ? ((g) => { const was = CHAINED_CPI_GAP; CHAINED_CPI_GAP = g; return was; }) : undefined,
 };
 
@@ -245,6 +246,9 @@ export const __test = {
 // and it is still true of them. It was never true of the app as a whole, and OPERATIONS §M
 // generalised the claim from this line into "every engine is module-level AND dollar-exact
 // tested," which stood wrong from v5.21 to v5.47.
+//
+// FROM v6.66 (D-99) that ladder is gone: the table and the RMD cards read `rothYearTable`, a module-level function exported in `__test`
+// above, whose figures are Engines B, C and D's own (t129). The paragraph below is true of legs through v6.65, which this shim still serves.
 //
 // WHAT IS STILL INLINE: the Roth tab's conversion ladder, including `_perRmd`. It is an IIFE
 // inside `DangerCloseMain` and appears in NONE of the three export surfaces above (`__g`,

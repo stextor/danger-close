@@ -83,6 +83,8 @@ const ck = (name, ok, detail = "") => {
 const require = createRequire(import.meta.url);
 require(process.argv[2] || "./dom_bundle.cjs");
 if (window.__g && window.__g.PORTFOLIO && !/v6[0-5]\d(?!\d)/.test(process.argv[2] || "")) window.__g.PORTFOLIO().homeMoveCash = 0;   // v6.60 (D-39): this suite's hand reference has no home-move cash; without it every v6.59 pin must hold as it stood (t123 holds the cash)
+{ const { isTabs, noSpending } = await import("./ladder_v666.mjs"), tag = ((process.argv[2] || "").match(/v\d{3}/) || [null])[0];   // no tag is the current build
+  if (tag === null || isTabs(tag)) noSpending(window.__g); }   // v6.66 (D-99): the table counts the plan's spending and gains; this suite is about the filing status
 const { root, act, DangerClose } = window.__mount(window.document.getElementById("root"));
 const T = window.__test;
 const React = require("react");
@@ -291,7 +293,9 @@ try {
       // count being lowered to 1, which would have retired half the check silently.
       const _pbAt = src.indexOf("function projectBracketsAt(");
       ck("case 3: the hoisted projection is present in canonical source (v5.75, D-7)", _pbAt >= 0);
-      const region = ladder + (_pbAt >= 0 ? src.slice(_pbAt, src.indexOf("\n}", _pbAt)) : "");
+      // v6.66 (D-99): and the lookback site moved to module level with the table's rows (`rothYearTable`); the region follows it too.
+      const _ryAt = src.indexOf("function rothYearTable(");
+      const region = ladder + (_pbAt >= 0 ? src.slice(_pbAt, src.indexOf("\n}", _pbAt)) : "") + (_ryAt >= 0 ? src.slice(_ryAt, src.indexOf("\n}", _ryAt)) : "");
       ck("case 3 [EXTINCTION]: the ladder calls the shared irmaaThresholdFor helper",
         (region.match(/irmaaThresholdFor\(/g) || []).length >= 2,
         "expected both the projection and the lookback site to use the shared helper");

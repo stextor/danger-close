@@ -13,10 +13,10 @@ import { spawnSync } from "child_process";
 import { dirname, join } from "path";
 import { fileURLToPath } from "url";
 console.error = () => {}; console.warn = () => {};
-const HERE = dirname(fileURLToPath(import.meta.url)), VER = process.argv[2] || "v665", require = createRequire(import.meta.url);
-const KNOWN_VERSIONS = ["v660", "v661", "v662", "v663", "v664", "v665"];
+const HERE = dirname(fileURLToPath(import.meta.url)), VER = process.argv[2] || "v666", require = createRequire(import.meta.url);
+const KNOWN_VERSIONS = ["v660", "v661", "v662", "v663", "v664", "v665", "v666"];
 if (!KNOWN_VERSIONS.includes(VER)) { console.log(`\n  ✗ FATAL: version tag "${VER}" is not registered in this suite. Registered: ${KNOWN_VERSIONS.join(", ")}`); process.exit(1); }
-const POST = ["v661", "v662", "v663", "v664", "v665"].includes(VER);   // an array, so the next registration widens it
+const POST = ["v661", "v662", "v663", "v664", "v665", "v666"].includes(VER);   // an array, so the next registration widens it
 const C_PRIOR = "v" + "660";           // the prior leg — spelled so the registrar cannot widen it
 const KD = id => `[KNOWN DEFECT 2026-12-25, ${id} — flips at v6.61]`;
 const DUMP = process.argv[3] === "--dump" ? process.argv[4] : null;
@@ -146,7 +146,7 @@ if (ON("D") && POST) {
   const x = clone(X0); for (const e of x) if (e.freq !== "once") e.amount *= 1.5; load(P0, "bull", x); const r = byEstate(g.runRothStrategies(planP(), GRID)), outs = r.filter(q => q.outYr !== null), firstOut = r.findIndex(q => q.outYr !== null);
   // v6.65 (D-93): at this spending the example is over the marketplace line with nothing converted, so every cell is charged the credit at the limit: $1,999 more in
   // today's dollars than v6.64 charged, and five more run out in the last years. With no premium entered v6.64 and v6.65 agree (t128 B-1). An array, so the next registration widens it.
-  const [nOut, nLast] = ["v665"].includes(VER) ? [23, 2] : [18, 7];
+  const [nOut, nLast] = ["v665", "v666"].includes(VER) ? [23, 2] : [18, 7];
   T(`D-4 the example with monthly spending half as high again: ${nOut} of the 25 cells run out, in 2051 or 2053, and all rank below the ${nLast} that last`, outs.length === nOut && outs.every(q => q.outYr === 2051 || q.outYr === 2053) && firstOut === nLast && r.slice(nLast).every((q, i, a) => !i || q.unpaidToday >= a[i - 1].unpaidToday), J([outs.length, firstOut, [...new Set(outs.map(q => q.outYr))]]));
 }
 
@@ -226,7 +226,7 @@ if (ON("F") || DUMP) {
     await mount(P0); await tabNames(); t = await tab("roth");
     T("F-11 the tab says how each strategy pays, and prints the 4.5% growth the engine uses", /each one pays for your spending from its own accounts \(the year's required withdrawal first, then after-tax money, then Traditional and Roth in proportion\) and pays its taxes from them too/.test(t) && !/without taking it out|fixed 5 ?%|under BASE assumptions/.test(t) && /fixed 4\.5 ?% growth/.test(t));
     const i = D.indexOf("The Roth comparison spends your money (v6.61).");
-    T("F-12 the Field Manual: the Roth entry, §13's v6.61 note first, no passage that still says the balances keep what was spent", i > 0 && i < D.indexOf("Home-move cash and other income count on every tab (v6.60).") && /on the example \$2\.60M where it is now \$1\.39M/.test(D) && /Each spouse’s conversions end the year before that spouse’s own required withdrawals begin/.test(D) && !/do not yet take those draws out|a later release addresses/.test(D));
+    T("F-12 the Field Manual: the Roth entry, §13's v6.61 note first, no passage that still says the balances keep what was spent", i > 0 && i < D.indexOf("Home-move cash and other income count on every tab (v6.60).") && /on the example \$2\.60M where it is now \$1\.39M/.test(D) && /(?:Each|In both, each) spouse’s conversions end the year before that spouse’s own required withdrawals begin/.test(D) && !/do not yet take those draws out|a later release addresses/.test(D));
     const MD = ["", ".."].map(d => join(HERE, d, "METHODOLOGY.md")).filter(existsSync).map(f => readFileSync(f, "utf8").replace(/\s+/g, " "))[0] || "";
     T("F-13 METHODOLOGY has the section", /The Roth comparison pays for the household's spending \(v6\.61\)/.test(MD));
     if (existsSync(join(HERE, `dom_${C_PRIOR}.cjs`))) {

@@ -866,6 +866,9 @@ console.log("\nI. Scope status lines \u2014 candidates for retirement (reports, 
     //   Removed at v5.57.1 after re-verifying every premise by content against v5.57.
     const OPEN = new Set([
       "SCOPE_STANDING_AUDIT.md",                  // not a build scope at all (OPERATIONS §K)
+      // ── ADDED at the v6.66 ship (2026-12-27): OPEN-because-HALF-BUILT. Release 1 (D-99) shipped at v6.66; Release 2 (the line, the room and the fill button) is
+      //    decided and not built. Remove it in the package that builds Release 2 and marks the scope FULFILLED.
+      "SCOPE_INCOME_VIEW.md",
       // ── REMOVED at the v6.65 ship (2026-12-26): "SCOPE_ROTH_BY_YEAR.md" — added at the v6.62 ship as OPEN-because-HALF-BUILT. v6.65 built its Release 2,
       //    marked the scope FULFILLED with its §10 build record, and removed this entry in the same package, as its own entry required.
       // ── REMOVED at the v6.53 ship (2026-12-19): "SCOPE_D82_STREAMS_TODAYS_DOLLARS.md" — added 2026-12-19 (ops package of that date) as

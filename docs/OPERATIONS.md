@@ -1782,7 +1782,10 @@ Not every engine is testable to the dollar, and a scope must not assume otherwis
     v5.17–v5.18 (hoisted, exported, asserted by `t17`), **Engine B at v5.19–v5.21** (hoisted to
     `computeTaxPlan`, exported, asserted by `t18`), alongside Engine A (`runRothStrategies`) and
     Engine D (`computeWithdrawalPlan`, hoisted v5.23).
-  - **What remains inline.** The **Roth tab's conversion ladder** — `_perRmd` and the ladder loop
+  - ⚠ **Nothing remains inline from v6.66 (2026-12-27, D-99).** The Roth tab's ladder is gone: its table and RMD cards read `rothYearTable`, a module-level
+    function in the shim's `__test`, on Engines B, C and D's own figures (`t129`). The next bullet, and the two about the ladder's suites and cards
+    further down, are true of legs through v6.65. From v6.66 `t23`, `t24`, `t26` and `t28` read the DOM by choice.
+  - **What remained inline, through v6.65.** The **Roth tab's conversion ladder** — `_perRmd` and the ladder loop
     around it, computed inside `DangerCloseMain`. It appears in NONE of the shim's three export
     surfaces (`__g`, `__test`, `__engines`) and never has. `runRothStrategies` being exported is not
     the same thing: it is the strategy COMPARISON, not the tab's per-year ladder.

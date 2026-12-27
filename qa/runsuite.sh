@@ -601,6 +601,11 @@ tally "t127-$CUR"   node t127_unsaved_refused.mjs "$CUR"
 # against the suite's own calculator (tools/aca_oracle.mjs), the limit's draws, who is counted, the pages, and the built page in Chromium.
 tally "t128-$PRIOR" node t128_aca_years.mjs "$PRIOR"
 tally "t128-$CUR"   node t128_aca_years.mjs "$CUR"
+
+# t129 (v6.66) — the Roth tab's year table and RMD cards on the other tabs' figures (D-99): the example's 2029 by hand; every figure against its own tab, on every
+# household, amount and scenario; the RMD cards against a balance rolled forward here; the balances against the household's total; nothing else moves.
+tally "t129-$PRIOR" node t129_roth_table.mjs "$PRIOR"
+tally "t129-$CUR"   node t129_roth_table.mjs "$CUR"
 echo "== TOOLING (not counted in APP TOTAL) =="
 tally "t21" node t21_tools.mjs
 tally "domdiff" node domdiff_withdrawal.mjs "$PRIOR" "$CUR"

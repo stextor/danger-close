@@ -42,13 +42,13 @@ console.error = () => {}; console.warn = () => {};
 const HERE = dirname(fileURLToPath(import.meta.url));
 const VER = process.argv[2] || "v648";
 const DUMP = process.argv[3] === "--dumpdom";
-const KNOWN_VERSIONS = ["v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665"];
+const KNOWN_VERSIONS = ["v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666"];
 if (!KNOWN_VERSIONS.includes(VER)) {
   console.log(`\n  ✗ FATAL: version tag "${VER}" is not registered in this suite.`);
   console.log("    Registered: " + KNOWN_VERSIONS.join(", "));
   process.exit(1);
 }
-const POST = ["v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665"].includes(VER);   // an array, so the next registration widens it
+const POST = ["v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666"].includes(VER);   // an array, so the next registration widens it
 const D_PRIOR = "v647";                // §D's prior bundle — a constant, so the registrar cannot widen it
 const KD34 = "[KNOWN DEFECT 2026-11-06, F-34 — flips at v6.48]";
 const KD35 = "[KNOWN DEFECT 2026-11-06, F-35 — flips at v6.48]";
@@ -109,8 +109,9 @@ const mountApp = async ver => {
   const { rothControl } = await import("./roth_input.mjs");   // v6.62 (D-92): the slider, or the "every year" box
   const drive = async v => { const ok = await rothControl(window, act).set(v); if (!ok) return false; await flush(); await flush(); return true; };
   const pick = async tag => { const b = [...body().querySelectorAll("button.rbtn")].find(x => (x.textContent || "").includes(tag)); await click(b); await flush(100); return !!b; };
-  const visit = async (P, { slide = 70000, sel = "PLANNED" } = {}) => {
-    await act(async () => { DG.applyLoadedData({ portfolio: clone(P), expenses: clone(DX0) }); }); await flush(); await flush();
+  // spend: false gives the plan no expenses. From v6.66 (D-99) the table counts what the plan spends, so "no income at all" needs it.
+  const visit = async (P, { slide = 70000, sel = "PLANNED", spend = true } = {}) => {
+    await act(async () => { DG.applyLoadedData({ portfolio: { ...clone(P), ...(spend ? {} : { homeMoveCash: 0 }) }, expenses: clone(DX0).map(r => spend ? r : { ...r, amount: 0 }) }); }); await flush(); await flush();
     await click(tabBtn("dashboard")); await flush(100); await click(tabBtn("roth")); await flush(100);
     await pick("PLANNED"); if (sel !== "PLANNED") await pick(sel); await click(tabBtn("roth")); await flush(200);
     await drive(0); await drive(70000); if (slide !== 70000) await drive(slide);
@@ -191,13 +192,18 @@ console.log("  A — the source");
     const ts = decl("_tradStartL"), rs = decl("_rothStartL");
     const tsOk = ts.length === 1 && ts[0].n.init.type === "BinaryExpression" && ts[0].n.init.operator === "+" && ts[0].n.init.left.name === "tradBalA" && ts[0].n.init.right.name === "tradBalB";
     const rsOk = rs.length === 1 && rs[0].n.init.type === "Identifier" && rs[0].n.init.name === "rothBal0";
-    T("A-3 the cards' figures are the ladder's carried start: _tradStartL = tradBalA + tradBalB, _rothStartL = rothBal0 (declared once each)", tsOk && rsOk);
+    // v6.66 (D-99): the ladder's loop is gone, so nothing can move the start; the cards read the carried balances themselves
+    const TABS = ["v666"].includes(VER), sumOf = (d, a, b) => d.length === 1 && d[0].n.init.type === "BinaryExpression" && SRC.slice(d[0].n.init.start, d[0].n.init.end) === `_cL.${a} + _cL.${b}`;
+    if (TABS) T("A-3 (v6.66) the cards' figures are the plan's carried start: _cL's two Traditional and two Roth balances (declared once each)", sumOf(ts, "tradInitA", "tradInitB") && sumOf(rs, "rothInitA", "rothInitB"));
+    else T("A-3 the cards' figures are the ladder's carried start: _tradStartL = tradBalA + tradBalB, _rothStartL = rothBal0 (declared once each)", tsOk && rsOk);
     // declared before the loop moves them: each declaration precedes the `rows` array the loop fills
     const rowsDecl = decl("rows").filter(x => x.n.init && x.n.init.type === "ArrayExpression").map(x => x.n.start);
-    T("A-4 …and declared before the ladder's loop (ahead of its `rows`), so they hold the start, not a later year", ts.length === 1 && rowsDecl.some(p => ts[0].n.start < p && p - ts[0].n.start < 4000));
+    if (TABS) T("A-4 (v6.66) EXTINCTION: no loop on the tab fills a `rows` array", rowsDecl.filter(p => ts[0].n.start < p && p - ts[0].n.start < 4000).length === 0);
+    else T("A-4 …and declared before the ladder's loop (ahead of its `rows`), so they hold the start, not a later year", ts.length === 1 && rowsDecl.some(p => ts[0].n.start < p && p - ts[0].n.start < 4000));
     T("A-5 the cards read _tradStartL and _rothStartL in JSX, and nothing reads _tradFromPortfolio or _rothFromPortfolio in JSX",
       reads("_tradStartL") && reads("_rothStartL") && !reads("_tradFromPortfolio") && !reads("_rothFromPortfolio"));
-    T(`A-6 the ladder's marginal rate starts at 0 (declared once; init ${mrInit})`, mr.length === 1 && mrInit === 0);
+    if (TABS) T("A-6 (v6.66) EXTINCTION: the tab works out no marginal rate of its own", mr.length === 0);
+    else T(`A-6 the ladder's marginal rate starts at 0 (declared once; init ${mrInit})`, mr.length === 1 && mrInit === 0);
     const attr = all(AST, n => n.type === "JSXAttribute" && n.name && n.name.name === "data-dc-ladder-start").map(({ n }) => n.value && n.value.value).sort();
     T("A-7 two elements carry data-dc-ladder-start, \"roth\" and \"trad\"", JSON.stringify(attr) === '["roth","trad"]', attr.join(","));
   } else {
@@ -232,6 +238,8 @@ for (const [nm, f, o] of B_PLANS) { _src = mulberry(112); const P = f(P0); await
     R.example.start === 2029 && R["example -1 YEAR"].start === 2028 && R["example +1 YEAR"].start === 2030 && R.later.start === 2033 && R.retired.start === 2024);
 }
 const near = (a, b) => a != null && Math.abs(a - Math.round(b)) <= 1;
+// v6.66: is a one-time row dated from the as-of month to the December before the selected year? Read from the plan's own expense rows.
+const oneTimeBefore = y => app.DX0.some(r => r.freq === "once" && Number(r.amount) > 0 && r.start >= "2026-01" && r.start < `${y}-01`);
 for (const [nm] of B_PLANS) {
   const g = R[nm], e = g.exp;
   if (POST) {
@@ -240,7 +248,7 @@ for (const [nm] of B_PLANS) {
     T(`B-5 ${nm}: both labels name the selected year, ${g.start} (got ${g.tradLabelYr}, ${g.rothLabelYr}), and no "(now)" label renders`, g.tradLabelYr === g.start && g.rothLabelYr === g.start && g.nowLabels === 0);
     // the note under each card says what the figure is, with the same year (the build review: its year was unchecked)
     const past = g.start < asOfYr(g.P), want = (past ? `today's holdings in ${g.start}'s dollars (the retirement year is before the plan's as-of date)`
-      : `today's holdings carried to ${g.start} at the plan's inflation, plus the planned contributions — in ${g.start}'s dollars`) + (g.rows.length > 0 ? " — the ladder's start" : "");
+      : `today's holdings carried to ${g.start} at the plan's inflation, plus the planned contributions — in ${g.start}'s dollars`) + (!(g.rows.length > 0) ? "" : ["v666"].includes(VER) && oneTimeBefore(g.start) ? " — before any one-time cost ahead of retirement or cash put into a home, which the table's balances have paid" : " — the ladder's start");
     T(`B-5b ${nm}: each card's note reads "${want}" (got "${g.notes[0]}")`, g.notes[0] === want && g.notes[1] === want);
   } else {
     T(`B-3 ${KD34} ${nm}: the Traditional card is today's holdings plus the accrual, uncarried — $${e.tradRaw.toLocaleString("en-US")} (got $${(g.tradCard ?? NaN).toLocaleString("en-US")})`, g.tradCard === Math.round(e.tradRaw));
@@ -265,7 +273,7 @@ for (const [nm] of B_PLANS) {
 
 // ── §C · the RATE column with no taxable income ───────────────────────────────────────────────────────────────────────────────────
 console.log("  C — the RATE column");
-_src = mulberry(112); await app.visit(zeroIncome(P0), { slide: 0 }); const Z = app.grab(); await app.reset();
+_src = mulberry(112); await app.visit(zeroIncome(P0), { slide: 0, spend: !["v666"].includes(VER) }); const Z = app.grab(); await app.reset();
 _src = mulberry(112); await app.visit(clone(P0)); const E70 = app.grab(); await app.reset();
 // The ladder runs to the year before spouse B's RMDs (2040); spouse A's begin in 2039 (born 1964, 75), so its last two rows carry A's RMD.
 // Before 2039 the plan has no income at all: taxable income exactly $0.

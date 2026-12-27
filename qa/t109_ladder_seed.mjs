@@ -43,15 +43,19 @@ console.error = () => {}; console.warn = () => {};
 const HERE = dirname(fileURLToPath(import.meta.url));
 const VER = process.argv[2] || "v645";
 const DUMP = process.argv[3] === "--dumpdom";
-const KNOWN_VERSIONS = ["v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665"];
+const KNOWN_VERSIONS = ["v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666"];
 if (!KNOWN_VERSIONS.includes(VER)) {
   console.log(`\n  ✗ FATAL: version tag "${VER}" is not registered in this suite.`);
   console.log("    Registered: " + KNOWN_VERSIONS.join(", "));
   process.exit(1);
 }
-const POST = ["v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665"].includes(VER);   // an array, so the next registration widens it
-const U662 = ["v662", "v663", "v664", "v665"].includes(VER);   // v6.62 (D-92): the Roth amounts by year, not a slider; an array, so the next registration widens it
-const CARDS648 = ["v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665"].includes(VER);   // v6.48 (F-34): the parameter cards print the ladder's carried start — an array, so the registrar widens it
+const POST = ["v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666"].includes(VER);   // an array, so the next registration widens it
+const U662 = ["v662", "v663", "v664", "v665", "v666"].includes(VER);   // v6.62 (D-92): the Roth amounts by year, not a slider; an array, so the next registration widens it
+const CARDS648 = ["v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666"].includes(VER);   // v6.48 (F-34): the parameter cards print the ladder's carried start — an array, so the registrar widens it
+// v6.66 (D-99 — docs/SCOPE_INCOME_VIEW.md): the ladder's own seeds are gone; its table and cards are the other tabs' figures. What this suite holds, that no
+// money the plan does not have appears there, is asked of the same page. It is asked of a plan that spends nothing, and without the example's HSA, which the
+// Withdrawal tab keeps in the Roth column's pool. Both spouses' money converts through the couple's last year there (FB-3 (a)), so pastA converts.
+const TABS = ["v666"].includes(VER);   // an array, so the next registration widens it
 const C_PRIOR = "v644";                // §C's prior module — a constant, so the registrar cannot widen it
 const KD = "[KNOWN DEFECT 2026-11-04, D-76 — flips at v6.45]";
 const require = createRequire(import.meta.url);
@@ -63,9 +67,11 @@ const normVer = t => t.replace(/v6\.4[45]\b/g, "v6.4x").replace(/\bv64[45]\b/g, 
 const rothPart = t => { const i = t.indexOf("How this tab fits together"); return i < 0 ? "" : t.slice(i); };
 
 // ── the plan shapes (the scope's §0.3, and the review's two) — each from a fresh copy of the example ─────────────────────────────────────
+// v6.66: a shape that takes money out of its holdings says so in its two totals too. The Withdrawal tab, whose balances the table shows, reads them.
+const sums = Q => { if (TABS) { Q.total401k = Q.positions.reduce((s, p) => s + p.balance, 0); Q.household = Q.total401k + Q.otherAccounts.reduce((s, a) => s + a.balance, 0); } return Q; };
 const noRoth = P => { const Q = clone(P); Q.positions = Q.positions.map(p => ({ ...p, balance: p.trad, roth: 0 })); Q.otherAccounts = Q.otherAccounts.filter(a => a.taxType !== "roth");
-  Q.contributions = { ...Q.contributions, contribRothA: 0, contribRothB: 0 }; return Q; };
-const roth1 = P => { const Q = noRoth(P); Q.positions[0] = { ...Q.positions[0], roth: 1, balance: Q.positions[0].trad + 1 }; return Q; };
+  Q.contributions = { ...Q.contributions, contribRothA: 0, contribRothB: 0 }; return sums(Q); };
+const roth1 = P => { const Q = noRoth(P); Q.positions[0] = { ...Q.positions[0], roth: 1, balance: Q.positions[0].trad + 1 }; return sums(Q); };
 const noTradBase = P => { const Q = clone(P); Q.positions = Q.positions.map(p => ({ ...p, balance: p.roth, trad: 0 })).filter(p => p.balance > 0);
   Q.otherAccounts = Q.otherAccounts.filter(a => !["trad", "annuity"].includes(a.taxType)); Q.total401k = 0;
   Q.contributions = { ...Q.contributions, monthly401k: 0, spouseBMonthly: 0, contribPreTaxA: 0, contribPreTaxB: 0, contribRothB: 0 }; return Q; };
@@ -114,6 +120,7 @@ const mountApp = async ver => {
   await click(ex); await flush(); await flush();
   const DG = window.__g;
   const DP0 = clone(DG.PORTFOLIO()), DX0 = clone(DG.EXPENSES());
+  if (TABS) { for (const x of DX0) x.amount = 0; DP0.homeMoveCash = 0; DP0.otherAccounts = DP0.otherAccounts.filter(a => a.taxType !== "hsa"); }
   const { rothControl } = await import("./roth_input.mjs");   // v6.62 (D-92): the slider, or the "every year" box
   const drive = async v => { const ok = await rothControl(window, act).set(v); if (!ok) return false; await flush(); await flush(); return true; };
   const pick = async tag => { const b = [...body().querySelectorAll("button.rbtn")].find(x => (x.textContent || "").includes(tag)); await click(b); await flush(100); return !!b; };
@@ -140,7 +147,7 @@ const mountApp = async ver => {
     const card = (lab, i) => { const seg = m(new RegExp(`${lab}(.*?)(?:Forced taxable|Combined RMDs)`)) || ""; const r = [...seg.matchAll(/: \$([\d,]+) at \d+ \(\d{4}\)/g)][i]; return r ? +r[1].replace(/,/g, "") : null; };
     // v6.48 (F-34): the cards read "… at retirement (YYYY)" and print the ladder's carried start (t112 holds their figures); either label here
     return { text: t, rows, tradNow: m(/Traditional (?:bal \(now\)|at retirement \(\d{4}\))\s*\$([\d,]+)/), rothNow: m(/Roth (?:bal \(now\)|at retirement \(\d{4}\))\s*\$([\d,]+)/),
-      totConv: m(/Total conversion \(\d+ yr\)\s*(\$[\d.]+M)/), totTax: m(/Total tax cost\s*\$([\d,]+)/),
+      totConv: m(/Total conversion \(\d+ yr\)\s*(\$[\d.]+M)/), totTax: m(/(?:Total tax cost|Federal tax in these years, on all income)\s*\$([\d,]+)/),
       noConvA: card("NO CONVERSION \\(each at their own age\\)", 0), noConvB: card("NO CONVERSION \\(each at their own age\\)", 1),
       withConvA: card("K/YR CONVERSION", 0), withConvB: card("K/YR CONVERSION", 1), red: m(/Combined RMDs reduced by \$(-?[\d,]+)\/yr/),
       note: !!body().querySelector('[data-dc-ladder-note="nothing-converts"]'), noteText: (body().querySelector('[data-dc-ladder-note="nothing-converts"]') || {}).textContent || "", head: m(/ROTH CONVERSION STRATEGY — ([^│]*?)(?:Tax brackets|$)/) };
@@ -187,7 +194,8 @@ console.log("  A — the source");
   const decl = name => all(AST, n => n.type === "VariableDeclarator" && n.id.type === "Identifier" && n.id.name === name);
   const SEEDS = ["rothBal", "tradBalA", "tradBalB", "annBalA", "annBalB"];
   const found = Object.fromEntries([...SEEDS, "rothBal0", "tradBal0"].map(nm => [nm, decl(nm)]));
-  T("A-1 each ladder seed is declared exactly once (rothBal, tradBalA, tradBalB, annBalA, annBalB; rothBal0, tradBal0)",
+  if (TABS) T("A-1 (v6.66) EXTINCTION: the ladder's seeds are gone: rothBal, tradBalA, tradBalB, annBalA, annBalB, rothBal0 and tradBal0 are declared nowhere", Object.values(found).every(x => x.length === 0), Object.entries(found).map(([k, v]) => `${k}:${v.length}`).join(" "));
+  else T("A-1 each ladder seed is declared exactly once (rothBal, tradBalA, tradBalB, annBalA, annBalB; rothBal0, tradBal0)",
     Object.values(found).every(x => x.length === 1), Object.entries(found).map(([k, v]) => `${k}:${v.length}`).join(" "));
   // the literals and names an initialiser reads, following rothBal0 / tradBal0 to their own declarations
   const ALLOWED = new Set(["_cL", "_rsbL", "_perSeed", "_tradFromPortfolio", "_rothFromPortfolio", "rothBal0", "tradBal0",
@@ -198,7 +206,10 @@ console.log("  A — the source");
       if (["rothBal0", "tradBal0"].includes(n.name) && !seen.has(n.name) && found[n.name][0]) { seen.add(n.name); scan(found[n.name][0].n.init, seen); } }); };
   for (const nm of SEEDS) if (found[nm][0]) scan(found[nm][0].n.init);
   const litList = [...lits].sort((a, b) => a - b), badNames = [...names].filter(x => !ALLOWED.has(x));
-  if (POST) T(`A-2 the seeds' initialisers, followed through rothBal0 and tradBal0, carry no numeric literal but 0, and read only the plan's start balances (literals: ${litList.join(", ") || "none"})`,
+  if (TABS) {   // the two cards above the table are what is left of the start: they read the plan's own carried balances and nothing else
+    const st = ["_tradStartL", "_rothStartL"].map(nm => decl(nm)[0]), nm2 = new Set(), lt2 = []; for (const d of st) if (d) { all(d.n.init, n => n.type === "Identifier").forEach(({ n }) => nm2.add(n.name)); all(d.n.init, n => n.type === "Literal").forEach(({ n }) => lt2.push(n.value)); }
+    T("A-2 (v6.66) the two start cards read the plan's carried start balances and carry no literal", st.every(Boolean) && !lt2.length && [...nm2].every(x => ["_cL", "tradInitA", "tradInitB", "rothInitA", "rothInitB"].includes(x)), [...nm2].join(","));
+  } else if (POST) T(`A-2 the seeds' initialisers, followed through rothBal0 and tradBal0, carry no numeric literal but 0, and read only the plan's start balances (literals: ${litList.join(", ") || "none"})`,
     litList.every(v => v === 0) && badNames.length === 0, `names outside the start balances: ${badNames.join(", ")}`);
   else T(`A-2 ${KD}: the seeds carry the example's $356,813 Roth and $1,340,645 Traditional (literals: ${litList.join(", ")})`,
     lits.has(356813) && lits.has(1340645));
@@ -272,7 +283,7 @@ T(`B-1 SETUP: the start balances the parameter cards print — noRoth Roth $0, r
 if (POST) {
   T(`B-2 the cliff is gone: noRoth's ROTH BAL column equals roth1's, row by row (${col(R.noRoth, "roth").join(" ")})`, col(R.noRoth, "roth").join() === col(R.roth1, "roth").join());
   // the oracle: no Roth, $70,000 converted at the end of 2029's growth — (0 + 70,000) × 1.045 = $73,150 → $0.07M
-  T(`B-3 noRoth's 2029 ROTH BAL is the conversion grown one year, $73,150 → $0.07M (got ${R.noRoth.rows[0].roth})`, R.noRoth.rows[0].roth === "$0.07M");
+  T(`B-3 noRoth's 2029 ROTH BAL is the conversion grown one year, $73,150 → $0.07M${TABS ? " (v6.66: at the Withdrawal tab's rate, the same to the cent shown)" : ""} (got ${R.noRoth.rows[0].roth})`, R.noRoth.rows[0].roth === "$0.07M");
   T(`B-4 rothToTrad (the Roth moved into Traditional, balances unchanged): its ROTH BAL column is noRoth's — the conversions, grown — and its CONVERT column the example's (${col(R.rothToTrad, "roth").join(" ")})`,
     col(R.rothToTrad, "roth").join() === col(R.noRoth, "roth").join() && col(R.rothToTrad, "conv").join() === col(R.example, "conv").join());
   for (const k of ["noTrad", "noIra"]) {
@@ -294,14 +305,20 @@ else {
     R.noTrad.rows[0].conv === "$70K" && R.noTrad.rows[0].trad === "$1.44M" && R.noTrad.totTax === "108,237" && R.noTrad.red === "-56,268");
 }
 // the note: keyed to the ladder's result
-const NOTE_ON = POST ? ["noTrad", "noIra", "annOnly", "pastA"] : [];
+const NOTE_ON = POST ? ["noTrad", "noIra", "annOnly", ...(TABS ? [] : ["pastA"])] : [];
 const noteState = Object.fromEntries(Object.entries(R).map(([k, r]) => [k, r.note]));
-T(`B-8 ${POST ? "the note shows on noTrad, noIra, annOnly and pastA at $70K (nothing converts), and nowhere else — not on the example, noRoth, roth1, rothToTrad, noTradLaterB2 (B's contributions convert), noTrad at a $0 slider, or bothPast (an empty ladder)" : "(v6.44: there is no note on any shape)"} (${Object.entries(noteState).map(([k, v]) => `${k}:${v ? "on" : "off"}`).join(" ")})`,
+T(`B-8 ${POST ? TABS ? "the note shows on noTrad, noIra and annOnly at $70K (nothing converts), and nowhere else: pastA converts, as on the other tabs (v6.66)" : "the note shows on noTrad, noIra, annOnly and pastA at $70K (nothing converts), and nowhere else — not on the example, noRoth, roth1, rothToTrad, noTradLaterB2 (B's contributions convert), noTrad at a $0 slider, or bothPast (an empty ladder)" : "(v6.44: there is no note on any shape)"} (${Object.entries(noteState).map(([k, v]) => `${k}:${v ? "on" : "off"}`).join(" ")})`,
   Object.entries(noteState).every(([k, v]) => v === NOTE_ON.includes(k)));
+if (TABS) {
+  T(`B-10 (v6.66) the note's words, wherever it shows, say there is no Traditional money left to convert, that annuity money never is, and what comes out first (${R.annOnly.noteText.slice(0, 80)}…)`,
+    ["noTrad", "noIra", "annOnly"].every(k => R[k].noteText.startsWith(NOTE_TEXT) && /has no Traditional \(pre-tax\) money left to convert in these years/.test(R[k].noteText) && /Annuity money is never converted, and spending and required withdrawals come out first/.test(R[k].noteText)));
+  T(`B-11 (v6.66) pastA: spouse A is past their own required-withdrawal age and holds every dollar of the $${R.pastA.tradNow}; the table converts from it, as the Taxes tab does (${col(R.pastA, "conv").join(" ")})`, col(R.pastA, "conv").every(c => c === "$70K"));
+} else {
 if (POST) T(`B-10 the note's words, wherever it shows, name the three causes — no Traditional, annuity money, a spouse past their window (${R.pastA.noteText.slice(0, 80)}…)`,
   NOTE_ON.every(k => R[k].noteText.includes(NOTE_TEXT) && R[k].noteText.includes("annuity money") && R[k].noteText.includes("past their own conversion window")));
 if (POST) T(`B-11 pastA: the plan holds $${R.pastA.tradNow} of Traditional, all spouse A's, whose window closed in 2024 — nothing converts (${col(R.pastA, "conv").join(" ")})`,
   R.pastA.tradNow !== "0" && R.pastA.rows.every(x => x.conv === "$0K"));
+}
 if (POST) T(`B-9 annOnly converts nothing though its start Traditional is $250,000 — every CONVERT $0K (${col(R.annOnly, "conv").join(" ")})`, R.annOnly.rows.every(x => x.conv === "$0K"));
 
 // ── §C · page text identical to v6.44 where the plan holds both kinds of money ──────────────────────────────────────────────────────
@@ -332,7 +349,12 @@ console.log("  D — hand pins");
   { const k = Math.pow(1.02535, 3), a0 = 1090000 * k + 90000, b0 = 206000 * k + 12600, ann = 7000 * k;
     const hA = Math.round(a0 * Math.pow(1.045, 10) / 24.6), hB = Math.round((b0 - ann) * Math.pow(1.045, 12) / 24.6);
     T(`D-0 the example's no-conversion cards by hand: A $${hA.toLocaleString("en-US")}, B $${hB.toLocaleString("en-US")}`, hA === 79859 && hB === 15657); }
-  T(`D-1 the example's first-year RMD cards, both legs: $79,859 / $15,657 with no conversion, $50,215 / $4,026 with $70K a year, reduced by $41,275/yr (got ${R.example.noConvA} / ${R.example.noConvB}, ${R.example.withConvA} / ${R.example.withConvB}, ${R.example.red})`,
+  // v6.66: the no-conversion pair is D-0's, by hand; the other is the year order of the Taxes tab (ladder_v666.mjs) on the same opening balances
+  if (TABS) { const { tabsYear } = await import("./ladder_v666.mjs"), k = Math.pow(1.02535, 3); let y = { a: 1090000 * k + 90000, b: 206000 * k + 12600, nA: 0, nB: 7000 * k }, wA = 0;
+    for (let q = 2029; q <= 2040; q++) { const rA = q >= 2039 ? y.a / (q === 2039 ? 24.6 : 23.7) : 0; if (q === 2039) wA = Math.round(rA); y = tabsYear({ ...y, rA, amount: 70000 }); } const wB = Math.round((y.b - y.nB) / 24.6);
+    T(`D-1 (v6.66) the example's cards with nothing spent: $79,859 / $15,657 with no conversion, $${wA.toLocaleString("en-US")} / $${wB.toLocaleString("en-US")} with $70K a year, and the reduction is their difference (got ${R.example.noConvA} / ${R.example.noConvB}, ${R.example.withConvA} / ${R.example.withConvB}, ${R.example.red})`,
+      R.example.noConvA === 79859 && R.example.noConvB === 15657 && R.example.withConvA === wA && R.example.withConvB === wB && R.example.red === (79859 + 15657 - wA - wB).toLocaleString("en-US")); }
+  else T(`D-1 the example's first-year RMD cards, both legs: $79,859 / $15,657 with no conversion, $50,215 / $4,026 with $70K a year, reduced by $41,275/yr (got ${R.example.noConvA} / ${R.example.noConvB}, ${R.example.withConvA} / ${R.example.withConvB}, ${R.example.red})`,
     R.example.noConvA === 79859 && R.example.noConvB === 15657 && R.example.withConvA === 50215 && R.example.withConvB === 4026 && R.example.red === "41,275");
   // noTrad's with-conversion card. By hand (the scope's review, recomputed here): the plan's inflation in this render is 2.535%/yr, so the
   // carry 2026 → 2029 is 1.02535³; v6.44 seeded A's Traditional at 1,340,645 × that, then each ladder year 2029–2038 grew it 4.5% and took

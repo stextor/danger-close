@@ -1,5 +1,58 @@
 # Changelog
 
+## v6.66 — the Roth tab's year table shows the other tabs' figures (D-99)
+
+**A correction to what the Roth tab shows. No engine's figures change, and no other tab's move.** Release 1 of `docs/SCOPE_INCOME_VIEW.md`: FB-1 to FB-3 (a), as Steve decided on 2026-12-27. Built on v6.65 (source `bd152d9f…`).
+
+**What was wrong (D-99, mostly optimistic).** The Roth tab worked out each conversion year's income by itself. It left out the Traditional money the plan spends, which is taxable, and which the Taxes and IRMAA tabs have counted since v5.74. It never took that spending out of its balances either. So:
+- **Income, tax and rate read too low in most years.** On the example at $70,000 a year, 2029 showed $112K of income at 12%. The Taxes tab has $151,889 at 22%.
+- **A Medicare surcharge could be missed.** In the 18 measured years when the IRMAA tab charges one, the table showed a ✓ in all 18.
+- **Later years, and the first-year RMD cards, read too high.** With no conversions the example's card said $79,859 for 2039. The Taxes tab has $66,575.
+- **The note under the table said the gap was small.** The Field Manual has named the missing money since v6.29; the note on the page was never brought up to date.
+
+| 750 household-years, v6.65's table against the other tabs | Too low | Too high |
+|---|---|---|
+| Income, by more than $1,000 | 609 | 119 |
+| Tax bracket | 402 | 36 |
+
+**What changed.**
+- **The table and the RMD cards show the other tabs' own figures:** the conversion, taxable income, rate, tax and MAGI are the Taxes tab's, the surcharge answer is the IRMAA tab's, and the balances are the Withdrawal tab's. The bracket bar and the look-back calendar follow. The Roth tab works out no year's income of its own now.
+- **The tax card says what it is.** *Total tax cost* was the federal tax on all your income in those years, though it read as the cost of converting. It is now labelled that way, and adds how much of it comes from converting: on the example, $162,901, of which $113,163.
+- **The note under the table names the tab behind each figure**, and the places where those tabs differ from each other: a required withdrawal does not divide exactly into the balance beside it, and a year when Social Security starts part-way counts in full on the IRMAA tab.
+- **Where the Taxes and Withdrawal tabs convert different amounts**, because one runs out of Traditional money first, the tab names the years and gives both.
+- **For a couple, the table converts from both spouses' money through the later spouse's last year**, as the other tabs do. The strategy comparison keeps each spouse's own last year, and the note beside the boxes says so.
+- **Two engines hand over figures they already worked out**, by a line each: the Taxes tab's engine each spouse's part of the year's required withdrawal, and the Withdrawal tab's engine the household's year-end Traditional and Roth balances. The scope said no engine would be edited; `t129` §F holds that nothing they gave before has moved.
+- A spouse whose projected life ends before their first required withdrawal has no card figure, and the card says why.
+- The Taxes tab's footnote and the Field Manual say the temporary senior deduction is left out of the strategy comparison only. The four version sites read v6.66; the Field Manual's Roth entry and §13 are updated.
+
+METHODOLOGY gains *The Roth tab's year table shows the other tabs' figures (v6.66)*.
+
+**MC parity:** ten of ten identical.
+
+**Tests.**
+- **`t129_roth_table.mjs` (new, both legs;** the v6.65 leg pins the defect). **§A:** the example's 2029 worked by hand from its accounts to its federal tax. **§B:** EXTINCTION — every figure in the table is its own tab's, on every household, at three sets of amounts and a QCD, in three scenarios. **§C:** the RMD cards against the Taxes tab, and against a balance
+  rolled forward in the suite to the dollar. **§D:** the balances, by hand to the dollar over the conversion years, and adding up to the household's own total in every year. **§E,** by parser: EXTINCTION — nothing on the Roth tab reaches for a tax rule, a withdrawal table or a yearly income. **§F:** Engines B, C and D are v6.65's to the bit, and the comparison's engine has not one character changed. **§G:** the rendered table
+  against the Taxes and IRMAA tabs as printed. **§H:** every other tab, word for word, against v6.65's.
+- **`ladder_v666.mjs` (new, a helper).** `t23`, `t24`, `t26`, `t28` and `t70` check the table against models of their own, for the Social Security worksheet, the claim dates, the prior-year-end balance and annuity money. They keep those models, run on a plan that spends nothing, with the Taxes tab's order of a year. `t95` rolls the balance forward with the plan's spending in it.
+- **Re-gated, each for this change:** `t1` (30 pins on the old projection's text now check that it is gone; its three *still missing* checks retire), `t4`, `t8`, `t16`, `t31`, `t32`, `t43`, `t86`, `t92`, `t93`, `t95`, `t108`, `t109`, `t111`, `t112`, `t124`, `t125` and `t128`.
+- **Registered.** `v666` by an AST registration, and by hand in `t1`, `t4`, `t33`, `t45`, `t47`, `t48`, `t93` and `t124` to `t128`. `runsuite.sh` lists `t129`; `qa-baseline/dom_entry_v666.jsx` is new, and `qa-baseline/shim.txt` exposes the new function. `package_check`'s open-scope list gains this scope, for its Release 2.
+
+**Counts**, from the full suite run from the packaged copies:
+- **14,114 app checks across 128 app suites, 0 failed, 0 DIED**: 7,636 current-leg, 5,993 prior-leg (v6.65), 236 and 239 in the two attribution runs, MC parity 10/10.
+- Tooling: `t21` 64, `domdiff` 32, `sets` 12 + 12. GRAND **14,234**, 0 failed.
+- Against v6.65, the current leg (+28): `t129` new (+35), `t1` −3 (its three *still missing* checks retire), `t4` −1 (the note about the missing income has one check fewer), `t31` +1 (the new disclosure), and `t128` −4 (59 to 55: its comparisons with v6.64 need that build in the folder); every other suite is unchanged. The prior leg (+53): `t128` 7 to 50 (v6.65 is now its own build, and its browser section is skipped there), `t129` new (+7), and `t31`, `t42` and `t93` +1 each.
+- ⚠ **One check in one suite first ran red, and it was the suite, not the app.** `t128` opens the built page in a browser. A run folder holds one page, the newest build's, and this was the first release to run `t128` for the build before it, so it asked v6.66's page to call itself v6.65. `t125`, `t126` and `t127` skip that section on the earlier build; `t128` now does too. The file was corrected, the run folder rebuilt from the package, and `t128` run again on both builds. Nothing else had changed, so the other suites were not run a second time.
+
+**Controls.** `qa/tools/controls_v666_table.py`, run on a copy of the run folder: **34 of 34 (C0 and 33 planted faults) as expected**, files restored. The first run had three that were not clean. Two named a check their fault cannot reach, and one changed only a space, which the build removes; that one was replaced with a real change.
+
+**Found while testing, filed and not changed.** After-tax money inside a *holding*, which only a hand-edited backup can hold, turns into Traditional and Roth after the Withdrawal schedule's first year (D-101).
+
+**Disclosed.** The table now moves with the scenario chosen on the Monte Carlo tab, because the plan's withdrawals do. The strategy comparison and the 25-cell grid still work out their own income, as Step 3 says.
+
+**Not tested:** Safari, Firefox and a real phone. The browser here is Chromium, with touch simulated.
+
+**Provenance.** Source `72708d33a709c9f6d22ea38cc648e1ff` · built `index.html` `fcaa46e9fe97d4ad84877355daa4ac15` (vite 5.4.21, `npm ci`) · `smoke_built` 22 of 22 on the packaged page.
+
 ## v6.65 — the marketplace credit counts on every tab that pays tax, and an income limit (D-93, D-94)
 
 **A modelling change for plans that enter a marketplace premium. Their Monte Carlo, Stress and What Breaks figures can fall.** Release 2 of `docs/SCOPE_ROTH_BY_YEAR.md`: EB-4 (a), EB-5 (a) and EB-6 (a), as Steve decided on 2026-12-25. Built on v6.64 (source `fad9ca81…`). **With no premium entered, nothing moves.**

@@ -417,7 +417,8 @@ directly below it on the same tab. Separately, and deliberately, neither the lad
 comparator models the OBBBA $6,000 bonus senior deduction (tax years 2025–2028): it expires before
 typical conversion windows, and modelling it would make the bracket-fill solver circular, since the
 deduction depends on MAGI which depends on the conversion being solved for. The Taxes tab does model
-it, so the two tabs differ for any ladder year at or before 2028.
+it, so the two tabs differ for any ladder year at or before 2028. *(From v6.66 the year table shows the
+Taxes tab's figures, the bonus included; only the strategy comparison is without it.)*
 
 **The §63(f) amount for a blind filer is not modelled (disclosed v6.13).** The same additional
 standard deduction goes to a filer who is blind — $1,650 per spouse joint, $2,050 single for 2026
@@ -425,6 +426,9 @@ standard deduction goes to a filer who is blind — $1,650 per spouse joint, $2,
 input for blindness, so a blind filer's federal deduction is understated and the tax overstated (the
 conservative direction). The Field Manual's list of simplifications says so. The age amounts
 themselves were read against Rev. Proc. 2025-32 §4.14(3) at the v6.13 scope and are equal.
+
+*(From v6.66 the Roth tab has no projection of its own: its year table and its RMD cards show the Taxes, IRMAA and Withdrawal tabs' figures — *The Roth tab's year table shows the other tabs' figures (v6.66)*, below.
+What this document says about the "ladder", the "ladder table" and its RMD cards in earlier sections describes that projection as it stood through v6.65.)*
 
 **Required minimum distributions in the ladder table (v5.41).** The conversion-ladder projection
 now includes each spouse's required minimum distribution in the years the ladder overlaps their RMD
@@ -1249,7 +1253,7 @@ is the record of which release closed which gap.
 |---|---|---|---|---|
 | Survivor tab, Monte Carlo, What-Breaks | yes | yes | yes | yes |
 | Roth strategy comparator | yes | yes (corrected v5.14) | n/a | yes (since v5.8) |
-| Roth **ladder table** (separate from the comparator) | n/a | yes (v5.15) | n/a | n/a |
+| Roth **ladder table** (separate from the comparator; from v6.66 it is the Taxes tab's row, below) | n/a | yes (v5.15) | n/a | n/a |
 | Taxes tab | yes | yes (corrected v5.12) | n/a | yes (since v5.11) |
 | Withdrawal tab | yes (v5.12) | n/a | yes (v5.12) | yes |
 | IRMAA planner | yes (v5.13) | yes (v5.13) | n/a | yes (since v5.11) |
@@ -1344,7 +1348,8 @@ free to drift. **Which facts are inflated is deliberately NOT part of that acces
 Social Security thresholds are statutory and unindexed while brackets, deductions and AMT figures are
 indexed, and that distinction is exactly what F-2B-2 turned on.
 
-**The Roth tab holds two tax engines, and until v5.15 only one of them worked (finding C-2B-3).**
+**The Roth tab holds two tax engines, and until v5.15 only one of them worked (finding C-2B-3).** *(One
+from v6.66: the year table reads the Taxes tab.)*
 The conversion-ladder table carries its own arithmetic, separate from the shared Roth engine that
 powers the strategy comparator below it on the same screen. Through v5.14 that private arithmetic
 hardcoded the **married** standard deduction, brackets, Social Security provisional thresholds and
@@ -1706,6 +1711,8 @@ counts.
 
 ## The Roth tab's IRMAA MAGI is narrower than Engine C's (v5.52)
 
+*(Closed at v6.66: the table's `IRMAA?` column is Engine C's own answer — *The Roth tab's year table shows the other tabs' figures (v6.66)*, below.)*
+
 The app computes an IRMAA MAGI in two places, renders both under the label MAGI, and until v5.52
 said nothing about the fact that they are different figures.
 
@@ -1759,6 +1766,8 @@ separate, scoped, not-yet-built change.
 
 
 ## The Roth ladder's IRMAA MAGI carries dividends (v5.53)
+
+*(History from v6.66, which closed the terms listed here and the one this section did not list: the spending draw, which Engines B and C began counting at v5.74.)*
 
 v5.52 disclosed that the app computed an IRMAA MAGI in two places under one label. v5.53 closes the
 term that mattered: the ladder's IRMAA MAGI now **counts the taxable sleeve's dividends**, as
@@ -3733,6 +3742,8 @@ with the rental counted.
 
 ## The Roth ladder starts from the plan's own balances (v6.45)
 
+*(From v6.66 this is true of the two cards above the table; the table's balances are the Withdrawal tab's.)*
+
 `docs/SCOPE_D76_LADDER_SEED_V645.md`, DJ-1 to DJ-6 as recommended (Steve, 2026-11-04: *"all as recommended"*). MissingFeatures **D-76**
 (widened to the Traditional twin and closed).
 
@@ -3823,7 +3834,7 @@ consistent entries that changes nothing: a worker's own check claimed at 62 or l
 check and top-up together (at most half that PIA, or the spouse's own when it is larger). It can differ in a partial period — Engines A, B
 and D in a worker's claim year that falls on or after the first death, the Monte Carlo in the quarter of a claim after a death on that path —
 and on a plan whose entered planned amount is far below its own table's age-67 figure. Backtest and the Roth ladder model no death: they pay
-both own checks to the plan's end, as before, and the top-up with them.
+both own checks to the plan's end, as before, and the top-up with them. *(From v6.66 Backtest alone: the Roth tab's year table is the Taxes tab's.)*
 
 **Where it shows.** The Social Security tab shows it on each spouse's card as its own line — at the sliders' ages, with its start and why —
 and counts it in the combined income, the shortfall card, the draw table and the claiming grid (each cell at its own ages, while both are
@@ -4504,7 +4515,7 @@ Across 42 cases (21 households, two scenarios):
 - **The order in step 4 is a choice.** Spending all Traditional first keeps the same best cell in 29 of 42 cases and all Roth first in 32; the most the chosen order's pick would cost under either is $31,000 (measured at the scope).
 - **A tax bill the after-tax account cannot cover comes from Roth first**, as before v6.61. That now happens in most years on most plans. Paying it from Traditional keeps the same best cell in 28 of 42 cases, and costs $14,000 at most (scope).
 - **It does not match the Withdrawal tab's ending balance.** It grows every account at 4.5% a year in every scenario and pays each year's tax out of the accounts; the Withdrawal tab does neither.
-- **Each spouse's conversions end at that spouse's own year (EA-3)**, the year before their own required distributions, as in the tab's ladder table. The Taxes, IRMAA and Withdrawal tabs use the couple's later year. The
+- **Each spouse's conversions end at that spouse's own year (EA-3)**, the year before their own required distributions, as in the tab's ladder table through v6.65. The Taxes, IRMAA and Withdrawal tabs, and the ladder table from v6.66, use the couple's later year. The
   law allows either; the choice moves the best estate by $3,000 at most (scope).
 - **Income above spending is not saved**, as on the Withdrawal tab, and the tax on it is taken from the accounts while they last. That is conservative for a household whose income exceeds its spending (MissingFeatures D-91).
 - **The Withdrawal tab's order is finer.** It spends everything under Other accounts first, a Traditional IRA or annuity there included, then the holdings sleeve by sleeve. So it draws Traditional money sooner than this
@@ -4542,7 +4553,7 @@ not search for amounts that would hold on every tab.
 **What the page says.**
 - Where the years differ, a tab that used to name the slider gives the lowest and highest amount and says they are set by year. Ask AI is told every run of years and its amount.
 - A year that converts less than was typed is listed under the ladder table, with both figures.
-- The years in which only one spouse still converts are marked. In them the ladder table and the comparator convert that spouse's money only; the Withdrawal, Taxes and IRMAA tabs convert from both spouses' (EA-3, decided at v6.61).
+- A note names the years in which the comparator converts one spouse's money only; the Withdrawal, Taxes and IRMAA tabs, and from v6.66 the ladder table, convert from both spouses' (EA-3, decided at v6.61; FB-3, decided at v6.66). Through v6.65 the table followed the comparator, and those years' boxes were marked.
 - The Events reminder names the year's own amount. A year set to $0 raises no alarm.
 - On a plan already retired, the years that have passed are marked. The model starts at the retirement year, so it converts in them too.
 
@@ -4607,3 +4618,51 @@ It is applied in the Withdrawal tab's schedule, so the Taxes and IRMAA tabs and 
 - Below the poverty guideline the credit is $0 and stands for *not modelled*, as before.
 
 **What did not change.** A plan with no premium entered: every engine equals v6.64's to the bit. With a premium and the limit off, every draw, tax and surcharge does too. `t128` holds this section.
+
+## The Roth tab's year table shows the other tabs' figures (v6.66)
+
+*(D-99 — `docs/SCOPE_INCOME_VIEW.md`, Release 1, decisions FB-1 to FB-3 (a), 2026-12-27.)*
+
+**What was wrong.** The Roth tab worked out each conversion year's income inside the page, a fourth projection beside Engines B, C and D. From v5.74 those three have agreed that the Traditional money a plan spends is income in the year it is spent. This one never counted it, and never took that
+spending out of its balances. So its income, tax and rate read low in most years. Its Traditional balance stayed too large, so its later required withdrawals read high, and the first-year RMD cards beside it, which read the same balance, read high too.
+
+The Field Manual has named the missing term since v6.29. The note on the page, written at v5.53, did not: it said realized gains were the one term missing and that the gap was small.
+
+**Measured on v6.65** (21 households at $0, $30,000 and $70,000 a year; BULL-LEANING, 2% dividends, no QCD; 750 household-years):
+
+| Against the Taxes and IRMAA tabs | Too low | Too high |
+|---|---|---|
+| Income, by more than $1,000 | 609 | 119 |
+| Bracket | 402 | 36 |
+
+- The IRMAA tab charges a surcharge in 18 of those years, and the table showed a tick in all 18. It warned in 2 years that have none.
+- The example at $70,000 a year, 2029: $112K at 12% on the Roth tab, $151,889 at 22% on the Taxes tab. Spending withdrawals of $39,204 are most of the gap.
+- The example's first-year RMD with no conversions: $79,859 on the card, $66,575 on the Taxes tab (2039).
+
+**What it does now.** `rothYearTable` runs the three engines the other tabs run, at the page's own scenario, yield, QCD and Roth amounts, and hands their figures over. It works out no income, tax, withdrawal or balance.
+
+| On the Roth tab | Is |
+|---|---|
+| Convert, Taxable, Rate, MAGI | Engine B's conversion, ordinary taxable income, bracket and MAGI for the year (the Taxes tab) |
+| Fed Tax | Engine B's federal income tax, capital-gains tax, NIIT and AMT together. Not payroll or state tax |
+| IRMAA? and the look-back calendar | Engine C's MAGI, tier and surcharge for the premium year two years on (the IRMAA tab) |
+| Trad Bal, Roth Bal | Engine D's year-end balances (the Withdrawal tab), with the pre-tax and Roth money held under Other accounts |
+| First-year RMD cards | each spouse's own part of Engine B's required withdrawal in that spouse's first year, with the page's amounts and with none |
+| The tax card | the sum of Fed Tax over the conversion years, and that sum less the same with nothing converted, which is the tax converting causes |
+
+On the example the tax card goes from $133,028 to $162,901, of which $113,163 comes from converting. Its old label, *Total tax cost*, read as the cost of converting; it was always the tax on all income.
+
+**Three places where the figures still will not reconcile, and the page says so.**
+- *The required withdrawal and the balance beside it.* Engine B works out required withdrawals on a Traditional balance it grows at 4.5% a year in every scenario (D-9, decided at v5.74). The balance shown is Engine D's, which grows at the chosen scenario's rate. So the withdrawal does not divide exactly into it.
+- *A part year of Social Security.* Engine C counts the full year's benefit in the year it starts and Engine B the months paid, so the MAGI that decides the surcharge answer can be higher than the one in the MAGI column. The look-back calendar shows Engine C's.
+- *Money that runs out.* For the same reason as the first, one engine can run out of Traditional money before the other and convert less that year. On the 21 households at $70,000 a year in the three scenarios this happens in 9 of 750 years. The tab names the year and gives both amounts.
+
+**Smaller things that follow.**
+- For a couple, the table converts from both spouses' Traditional money through the later spouse's last year, as the other tabs do. Through v6.65 it stopped each spouse's at their own last year, which the strategy comparison still does.
+- The first projected death is modelled, as on the Taxes tab: one Social Security benefit, the survivor's own required withdrawals, and Single brackets from the year after. A spouse whose projected life ends before their first required withdrawal has no card figure, and the card says why.
+- A plan that starts after a spouse's first required withdrawal was due shows the plan's first year, and says so.
+- The temporary senior bonus deduction (2025 to 2028) is in the table, because the Taxes tab applies it.
+- Roth Bal includes any HSA, because Engine D keeps the two in one tax-free pool. The page says so when the plan has one.
+- The two cards that give the balances at retirement are unchanged. On a plan with one-time costs before retirement, or cash put into a home, they are before those costs, and now say so.
+
+**What did not change.** Engines A, B, C and D. Two of them now hand over figures they already worked out: Engine B each spouse's part of the required withdrawal, Engine D the household's Traditional and Roth balances. Every other tab, the strategy comparison and the 25-cell grid read as they did. `t129` holds this section.
