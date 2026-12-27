@@ -596,6 +596,11 @@ tally "t126-$CUR"   node t126_mydata_first_edit.mjs "$CUR"
 # a storage that refuses, the notice on every path that stores a plan, and Chromium with its storage really full. The v6.63 leg pins the three defects.
 tally "t127-$PRIOR" node t127_unsaved_refused.mjs "$PRIOR"
 tally "t127-$CUR"   node t127_unsaved_refused.mjs "$CUR"
+
+# t128 (v6.65) — a lost marketplace credit charged on every tab that pays tax, and the income limit (D-93, D-94): every marketplace year of every household
+# against the suite's own calculator (tools/aca_oracle.mjs), the limit's draws, who is counted, the pages, and the built page in Chromium.
+tally "t128-$PRIOR" node t128_aca_years.mjs "$PRIOR"
+tally "t128-$CUR"   node t128_aca_years.mjs "$CUR"
 echo "== TOOLING (not counted in APP TOTAL) =="
 tally "t21" node t21_tools.mjs
 tally "domdiff" node domdiff_withdrawal.mjs "$PRIOR" "$CUR"

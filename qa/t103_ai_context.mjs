@@ -25,13 +25,14 @@ import { spawnSync } from "child_process";
 const HERE = dirname(fileURLToPath(import.meta.url));
 const VER = process.argv[2] || "v639";
 const ENGINES = process.argv.includes("--engines");
-const KNOWN_VERSIONS = ["v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664"];
+const KNOWN_VERSIONS = ["v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665"];
 if (!KNOWN_VERSIONS.includes(VER)) {
   console.log(`\n  ✗ FATAL: version tag "${VER}" is not registered in this suite.`);
   console.log("    Registered: " + KNOWN_VERSIONS.join(", "));
   process.exit(1);
 }
-const POST = ["v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664"].includes(VER);   // an array, so the next registration widens it
+const POST = ["v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665"].includes(VER);   // an array, so the next registration widens it
+const U665 = ["v665"].includes(VER);   // v6.65 (D-94): the income limit is a saved field, told to Ask AI and named in the three lists; an array, so the next registration widens it
 const PRIOR_OF = { v639: "v638", v640: "v639", v641: "v640", v642: "v641" };     // §F's comparison module, by tag (a map: give the next tag its own arm)
 // v6.43: no arm, deliberately — v6.43 moves Engine D's opening balances (D-64), so §F's "nothing moves" no longer holds against v6.42; §F skips.
 const KD = "[KNOWN DEFECT 2026-10-30, D-69 — flips at v6.39]";
@@ -169,7 +170,7 @@ const full = () => ({ ...blank(), nameA: "Ann", nameB: "Bo", dobA: "1965-06", do
   contributions: { monthly401k: 1748, hsaMonthly: 653, spouseBMonthly: 530, contribPreTaxA: 1537, contribRothA: 211, contribPreTaxB: 433, contribRothB: 97,
     annualBonus: 12345, bonusDeferralPct: 7, bonusMatchPct: 3, allocations: {} },
   salaryA: 98765, salaryB: 54321, workMagi: 211111, homeValue: 412345, mortgageBal: 123456, mortgageRate: 4.25, homeMoveCash: 33333,
-  acaBridge: { premium: 1234, size: 3 }, taxableGainPct: 37,
+  acaBridge: { premium: 1234, size: 3, ...(U665 ? { hold: true, cushion: 4321 } : {}) }, taxableGainPct: 37,
   incomeSources: { ssA: { tableByAge: {}, planned: 2811, plannedAge: 67 }, ssB: { tableByAge: {}, planned: 1611, plannedAge: 66 }, pension: { amount: 911, owner: "B" } },
   incomeStreams: [{ id: "s1", label: "Rental", kind: "rental", owner: "joint", monthly: 1212, startYear: 2026, endYear: 2045, cola: true, tax: "taxfree" },
                   { id: "s2", label: "Consulting", kind: "work", selfEmployed: true, owner: "A", monthly: 1313, startYear: 2026, endYear: 2030, cola: false, tax: "ordinary" }] });
@@ -284,7 +285,7 @@ const EXCLUDED = {
   "positions[].ticker": "a fund's name (DA-2 (a): never sent)", "positions[].name": "a fund's name (DA-2 (a): never sent)",
   "positions[].bucket": "reaches the text as the asset mix (bucketActuals)", "positions[].type": "an asset-class detail; the mix is sent",
   "otherAccounts[].name": "an account's name (DA-2 (a): never sent)",
-  ...(["v659", "v660", "v661", "v662", "v663", "v664"].includes(VER) ? { noHoldingsMix: "v6.59 (D-87): read only with no holdings, where it reaches the text as the asset mix, marked as the user's entry (t122 G-15)" } : {}),   // an array, so the next registration widens it
+  ...(["v659", "v660", "v661", "v662", "v663", "v664", "v665"].includes(VER) ? { noHoldingsMix: "v6.59 (D-87): read only with no holdings, where it reaches the text as the asset mix, marked as the user's entry (t122 G-15)" } : {}),   // an array, so the next registration widens it
 };
 // Reached: each key's own value on the fixture, typed here (the fixture's values are distinct)
 const MIX = `cash 0% / bonds ${Math.round(301234 / T401 * 100)}% / equity ${Math.round((699996 + 45678) / T401 * 100)}% / hedge 0%`;
@@ -311,6 +312,8 @@ const REACH = {
   "incomeSources.ssB": t => t.includes("Bo Social Security $1,611/mo at age 66"), "incomeSources.pension.amount": t => t.includes("Pension $911/mo"),
   "incomeSources.pension.owner": t => t.includes("The pension is Bo's."),
   "acaBridge.premium": t => t.includes("benchmark premium $1,234/mo"), "acaBridge.size": t => t.includes("household of 3"),
+  // v6.65 (D-94): the income limit and its cushion are saved with the plan, and Ask AI is told both
+  ...(U665 ? { "acaBridge.hold": t => t.includes("Income is held under the marketplace (ACA) line where it can be"), "acaBridge.cushion": t => t.includes("with a cushion of $4,321") } : {}),
   taxableGainPct: t => t.includes("the model takes 37% to be unrealized gain"),
 };
 // the row fields reach the text through their array's line — each row key checked by it
@@ -395,15 +398,15 @@ T("E-0: SETUP — the landing, My Data, Field Manual and METHODOLOGY texts are f
 if (POST) {
   T("E-1: the landing list names the account totals by tax type, plan type and owner (never names), contributions, the bonus and salaries", landing.includes("account totals by tax type, plan type and owner but never account names, contributions and the bonus, salaries"));
   T("E-2: My Data's list names each account type, each contribution and salary, the gain share, the ACA bridge and the pension's owner — and still \"Nothing else\"",
-    mydata.includes("your accounts totalled by tax type and owner (Traditional by plan type, Roth, HSA, taxable, annuity — never an account's or fund's name)") && mydata.includes("each contribution, the bonus and its deferral and match, each salary, the taxable gain share, the ACA bridge premium and household size")
+    mydata.includes("your accounts totalled by tax type and owner (Traditional by plan type, Roth, HSA, taxable, annuity — never an account's or fund's name)") && mydata.includes("each contribution, the bonus and its deferral and match, each salary, the taxable gain share, the ACA bridge premium" + (U665 ? ", household size and income limit" : " and household size"))
     && mydata.includes("and the pension's owner)") && mydata.includes("Nothing else from your plan is transmitted"), mydata.slice(0, 300));
-  T("E-3: the Field Manual's §10 row says the live context carries the accounts by tax type and owner (v6.39)", fmRow.includes("the accounts totalled by tax type, plan type and owner — never by name, from v6.39 — each contribution, the bonus and its deferral and match, each salary, the taxable gain share, the ACA bridge premium and household size"), fmRow.slice(0, 200));
+  T("E-3: the Field Manual's §10 row says the live context carries the accounts by tax type and owner (v6.39)", fmRow.includes("the accounts totalled by tax type, plan type and owner — never by name, from v6.39 — each contribution, the bonus and its deferral and match, each salary, the taxable gain share, the ACA bridge premium" + (U665 ? ", household size and income limit" : " and household size")), fmRow.slice(0, 200));
   T("E-3b: the Field Manual's §09 table (what the AI sees) names the account types and the contributions", DOCS.includes("from v6.39 each account type (Traditional by plan type, Roth, HSA, taxable, annuity) totalled by owner, never by name")
-    && DOCS.includes("Contributions until retirement (each person’s pre-tax and Roth, the HSA, the bonus), salaries, the pension’s owner, the ACA bridge and the taxable gain share"));
+    && DOCS.includes("Contributions until retirement (each person’s pre-tax and Roth, the HSA, the bonus), salaries, the pension’s owner, the ACA bridge " + (U665 ? "(with its income limit) " : "") + "and the taxable gain share"));
   T("E-4: Field Manual §13 records the change, first", DOCS.includes("<li><strong>Ask AI is told what accounts you hold (v6.39).</strong>")
     && DOCS.indexOf("Ask AI is told what accounts you hold (v6.39)") < DOCS.indexOf("The Income tab on a phone, and when income covers spending (v6.38)"));
   T("E-5: METHODOLOGY §11 names the accounts and contributions among what the live context carries, and keeps \"nothing else\"",
-    /the live context with headline results \(from v6\.39\nalso the plan's accounts totalled by tax type and owner — never by name — its contributions,\nsalaries, pension owner, ACA bridge and taxable gain share\)/.test(METH) && /attached files — nothing\nelse —/.test(METH));
+    /the live context with headline results \(from v6\.39\nalso the plan's accounts totalled by tax type and owner — never by name — its contributions,\nsalaries, pension owner, ACA bridge( \(its income limit too, from v6\.65\))? and taxable gain share\)/.test(METH) && /attached files — nothing\nelse —/.test(METH));
 } else T(`E-1 ${KD}: the lists name no account types`, !landing.includes("tax type and owner") && !mydata.includes("tax type and owner"));
 
 // ══ §F · nothing the app computes moves ═════════════════════════════════════════════════════════════════════════════════════

@@ -612,7 +612,8 @@ strategies, not inferred. Until v5.77 this document also said the half-benefits 
 
 For households retiring before Medicare, the strategy comparator charges every conversion
 policy for the marketplace subsidy it destroys during bridge years — the years between
-retirement and each spouse's 65th birthday.
+each spouse's own retirement (from v6.65; the plan's first retirement through v6.64) and that
+spouse's 65th birthday.
 
 - **Law modeled (current law, 2026+):** the ARPA/IRA enhanced credits expired 2025-12-31,
   restoring the original §36B structure: eligibility between 100% and 400% of the **prior
@@ -636,7 +637,10 @@ retirement and each spouse's 65th birthday.
 - **Accounting:** a hidden zero-conversion baseline runs first; each strategy's per-year
   subsidy is subtracted from the baseline's, the difference accumulates as **ACA SUB LOST**
   and is charged against the taxable balance in the year incurred (so ending balances and
-  the estate figure reflect it). The no-conversion row loses $0 by construction. Timing
+  the estate figure reflect it). *From v6.65, in a year the baseline is over the line itself, the
+  subtraction is from the credit at the limit, so the no-conversion row is charged too; through
+  v6.64 it lost $0 by construction. And from v6.65 the Monte Carlo, the Stress tab and What Breaks
+  charge a lost credit by the same rule (the v6.65 section below).* Timing
   is same-year (no lookback — unlike IRMAA).
 - **STAY UNDER ACA CLIFF solver:** bridge years convert up to 400% × FPL − other ACA MAGI −
   a $500 safety margin (full SS counts, so no taxability fixed point is needed); post-
@@ -929,7 +933,7 @@ it carries nothing about the user), the plan's briefing (the structured plan sum
 Save & Apply — names, ages, state, balances/mix, SS/pension — or the example's sample briefing, or
 a backup's own text of up to 20,000 characters), the live context with headline results (from v6.39
 also the plan's accounts totalled by tax type and owner — never by name — its contributions,
-salaries, pension owner, ACA bridge and taxable gain share), the
+salaries, pension owner, ACA bridge (its income limit too, from v6.65) and taxable gain share), the
 typed question, the conversation's last 12 messages, and any explicitly attached files — nothing
 else — to the Anthropic API, authenticated by the platform
 inside claude.ai or by a user-supplied key (browser-storage only, never in files or backups) when
@@ -4546,5 +4550,60 @@ not search for amounts that would hold on every tab.
 
 **What did not change.** Every engine figure: with one amount in every year, all of them equal v6.61's to the bit on every test household. `t125` holds this section.
 
-**Not in this release, and disclosed.** Losing a marketplace premium credit is still charged only in the Roth comparison (**D-93**, optimistic for a household that loses one). Nothing yet holds a year's income under the marketplace
-line; for many households the plan's own withdrawals cross it with nothing converted (**D-94**). Both are Release 2 of the scope.
+**Not in this release, and disclosed.** Losing a marketplace premium credit was still charged only in the Roth comparison (**D-93**, optimistic for a household that loses one), and nothing held a year's income under the marketplace
+line; for many households the plan's own withdrawals cross it with nothing converted (**D-94**). *Both closed at v6.65, the section below.*
+
+## The marketplace credit on every tab that pays tax, and the income limit (v6.65)
+
+`docs/SCOPE_ROTH_BY_YEAR.md`, Release 2, EB-4 (a), EB-5 (a), EB-6 (a) (Steve, 2026-12-25). MissingFeatures **D-93** and **D-94** closed.
+
+**What was wrong.**
+- **A lost credit cost nothing outside the Roth comparison (D-93, optimistic).** A household that retires before 65 and buys marketplace insurance loses its whole premium credit in a year its income goes over four times the poverty guideline
+  (26 U.S.C. §36B, as it stands from 2026). My Data asks for the expense table's premium row as what is actually paid, which is the price after the credit. The Monte Carlo, the Stress tab and What Breaks went on paying that price in years the
+  plan's own income had lost the credit. The comparison charged only what *converting* loses, so a plan already over the line with nothing converted was charged nothing.
+- **Nothing could hold a year under the line (D-94).** The app spends Traditional and Roth money in proportion. That alone puts many households over it.
+- **A spouse still at work was counted.** Both spouses were on the marketplace from the plan's first retirement. Each now counts from their own.
+
+**The marketplace years.** One context (`acaContext`) says, for every engine: who is on the marketplace in a year (retired, under 65, a premium entered; after a first death, the younger spouse), the people on the return (v6.55), the line, the
+benchmark premium (half of the couple's when one person is on it) and the credit. The income that counts is MAGI with the untaxed part of Social Security added back.
+
+**What a year is charged.** The credit it is compared with is the one the same plan has **with no conversions** or, when that plan is over the line too, **the credit at the limit**. The year is charged the difference. A year is never credited with a
+gain outside the comparison: the expense table's price is taken to be the one after the credit, and nothing in the Monte Carlo lowers it. The charge joins the yearly tax and IRMAA in the Monte Carlo's schedule, in today's dollars, and grows with each
+path's inflation as they do. What Breaks averages it with them. The incomes are the Taxes tab's, on the Withdrawal tab's draws. The comparison applies the same rule to its own projection, so the two can differ a little, as their taxes do.
+
+**What the user can check.** The Roth tab lists the plan's marketplace years: counted income, the line, the room left, the credit, what the year loses, and whether it is over. They are the rows the Monte Carlo charges. My Data shows the model's own credit a
+month, in today's dollars, beside the premium. An expense row that holds the full price would count a lost credit twice, and the page says so.
+
+**The income limit (EB-5 (a): off unless the plan turns it on).** *Keep income under the marketplace line*, on My Data, with a cushion in today's dollars ($2,500 unless changed; $0 to $50,000).
+1. The year's withdrawals are worked out as always. Under the limit, nothing changes.
+2. Over it, only the pre-tax dollars above the limit are replaced, first with after-tax money still there, then with Roth. The year's total draw is the same.
+3. The gain on after-tax money sold in place of pre-tax money counts too, so the two are solved together. Where that gain would leave the year over, Roth takes the sale's place.
+4. The year's conversion, pension, wages, all of Social Security, dividends and realized gains count toward the limit.
+5. A year that still cannot get under is drawn as usual, and the Roth tab names it. A year over the line earns nothing for coming close, so spending Roth money on it would be waste. In the comparison, a strategy that sizes its own conversion and goes over anyway is drawn as
+   usual that year for the same reason.
+6. The limit is never nearer the line than $5, which is more than the engines' rounding, and never under the poverty guideline. It does nothing while the enhanced-credits scenario is on, which has no line.
+
+It is applied in the Withdrawal tab's schedule, so the Taxes and IRMAA tabs and the Monte Carlo's tax follow it, and in the comparison's own spending step. In the comparison after-tax money is always spent first, so only Roth is left to stand in for Traditional.
+
+**Measured** (BULL-LEANING; 10,000 paths on the same random draws; the share of paths with money left 30 years from today, and the median balance in that year's dollars).
+
+| Household | Conversions | v6.64 | v6.65 | v6.65, limit on | Credit lost, today's dollars |
+|---|---|---|---|---|---|
+| The example | $70,000 a year | 99.1%, $2.09M | 99.0%, $2.07M | the same | $5,742 |
+| The example, $3,200 premium, no home-move cash | $70,000 a year | 98.5%, $1.73M | 98.4%, $1.66M | the same: neither year can be held | $24,093 |
+| Same | $0 in 2029 and 2030, then $70,000 | 98.5%, $1.75M | 98.5%, $1.71M | 98.5%, $1.75M | $11,973 → $0 |
+| The same couple retiring at 61 and 59 | $70,000 a year | 92.0%, $0.96M | 77.4%, $0.46M | 87.2%, $0.76M | $162,538 → $65,865 |
+| Same | $0 for six years, then $70,000 | 91.9%, $0.99M | 89.8%, $0.89M | 92.0%, $0.99M | $32,319 → $0 |
+
+**What it costs.** Roth money, spent sooner. On that couple with nothing converted in the marketplace years, the Withdrawal tab's Roth money at the end of them is $333,000 with the limit and $357,000 without.
+
+**Not charged, and said on the page.** The Withdrawal tab and Backtest charge no tax, no IRMAA and no lost credit.
+
+**Simplifications.**
+- One yearly schedule is paid on every path, as the tax is. A path that cuts its spending at a guardrail, or sells more after a crash, still pays the plan's lost credit.
+- A year counts from its January: a person who retires or turns 65 in a year is on the marketplace for all of it or none, as the premium always was here.
+- The Withdrawal tab leaves QCDs out of the limit, so with one the year is held a little lower than it need be.
+- When a household's Traditional money is nearly gone, the Withdrawal and Taxes tabs can convert different amounts in the same year. The charge follows the Taxes tab's income, and the Roth tab then names the year as over.
+- Below the poverty guideline the credit is $0 and stands for *not modelled*, as before.
+
+**What did not change.** A plan with no premium entered: every engine equals v6.64's to the bit. With a premium and the limit off, every draw, tax and surcharge does too. `t128` holds this section.

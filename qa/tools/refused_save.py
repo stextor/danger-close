@@ -57,7 +57,7 @@ def main():
             cx, pg = start(viewport={"width": wd, "height": 800}, has_touch=True, is_mobile=True); example(pg)
             m = pg.evaluate("() => [...document.querySelectorAll('select')].findIndex(e => e.offsetParent && [...e.options].some(x => /my data/i.test(x.text)))"); s = pg.locator("select").nth(m); s.select_option(label=[t for t in s.locator("option").all_inner_texts() if "my data" in t.lower()][0]); pg.wait_for_timeout(500)
             pg.evaluate(STUB); s2 = pg.locator("button", has_text="SAVE & APPLY").last; s2.scroll_into_view_if_needed(); s2.tap(); pg.wait_for_timeout(500); r = pg.locator("[data-dc-not-saved]").bounding_box(); c = pg.locator("[data-dc-not-saved] button"); cb = c.bounding_box()
-            x = {"width": wd, "inside": r["x"] >= 0 and r["x"] + r["width"] <= wd and r["y"] >= 0 and r["y"] + r["height"] <= 800, "button": cb["height"], "sideways": pg.evaluate("() => document.documentElement.scrollWidth > innerWidth + 1")}; c.tap(); pg.wait_for_timeout(200); x["inside"] = x["inside"] and kind(pg) is None; o["phone"].append(x); cx.close()
+            x = {"width": wd, "inside": r["x"] >= 0 and r["x"] + r["width"] <= wd and r["y"] >= 0 and r["y"] + r["height"] <= 800, "button": cb["height"], "sideways": pg.evaluate("() => document.documentElement.scrollWidth") > wd + 1}; c.tap(); pg.wait_for_timeout(200); x["inside"] = x["inside"] and kind(pg) is None; o["phone"].append(x); cx.close()
 
         lap('before 5')
         # 5 · its colours on every skin: the notice is put up once, and the skin changed under it from the Skins tab

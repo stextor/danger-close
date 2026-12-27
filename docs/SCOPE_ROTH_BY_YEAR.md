@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| Status | **DECIDED, HALF BUILT.** EB-1 to EB-6 (a) (Steve, 2026-12-25: *"build release 1 with all six as recommended"*). **Release 1 shipped at v6.62 (2026-12-25)**; the build record is §9. **Release 2 (D-93, D-94) is open** |
-| Items | **D-92** (one conversion amount for every year, never saved; closed at v6.62), **D-93** (a lost premium credit is charged in one place only; Medium, optimistic; open), **D-94** (the income limit; open) |
+| Status | **RETIRED — FULFILLED AT v6.62 AND v6.65** (2026-12-26). EB-1 to EB-6 (a) (Steve, 2026-12-25: *"build release 1 with all six as recommended"*). Release 1 shipped at v6.62 (2026-12-25; the build record is §9), Release 2 at v6.65 (2026-12-26; §10) |
+| Items | **D-92** (one conversion amount for every year, never saved; closed at v6.62), **D-93** (a lost premium credit is charged in one place only; Medium, optimistic; closed at v6.65), **D-94** (the income limit; closed at v6.65) |
 | Written against | v6.61, source `e0256cd8e652173e956b9778dbd16deb`, built `057ff60e1269944ff5d63a9140e954ea`, repo `9240534` |
 | Date | 2026-12-25 |
 | Releases | Two. **Release 1:** Roth amounts by year. **Release 2:** the credit charged everywhere, and the income limit |
@@ -166,3 +166,23 @@ years over the first line on the IRMAA tab. Beside the boxes, after a copy, the 
 - A plan with no conversion years was told by the Events tab that its years are set to $0. Passed years were not marked on a plan already retired.
 
 **9.5 Filed, not built, both older than this release.** **D-95 (High):** the first key typed on My Data after opening the tab is lost. **D-96:** Save & Apply says "saved" when the browser refused to store the plan.
+
+## §10 · Build record — Release 2, v6.65 (2026-12-26)
+
+**10.1 Built as decided (EB-4 (a), EB-5 (a), EB-6 (a)).** §3's rule, limit, page and correction are as written there. Settled while building:
+- *The limit is never nearer the line than $5*, which is more than the engines' rounding, and never under the poverty guideline, below which there is no credit to keep.
+- *A strategy that sizes its own conversion.* STAY UNDER IRMAA and the bracket fills size a year's conversion after the draw is settled. Where one goes over the line anyway, that year is run again, drawn as usual: §3's step 4, applied to the comparison.
+- *The gain on the sale.* After-tax money sold in place of pre-tax money brings its own gain, so the two are solved together. Where that gain leaves the year over, Roth takes the sale's place.
+- *A year is never credited with a gain* in the Monte Carlo. The expense table holds the price after the credit, so a plan whose income falls keeps that price.
+- *The suite is `t128`.* §6 called it `t126`; two small releases took that name and the next.
+
+**10.2 The measurements of §4 are the release's.** Success 30 years from today, BULL-LEANING, 10,000 paths on the same draws: the example 99.1% to 99.0%; the example with a $3,200 premium and no home-move cash 98.5% to 98.4%; retiring at 61 and 59, 92.0% to 77.4%, and 87.2% with the limit.
+Of 74 cases, 46 are over the line with nothing converted, and all 46 come under it with the limit on.
+
+**10.3 What did not move.** With no premium entered, Engines A, B, C and D and the Monte Carlo's schedule are v6.64's to the bit. With one, and the limit off, every draw, tax and surcharge is too, and the schedule differs only by the credit (`t128` B-1, B-2). The three engines never mark a year *held* that is over
+the line in any of them (D-2).
+
+**10.4 The example's own answers move a little.** What Breaks' yearly tax goes from $7,981 to $8,134 under BASE without the home-move cash, which moves its shock answer one step, $0.70M to $0.65M (`t100` C-8). In the Roth grid at spending half as high again, 23 of 25 cells run out where 18 did (`t124` D-4): that plan is over the
+line with nothing converted, so each is charged about $2,000 more.
+
+**10.5 Not built, as §8 said:** the yearly income-line view. It can read this release's counted income.

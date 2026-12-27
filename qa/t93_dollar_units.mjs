@@ -34,13 +34,13 @@ import { spawnSync } from "child_process";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const VER = process.argv[2] || "v630";
-const KNOWN_VERSIONS = ["v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664"];
+const KNOWN_VERSIONS = ["v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665"];
 if (!KNOWN_VERSIONS.includes(VER)) {
   console.log(`\n  ✗ FATAL: version tag "${VER}" is not registered in this suite.`);
   console.log("    Registered: " + KNOWN_VERSIONS.join(", "));
   process.exit(1);
 }
-const POST = ["v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664"].includes(VER);   // an array, so the next registration widens it
+const POST = ["v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665"].includes(VER);   // an array, so the next registration widens it
 const KD = "[KNOWN DEFECT 2026-10-22, D-60 — flips at v6.30]";
 const GAP = 0.0025;   // C-CPI-U below CPI-U, CBO Budget Options 12 Dec 2024 — typed here, not read from the app
 
@@ -86,7 +86,7 @@ if (process.argv.includes("--module")) {
       totAll: b.totAll, today: b.today || null };
     // §E the Monte Carlo's schedule
     const sch = G.mcIncomeTaxSchedule(R0, { rothAmount: 70000, qcdAnnual: 0, taxYield: 2.0, scenarioPreset: "base" });
-    out.E = { byYr: sch.byYr, charge: G.mcTaxCharge({ tax: { 7: 1000 } }, 7, 1.1, 0.25) };
+    out.E = { byYr: sch.byYr, acaByYr: sch.acaByYr, charge: G.mcTaxCharge({ tax: { 7: 1000 } }, 7, 1.1, 0.25) };
     // §G IRMAA surcharges on the single filer (an IRMAA household)
   }
   // §C — homogeneity (the extinction invariant)
@@ -133,7 +133,7 @@ if (process.argv.includes("--module")) {
   // v6.36: Engine D is untouched (D-66 changes What Breaks only), so the v6.36 leg compares with v6.35's module.
   // v6.43: Engine D's opening carries the planned contributions (D-64), but this household retires in its as-of year, so it has none and
   // the guard leaves Engine D bit-identical: the v6.43 leg compares with v6.42's module, which makes this check a witness of that guard.
-  const DREF_BY = { v631: "v630", v632: "v631", v633: "v632", v634: "v633", v635: "v634", v636: "v635", v637: "v636", v638: "v637", v639: "v638", v640: "v639", v641: "v640", v642: "v641", v643: "v642", v644: "v643", v645: "v644", v646: "v645", v647: "v646", v648: "v647", v649: "v648", v650: "v649", v651: "v650", v652: "v651", v653: "v652", v654: "v653", v655: "v654", v656: "v655", v657: "v656", v658: "v657", v659: "v658", v660: "v659", v661: "v660", v662: "v661", v663: "v662", v664: "v663" };
+  const DREF_BY = { v631: "v630", v632: "v631", v633: "v632", v634: "v633", v635: "v634", v636: "v635", v637: "v636", v638: "v637", v639: "v638", v640: "v639", v641: "v640", v642: "v641", v643: "v642", v644: "v643", v645: "v644", v646: "v645", v647: "v646", v648: "v647", v649: "v648", v650: "v649", v651: "v650", v652: "v651", v653: "v652", v654: "v653", v655: "v654", v656: "v655", v657: "v656", v658: "v657", v659: "v658", v660: "v659", v661: "v660", v662: "v661", v663: "v662", v664: "v663", v665: "v664" };
   const DREF = existsSync(join(HERE, "app_v629.mjs")) ? "v629" : (DREF_BY[VER] && existsSync(join(HERE, `app_${DREF_BY[VER]}.mjs`)) ? DREF_BY[VER] : null);
   if (POST && DREF) {
     const MP = await import(pathToFileURL(join(HERE, `app_${DREF}.mjs`)).href); const GP = MP.__g;
@@ -213,7 +213,7 @@ if (process.argv.includes("--module")) {
     const qs = G.mcQuarterSeries(tl, totalQ, retireQ, sch); let inf = 1; const byY = {};
     for (let q = 0; q < totalQ; q++) { const fq = G.mcQuarterFrac(tl, q); inf *= (1 + ii / 4 * fq); const y = G.mcQuarterDate(tl, q).calYear;
       const o = byY[y] || (byY[y] = { charge: 0, S: 0, n: 0 }); o.charge += G.mcTaxCharge(qs, q, inf, fq); o.S += inf * fq / 4; o.n += fq; }
-    out.M = { asOf: tl.asOfYear, R: R0, i: ii, byY, rows: planB(R0).rows.filter(r => r.yr < R0 + 12).map(r => ({ yr: r.yr, totalTax: r.totalTax })) }; }
+    out.M = { asOf: tl.asOfYear, R: R0, i: ii, byY, acaByYr: sch.acaByYr, rows: planB(R0).rows.filter(r => r.yr < R0 + 12).map(r => ({ yr: r.yr, totalTax: r.totalTax })) }; }
   // §N — the unindexed NIIT threshold on the scope's New York ×3 household (an NIIT household)
   { const ny = JSON.parse(JSON.stringify(BASE)); ny.positions.forEach(p => { for (const f of ["balance", "trad", "roth"]) if (typeof p[f] === "number") p[f] *= 3; });
     (ny.otherAccounts || []).forEach(a => a.balance *= 3); ny.total401k *= 3; ny.household *= 3; ny.stateCode = "NY"; ny.stateName = "New York";
@@ -345,7 +345,8 @@ console.log("§D — one clock: a fixed amount is the amount paid; Engine D pric
 console.log("§E — the Monte Carlo takes Engine B's tax in today's dollars");
 { const B = MD.B, E = MD.E;
   T(POST ? "E-1 mcIncomeTaxSchedule is each row's tax in today's dollars, to the cent" : `E-1 ${KD}: the schedule is the row's mixed-unit total`,
-    B.rows.every(r => near(E.byYr[r.yr], POST ? r.totalTaxToday : r.totalTax, 0.005)));
+    // v6.65 (D-93): the schedule also carries the marketplace credit lost, in its own field (`acaByYr`; t128 holds it) — taken off here
+    B.rows.every(r => near(E.byYr[r.yr] - ((E.acaByYr || {})[r.yr] || 0), POST ? r.totalTaxToday : r.totalTax, 0.005)));
   T("E-2 the charge mechanism is unchanged: schedule × the path's inflation × the quarter's fraction", near(E.charge, 1000 * 1.1 * 0.25, 1e-9)); }
 
 // ── §F Engine A ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -406,8 +407,11 @@ console.log("§M — the Monte Carlo's quarterly charges against Engine B's year
 { const Md = MD.M; const k = y => Math.pow(1 + Md.i, y - Md.asOf);
   const yrs = Md.rows.filter(r => r.yr > Md.asOf && r.yr >= Md.R && Md.byY[r.yr] && Math.abs(Md.byY[r.yr].n - 4) < 1e-9 && r.totalTax > 0);
   T("M-0 setup: ten or more whole retirement years with tax", yrs.length >= 10, `${yrs.length}`);
+  if (["v665"].includes(VER)) T("M-0b setup (v6.65): two of them also lose a marketplace credit, so taking it off is tested", yrs.filter(r => (Md.acaByYr || {})[r.yr] > 0).length === 2, JSON.stringify(Md.acaByYr));
   const gap = r => (r.totalTax / k(r.yr)) * Math.abs(Md.byY[r.yr].S - k(r.yr));
-  const off = yrs.filter(r => !(Math.abs(Md.byY[r.yr].charge - r.totalTax) <= gap(r) + 0.01));
+  // v6.65 (D-93): a year that loses a marketplace credit is charged it too, by the same quarters (S) — taken off, so M-1 stays about the tax
+  const credit = r => ((Md.acaByYr || {})[r.yr] || 0) * Md.byY[r.yr].S;
+  const off = yrs.filter(r => !(Math.abs(Md.byY[r.yr].charge - credit(r) - r.totalTax) <= gap(r) + 0.01));
   if (POST) {
     // M-1 is a restatement-consistency check: given E-1 (the schedule is the row ÷ its factor) it holds by algebra — it pins that the
     // quarter series and the charge compose with Engine B's figure. M-2 is the clock test.
@@ -485,7 +489,7 @@ const srcOf = n => SRC.slice(n.start, n.end);
     T("H-6 the bridge passes Engine D's figures through (no inflation arithmetic)", bridge && all(bridge, n => n.type === "CallExpression" && /Math\.pow|planDollarFactor/.test(srcOf(n.callee))).length === 0);
     // v6.31 (D-51, DS-3 (a)): What Breaks adds Engine A's IRMAA, also in today's dollars (t94 D-4 holds the rendered figure). An array, so the registrar widens it.
     // v6.36 (D-66): What Breaks reads the Monte Carlo's schedule instead — `whatBreaksAnnualTax`, in today's dollars (t100 holds it).
-    T(`H-7 What Breaks reads ${["v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664"].includes(VER) ? "the Monte Carlo's schedule" : "Engine A's tax"} in today's dollars`, ["v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664"].includes(VER)
+    T(`H-7 What Breaks reads ${["v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665"].includes(VER) ? "the Monte Carlo's schedule" : "Engine A's tax"} in today's dollars`, ["v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665"].includes(VER)
       ? /const _wbT = whatBreaksAnnualTax\(_retireYr, _horizonYr, \{ rothAmount, qcdAnnual, taxYield, scenarioPreset \}\);/.test(SRC) && /estAnnualTax = _wbT\.annual;/.test(SRC)
       : ["v631", "v632", "v633", "v634", "v635"].includes(VER)
       ? /estAnnualTax = \(_cT\.totTaxToday \+ \(Number\.isFinite\(_cT\.totIrmaaToday\) \? _cT\.totIrmaaToday : 0\)\) \/ planYears/.test(SRC)
@@ -595,7 +599,7 @@ if (POST) {
   T("L-9 the conversion slider and the QCD modeler say what kind of dollars they hold", convUnits && qcdUnits, `${convUnits} / ${qcdUnits}`);
   const kToday = Math.round(wbExp.today / wbExp.planYears / 1000), kEach = Math.round(wbExp.each / wbExp.planYears / 1000);
   T("W-0 setup: What Breaks renders its tax estimate, and today's and each year's readings differ by at least $1K a year", wbShown !== undefined && kToday !== kEach, `${wbShown} / ${kToday} / ${kEach} ${wbExp.err || ""}`);
-  if (["v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664"].includes(VER)) T(`W-1 What Breaks' estimate is the Monte Carlo's schedule, in today's dollars, averaged over the plan years (~$${Math.round(wbExp.sch / 1000)}K/yr, ±$500 — the display rounds to $1K; v6.36, D-66)`,
+  if (["v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665"].includes(VER)) T(`W-1 What Breaks' estimate is the Monte Carlo's schedule, in today's dollars, averaged over the plan years (~$${Math.round(wbExp.sch / 1000)}K/yr, ±$500 — the display rounds to $1K; v6.36, D-66)`,
     wbExp.sch != null && +wbShown === Math.round(wbExp.sch / 1000), `shown ${wbShown}`);
   else T(`W-1 What Breaks' estimate is Engine A's lifetime tax in today's dollars over the plan years (~$${kToday}K/yr, ±$500 — the display rounds to $1K)`, +wbShown === kToday, `shown ${wbShown}`);
 } else {

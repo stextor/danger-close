@@ -708,6 +708,17 @@ export function census(G) {
       "a spouse claiming at 62 on a birthday after the 2nd — paid from the month after the birth month", on,
       on ? "DEGENERATE — no claim at 62 on a birthday after the 2nd, so the month-after rule (D-78, v6.50) is unexercised"
          : "reachable — every projection must pay that claim from the month after the birth month"); }
+  // 35. A MARKETPLACE YEAR OVER THE LINE WITH NOTHING CONVERTED (v6.65, D-93, D-94). Through v6.64 the Roth comparison charged only what converting loses,
+  //    against the same plan with no conversions, and nothing else charged a lost credit at all. The example's own withdrawals leave it under four times the
+  //    poverty guideline in both of its marketplace years, so a plan over it with nothing converted (charged nothing, and the plan the income limit is
+  //    for) was invisible on it. ON when no marketplace year is over with $0 converted: the schedule's own rows (`acaYears`), under BULL, the preset a first
+  //    visit opens on. Builds before v6.65 publish no such rows, so the row reads "n/a" there.
+  { const _s0 = G.mcIncomeTaxSchedule ? G.mcIncomeTaxSchedule(tl.targetRetireYear, { rothAmount: 0, qcdAnnual: 0, taxYield: 2.0, scenarioPreset: "bull" }) : null, _ay = _s0 ? _s0.acaYears : null;
+    const _ov = _ay ? _ay.filter(a => a.over).length : 0;
+    row("aca_base_over", "marketplace years over the line with $0 converted", !_ay ? "n/a (pre-v6.65 build)" : _ay.length ? `${_ov} of ${_ay.length}` : "no marketplace years",
+      "a marketplace year the plan's own withdrawals take over 400% of the poverty guideline", _ov === 0,
+      _ov === 0 ? "DEGENERATE — no year is over with nothing converted, so the comparison at the limit and the income limit's work (D-93, D-94, v6.65) are unexercised without a conversion"
+        : "reachable — the year's whole credit is gone before any conversion, and the income limit has something to hold"); }
 
   return rows;
 }

@@ -36,17 +36,20 @@ console.error = () => {}; console.warn = () => {};
 const HERE = dirname(fileURLToPath(import.meta.url));
 const VER = process.argv[2] || "v631";
 const CLAUDE = process.argv.includes("--claude");
-const KNOWN_VERSIONS = ["v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664"];
+const KNOWN_VERSIONS = ["v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665"];
 if (!KNOWN_VERSIONS.includes(VER)) {
   console.log(`\n  ✗ FATAL: version tag "${VER}" is not registered in this suite.`);
   console.log("    Registered: " + KNOWN_VERSIONS.join(", "));
   process.exit(1);
 }
-const POST = ["v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664"].includes(VER);   // an array, so the next registration widens it
-const U636 = ["v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664"].includes(VER);   // v6.36 (D-66): What Breaks reads the Monte Carlo's schedule, not Engine A (t100); an array, so the registrar widens it
+const POST = ["v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665"].includes(VER);   // an array, so the next registration widens it
+const U636 = ["v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665"].includes(VER);   // v6.36 (D-66): What Breaks reads the Monte Carlo's schedule, not Engine A (t100); an array, so the registrar widens it
 // v6.43 (D-64): Engine D opens with the planned contributions, so withdrawalPlanSeries's draws move and Engine A (fed them) moves with it.
-const U643 = ["v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664"].includes(VER);   // an array, so the next registration widens it
-const U635 = ["v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664"].includes(VER);   // v6.35 (D-65): the copy names the My Data field — the blank-field wording; an array, so the registrar widens it
+const U643 = ["v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665"].includes(VER);   // an array, so the next registration widens it
+const U635 = ["v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665"].includes(VER);   // v6.35 (D-65): the copy names the My Data field — the blank-field wording; an array, so the registrar widens it
+// v6.65 (D-93): the schedule has a third part, the marketplace credit a year's income loses (`acaByYr`; t128 holds its figures). Here it is taken from the
+// schedule and added to the independent expectation, so this suite stays about the surcharges. An array, so the next registration widens it.
+const U665 = ["v665"].includes(VER);
 const KD = "[KNOWN DEFECT 2026-10-24, D-51 — flips at v6.31]";
 const KA = "[KNOWN DEFECT 2026-10-24, AI-6 — flips at v6.31]";
 // Typed here from Anthropic's pricing page (platform.claude.com, read 2026-10-24), NOT read from the app: Claude Opus 4.8, $ per million tokens.
@@ -96,7 +99,7 @@ if (CLAUDE) {
 console.log(`t94 — THE MONTE CARLO PAYS IRMAA; ASK AI ASKS CLAUDE OPUS 4.8 AT MEDIUM EFFORT (${VER})\n`);
 const M = await import(pathToFileURL(join(HERE, `app_${VER}.mjs`)).href);
 const g = M.__g, E = M.__engines;
-if (["v660", "v661", "v662", "v663", "v664"].includes(VER)) g.PORTFOLIO().homeMoveCash = 0;   // v6.60 (D-39): the example's $130,000 of home-move cash now reaches these tabs; this suite's subject is not that cash, so it runs without it and every v6.59 pin must hold as it stood. t123 holds the cash. An array, so the next registration widens it
+if (["v660", "v661", "v662", "v663", "v664", "v665"].includes(VER)) g.PORTFOLIO().homeMoveCash = 0;   // v6.60 (D-39): the example's $130,000 of home-move cash now reaches these tabs; this suite's subject is not that cash, so it runs without it and every v6.59 pin must hold as it stood. t123 holds the cash. An array, so the next registration widens it
 const BASE = clone(g.PORTFOLIO()), EX = clone(g.EXPENSES());
 const load = P => { g.applyLoadedData({ portfolio: clone(P), expenses: clone(EX) }); return g.PLAN_TIMELINE(); };
 const preset = k => g.applyScenarioProbs(g.PROB_PRESETS()[k].probs);
@@ -130,8 +133,8 @@ for (const f of F) {
     T(`A-1 ${f.lab}: taxByYr is Engine B's totalTaxToday, row for row, exactly`, !!f.S.taxByYr && ys.length === Object.keys(f.S.taxByYr).length && ys.every(y => f.S.taxByYr[y] === f.tax[y]));
     T(`A-2 ${f.lab}: irmaaByYr is Engine C's surchargeToday moved to its premium year, exactly (${irmYs.length} premium years)`,
       !!f.S.irmaaByYr && irmYs.length === Object.keys(f.S.irmaaByYr).length && irmYs.every(y => f.S.irmaaByYr[y] === f.irm[y]), JSON.stringify(f.S.irmaaByYr));
-    T(`A-3 ${f.lab}: each year's total is the two parts' sum, and the schedule has exactly the Taxes tab's years`,
-      ys.length === Object.keys(f.S.byYr).length && ys.every(y => f.S.byYr[y] === f.tax[y] + (f.irm[y] || 0)) && f.S.firstYr === ys[0] && f.S.lastYr === f.lastYr);
+    T(`A-3 ${f.lab}: each year's total is the ${U665 ? "three parts' (from v6.65 the marketplace credit lost too)" : "two parts'"} sum, and the schedule has exactly the Taxes tab's years`,
+      ys.length === Object.keys(f.S.byYr).length && ys.every(y => f.S.byYr[y] === f.tax[y] + (f.irm[y] || 0) + (U665 ? f.S.acaByYr[y] || 0 : 0)) && f.S.firstYr === ys[0] && f.S.lastYr === f.lastYr);
     T(`A-4 ${f.lab}: no premium year before retirement, none after the horizon (${f.after.length} surcharge row(s) dated after ${f.lastYr} left out), none in ${f.R}–${f.R + 1} (D-65)`,
       irmYs.every(y => y >= f.R + 2 && y <= f.lastYr) && Object.keys(f.S.irmaaByYr).every(y => +y >= f.R + 2 && +y <= f.lastYr) && f.before === 0);
     T(`A-5 ${f.lab}: the tail is the last year's total — tax plus that year's surcharge ($${(f.irm[f.lastYr] || 0).toFixed(2)})`,
@@ -174,7 +177,7 @@ if (POST) {
   for (const f of [ex250, ny]) {
     const P = f === ex250 ? BASE : NY3, roth = 70000 + (f === ex250 ? 180000 : 0);
     const t = load(P); preset("base"); const RY = t.targetRetireYear, rq = oRetireQ(t.asOf, RY), ei = g.expectedInflation();
-    const S = g.mcIncomeTaxSchedule(RY, { rothAmount: roth, qcdAnnual: 0, taxYield: 2.0, scenarioPreset: "base" }), ST = g.mcTaxScheduleOf(S.taxByYr);
+    const S = g.mcIncomeTaxSchedule(RY, { rothAmount: roth, qcdAnnual: 0, taxYield: 2.0, scenarioPreset: "base" }), ST = g.mcTaxScheduleOf(U665 ? Object.fromEntries(Object.keys(S.taxByYr).map(y => [y, S.taxByYr[y] + (S.acaByYr[y] || 0)])) : S.taxByYr);
     const irmFull = {}; for (const y of Object.keys(S.byYr)) irmFull[y] = S.irmaaByYr[y] || 0;
     const run30 = sch => g.runExtendedMC(RY, 30, 1, { taxSchedule: sch, rng: mulberry(1) }).plannedPath;
     const run6 = sch => { _src = mulberry(1); return g.runMonteCarlo(RY, 2, { taxSchedule: sch }).plannedPath; };
@@ -225,7 +228,7 @@ console.log("  C — with the surcharge table at zero the schedule is the income
   T("C-0 SETUP: the tables are restored (the seam leaves nothing behind)", SURS.every((a, k) => a.every((v, i) => v === saves[k][i])) && SUR[1] === 1150 && SURS.length === (H27 ? 2 : 1), `${SURS.length} tables`);
   for (let k = 0; k < HH.length; k++) {
     const z = Z[k], f = F[k], ys = Object.keys(f.tax).map(Number);
-    T(`C-1 ${z.lab}: with no surcharge the schedule is the Taxes tab's tax alone, to the cent — v6.30's schedule`, ys.every(y => z.S.byYr[y] === z.tax[y]) && Object.keys(z.irm).length === 0);
+    T(`C-1 ${z.lab}: with no surcharge the schedule is the Taxes tab's tax ${U665 ? "and the marketplace credit lost" : "alone"}, to the cent${U665 ? "" : " — v6.30's schedule"}`, ys.every(y => z.S.byYr[y] === z.tax[y] + (U665 ? z.S.acaByYr[y] || 0 : 0)) && Object.keys(z.irm).length === 0);
     const moved = ys.filter(y => f.S.byYr[y] !== z.S.byYr[y]);
     if (POST) T(`C-2 ${f.lab}: restored, the schedule differs in exactly the premium years that carry a surcharge (${Object.keys(f.irm).length})`,
       moved.length === Object.keys(f.irm).length && moved.every(y => (f.irm[y] || 0) > 0 && same(f.S.byYr[y] - z.S.byYr[y], f.irm[y])), `${moved.join(",")} vs ${Object.keys(f.irm).join(",")}`);
@@ -316,7 +319,7 @@ async function domHarness(calls) {
   };
   const grab = b => "blob:t94"; window.URL.createObjectURL = grab; window.URL.revokeObjectURL = () => {}; globalThis.URL.createObjectURL = grab; globalThis.URL.revokeObjectURL = () => {};
   require(`./dom_${VER}.cjs`);
-  if (["v660", "v661", "v662", "v663", "v664"].includes(VER)) window.__g.PORTFOLIO().homeMoveCash = 0;
+  if (["v660", "v661", "v662", "v663", "v664", "v665"].includes(VER)) window.__g.PORTFOLIO().homeMoveCash = 0;
   const React = require("react");
   const DG = window.__g, K = DG.STORAGE_KEYS();
   const body = () => window.document.body;
@@ -454,7 +457,7 @@ console.log("  D/G — rendered: What Breaks, the Income card, the Monte Carlo t
   const kSch = U636 ? Math.round(gA.whatBreaksAnnualTax(RY, hzA, { rothAmount: 70000, qcdAnnual: 0, taxYield: 2.0, scenarioPreset: "bull" }).annual / 1000) : null;
   if (U636) T(`D-4 What Breaks' estimate is the Monte Carlo's schedule averaged — no longer Engine A's (~$${kWith}K/yr): ~$${kSch}K/yr (v6.36, D-66)`, +shown === kSch && kSch !== kWith, `shown ${shown}`);
   if (U636) T("D-5 What Breaks names the Monte Carlo's tax and IRMAA, and no longer says its IRMAA can differ from the IRMAA tab's (D-66 closed)",
-    /the average of what the Monte Carlo pays at your current settings: the Taxes tab's income tax, Roth-conversion taxes included, and the IRMAA tab's surcharges/.test(wb) && !/its IRMAA differs from the IRMAA tab's/.test(wb));
+    (U665 ? /the average of what the Monte Carlo pays at your current settings: the Taxes tab's income tax, Roth-conversion taxes included, any marketplace credit lost \(from v6\.65\), and the IRMAA tab's surcharges/ : /the average of what the Monte Carlo pays at your current settings: the Taxes tab's income tax, Roth-conversion taxes included, and the IRMAA tab's surcharges/).test(wb) && !/its IRMAA differs from the IRMAA tab's/.test(wb));
   if (POST && !U636) T(`D-4 What Breaks' estimate is (Engine A's totTaxToday + totIrmaaToday) ÷ the plan's years: ~$${kWith}K/yr`, +shown === kWith, `shown ${shown}`);
   if (POST && !U636) T("D-5 What Breaks says its IRMAA is the Roth tab's engine's, which can differ from the IRMAA tab's (D-66, disclosed in-app)",
     /that engine projects its own income, so on some plans its IRMAA differs from the IRMAA tab's\)/.test(wb));
@@ -475,7 +478,7 @@ console.log("  D/G — rendered: What Breaks, the Income card, the Monte Carlo t
   if (POST) T("G-2 the Monte Carlo tab says every run pays the IRMAA tab's surcharges when Medicare bills them, and that the first two years' premiums are not charged",
     !!mc && (U635 ? /and the IRMAA tab's Medicare surcharges in the years Medicare bills them \(the first two years' premiums, which working-year income sets, are not charged unless you enter it on My Data\)/
            : /and the IRMAA tab's Medicare surcharges in the years Medicare bills them \(the first two years' premiums, which working-year income sets, are not charged\)/).test(mc.textContent.replace(/\s+/g, " "))
-    && /before v6\.31 it charged no IRMAA\./.test(mc.textContent), mc && mc.textContent.slice(0, 300));
+    && (U665 ? /before v6\.31 it charged no IRMAA, and before v6\.65 no lost credit\./ : /before v6\.31 it charged no IRMAA\./).test(mc.textContent), mc && mc.textContent.slice(0, 300));
   else T(`G-2 ${KD}: the Monte Carlo tab's tax sentence names no IRMAA`, !!mc && !/IRMAA/.test(mc.textContent));
   await D.go("irmaa"); const ir = D.txt();
   if (POST) T("G-3 the IRMAA tab says the first two years carry no surcharge here, in the Monte Carlo or in What Breaks, and reads low for them — the false \"err high\" sentence is gone (D-65)",
@@ -522,7 +525,7 @@ console.log("  G — copy");
            : DOCS.includes("so they are not charged here, on the IRMAA tab or in What Breaks; if your working income was above a tier, the model reads low for those two years")));
     T("G-11 Field Manual, What Breaks entry and §13: IRMAA in the estimate; the v6.31 entry names both changes",
       // v6.36 (D-66): the entry now names the Monte Carlo's tax, IRMAA included (t100 C-1 holds it); the v6.31 history note stands
-      (U636 ? DOCS.includes("Roth-conversion taxes included, and the IRMAA tab’s surcharges") : DOCS.includes("including Roth-conversion taxes and, from v6.31, IRMAA surcharges"))
+      (U665 ? DOCS.includes("Roth-conversion taxes included, any marketplace credit lost (from v6.65), and the IRMAA tab’s surcharges") : U636 ? DOCS.includes("Roth-conversion taxes included, and the IRMAA tab’s surcharges") : DOCS.includes("including Roth-conversion taxes and, from v6.31, IRMAA surcharges"))
       && DOCS.includes("The Monte Carlo and What Breaks pay IRMAA; Ask AI asks Claude Opus 4.8 (v6.31)."));
     const MP = join(HERE, "..", "METHODOLOGY.md"), MD = existsSync(MP) ? readFileSync(MP, "utf8") : "";
     T("G-12 METHODOLOGY has the section \"The Monte Carlo pays IRMAA (v6.31)\", naming D-65", /^## The Monte Carlo pays IRMAA \(v6\.31\)$/m.test(MD) && /D-65/.test((MD.split(/^## The Monte Carlo pays IRMAA \(v6\.31\)$/m)[1] || "").split(/^## /m)[0]), MP);

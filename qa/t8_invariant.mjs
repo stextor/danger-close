@@ -174,7 +174,7 @@ T.applyLoadedData({ portfolio: port, expenses: [], incomeFromForm: true });
   // v6.60 (D-39): three of the seven (Engines B and C and the ladder's dividend base) and the funding gate read `taxableBaseAt`, which adds the home-move cash; it calls
   // this helper twice, the Taxes tab's line twice, and Engine A's three plans once each (they carry the cash as `homeMove`, t123 F-3).
   const usesBase = (SRC.match(/taxableBaseAt\(/g) || []).length;
-  ck("taxableInitAll: 1 definition, 7 calls and one mention in a comment, and taxableBaseAt: 1 definition + 4 (v6.60)", usesAll === 9 && usesBase === 5, `found ${usesAll} / ${usesBase}`);
+  ck("taxableInitAll: 1 definition, 7 calls and one mention in a comment, and taxableBaseAt: 1 definition + 5 (v6.60; the fifth is Engine D's dividend base for the marketplace limit, v6.65)", usesAll === 9 && usesBase === 6, `found ${usesAll} / ${usesBase}`);
   // v5.53 (D-10 modelling half) added the eighth call: the Roth ladder's `_divLadder` reads the
   // same taxable base Engine C does, which is the point of the release. This census pin CAUGHT
   // that addition and went red — working as intended. ⚠ t8 takes no version tag; it reads the

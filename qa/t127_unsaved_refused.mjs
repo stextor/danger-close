@@ -13,10 +13,10 @@ import { spawnSync } from "child_process";
 import { dirname, join } from "path";
 import { fileURLToPath } from "url";
 console.error = () => {}; console.warn = () => {};
-const HERE = dirname(fileURLToPath(import.meta.url)), VER = process.argv[2] || "v664", require = createRequire(import.meta.url);
-const KNOWN_VERSIONS = ["v663", "v664"];
+const HERE = dirname(fileURLToPath(import.meta.url)), VER = process.argv[2] || "v665", require = createRequire(import.meta.url);
+const KNOWN_VERSIONS = ["v663", "v664", "v665"];
 if (!KNOWN_VERSIONS.includes(VER)) { console.log(`\n  ✗ FATAL: version tag "${VER}" is not registered in this suite. Registered: ${KNOWN_VERSIONS.join(", ")}`); process.exit(1); }
-const POST = ["v664"].includes(VER);   // an array, so the next registration widens it
+const POST = ["v664", "v665"].includes(VER);   // an array, so the next registration widens it
 const C_PRIOR = "v" + "663";           // the prior build — spelled so the registrar cannot widen it
 const KD = d => `[KNOWN DEFECT 2026-12-26, ${d} — flips at v6.64]`;
 const ON = x => !process.env.T127_SECTIONS || process.env.T127_SECTIONS.split(",").includes(x);   // the negative controls' switch only

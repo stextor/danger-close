@@ -1,5 +1,57 @@
 # Changelog
 
+## v6.65 — the marketplace credit counts on every tab that pays tax, and an income limit (D-93, D-94)
+
+**A modelling change for plans that enter a marketplace premium. Their Monte Carlo, Stress and What Breaks figures can fall.** Release 2 of `docs/SCOPE_ROTH_BY_YEAR.md`: EB-4 (a), EB-5 (a) and EB-6 (a), as Steve decided on 2026-12-25. Built on v6.64 (source `fad9ca81…`). **With no premium entered, nothing moves.**
+
+**What was wrong.**
+- **D-93 (optimistic).** Someone who retires before 65 and buys marketplace insurance loses the whole premium credit in a year their income goes over four times the poverty guideline. Only the Roth comparison charged that. The Monte Carlo, the Stress tab and What Breaks went on paying the after-credit price in years the credit was gone.
+  And the comparison charged only what *converting* loses, so a plan already over the line was charged nothing.
+- **D-94.** Nothing could hold a year under the line. Traditional and Roth money are spent in proportion, which alone puts many households over it.
+- A spouse still at work was counted on the marketplace from the other's retirement.
+
+**What changed.**
+- **A lost credit is charged with the yearly tax** in the Monte Carlo, the Stress tab and What Breaks. The year is compared with the credit the plan would have with no conversions or, if it is over the line even then, with the credit at the limit. The comparison uses the same rule.
+- **My Data has a new switch, *"Keep income under the marketplace line"*, off to begin with**, and a cushion ($2,500 in today's dollars). On, a year over the limit replaces only the pre-tax dollars above it, first with after-tax money, then with Roth. The year spends the same. A year that cannot be held is drawn as usual.
+- **The Roth tab lists your marketplace years:** counted income, the line, the room left, the credit, what is lost, and whether the year is under, held, over, or cannot be held.
+- **My Data shows the model's own credit a month**, to check the expense table's premium row against. That row is read as the price after the credit, and a full price there counts a lost credit twice.
+- **Each spouse counts from their own retirement year.**
+- The Income tab names the credit lost beside the tax. The Withdrawal tab names the years held, and it and Backtest say they charge no tax, IRMAA or lost credit. Ask AI is told the limit. The four version sites read v6.65; the Field Manual's Roth entry and §13 are updated.
+
+**Measured** (BULL-LEANING, 10,000 paths on the same draws, success 30 years from today):
+
+| Household | v6.64 | v6.65 | v6.65, limit on |
+|---|---|---|---|
+| The example | 99.1% | 99.0% | the same |
+| The example, $3,200 premium, no home-move cash | 98.5% | 98.4% | the same: neither year can be held at $70,000 a year |
+| The same couple retiring at 61 and 59, $70,000 a year | 92.0% | 77.4% | 87.2% |
+| Same, nothing converted for six years | 91.9% | 89.8% | 92.0% |
+
+METHODOLOGY gains *The marketplace credit on every tab that pays tax, and the income limit (v6.65)*.
+
+**MC parity:** seven of ten identical. `mc`, `extMC` and `stress` move, by the credit alone.
+
+**Tests.**
+- **`t128_aca_years.mjs` (new, both legs;** the v6.64 leg pins the defects), with its own calculator in `qa/tools/aca_oracle.mjs`. **§B:** EXTINCTION — no premium, every engine is v6.64's to the bit; with one and the limit off, only the schedule moves, upward, by the credit. **§C:** EXTINCTION — every marketplace year on every household: counted income
+  from its own parts, the line, the credit and the loss to the cent, and the comparison and the Monte Carlo earn the same credit on the same income. **§D:** EXTINCTION — no year marked *held* is over the line on any tab, none off the marketplace or already under is touched, and none gives up more than it must; first years by closed form to the cent.
+  **§E** who is counted, **§F** the enhanced-credits scenario, **§G** the pages rendered, **§P** Chromium on the built page (`qa/tools/aca_page.py`), on three phone widths.
+- **Census (OPERATIONS §K1):** `aca_base_over`, *marketplace years over the line with $0 converted*. The example has none, which is why D-93's second half was invisible on it (`t29` B-43, C-d93).
+- **Re-gated for the change, each figure attributed:** `t2` (the three fingerprints), `t8`, `t42` D-4 (and D-4b), `t70`, `t83`, `t91`, `t93`, `t94`, `t100` (What Breaks' $7,981 a year is $8,134; its shock answer $0.70M is $0.65M), `t103`, `t104`, `t117`, `t118`, `t124` B-5 and D-4, `t125` E-2 and E-5, and `domdiff` (Step 6's clause).
+- **Registered.** `v665` by an AST registration, and by hand in `t1`, `t4`, `t33`, `t45`, `t47`, `t48`, `t93` and `t124` to `t127`. `runsuite.sh` lists `t128`; `qa-baseline/dom_entry_v665.jsx` is new, and `qa-baseline/shim.txt` exposes the new functions. `package_check`'s open-scope list loses this scope.
+
+**Counts**, from the full suite run from the packaged copies:
+- **14,033 app checks across 127 app suites, 0 failed, 0 DIED**: 7,608 current-leg, 5,940 prior-leg (v6.64), 236 and 239 in the two attribution runs, MC parity 10/10. It ran in two parts, 210 runs and then the last 39, because the test machine restarted; the files were the same (checked by hash).
+- Tooling: `t21` 64, `domdiff` 33, `sets` 12 + 12. GRAND **14,154**, 0 failed.
+- Against v6.64, the current leg (+63): `t128` new (+59), `t29` +4 (the census row and its household), `t42` +1, `t93` +1 and `t127` −2 (46 to 44: its two comparisons with v6.63 need that build in the folder); every other suite is unchanged. The prior leg (+39): `t127` 9 to 37 (v6.64 is now its prior leg, where the faults are fixed), `t128`'s 7 and `t29` +4; every other suite is unchanged.
+
+**Controls.** `qa/tools/controls_v665_aca.py`, run on a copy of the run folder: **41 of 41 (C0 and 40 planted faults) as expected**, files restored. Two of them edit the built page. The first runs were not clean, and that was their use. The phone check measured the page against a width that grows with the page, so it could not fail; it now uses the phone's own, here and in v6.64's `refused_save.py`. Nothing watched what a held year leaves in an IRA under Other accounts; `t128` D-8 does. One planted fault could not happen, because the app's own style rule already sets the switch's height, and was replaced. Two crashed the suite instead of turning a check red.
+
+**Disclosed.** The limit costs Roth money, spent sooner. One yearly schedule is paid on every path, as the tax is. A year counts from its January. The comparison works out its own income, so its years can differ a little from the table's. Below the poverty guideline the credit is $0 and means *not modelled*.
+
+**Not tested:** Safari, Firefox and a real phone. The browser here is Chromium, with touch simulated.
+
+**Provenance.** Source `bd152d9f9a6cb777c26a0a4c7d41f13c` · built `index.html` `f9ac2e8642023a291a0dcddac3e463f9` (vite 5.4.21, `npm ci`) · `smoke_built` 22 of 22 on the packaged page.
+
 ## v6.64 — unsaved changes, and saves the browser refuses (D-96, D-97, D-98)
 
 **About keeping your changes. No figure or engine changes, and a save that works stores what it did.** Scoped in `docs/SCOPE_D96_D97_SAVES.md`; approved by Steve, 2026-12-26, with FA-1 (a) as recommended. Built on v6.63 (source `d0fb3352…`).

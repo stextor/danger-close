@@ -24,13 +24,13 @@ console.error = () => {}; console.warn = () => {};
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const VER = process.argv[2] || "v654";
-const KNOWN_VERSIONS = ["v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664"];
+const KNOWN_VERSIONS = ["v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665"];
 if (!KNOWN_VERSIONS.includes(VER)) {
   console.log(`\n  ✗ FATAL: version tag "${VER}" is not registered in this suite.`);
   console.log("    Registered: " + KNOWN_VERSIONS.join(", "));
   process.exit(1);
 }
-const POST = ["v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664"].includes(VER);   // an array, so the next registration widens it
+const POST = ["v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665"].includes(VER);   // an array, so the next registration widens it
 const C_PRIOR = "v653";                // §C's prior leg — a constant, so the registrar cannot widen it
 const KD = `[KNOWN DEFECT 2026-12-20, F-38 — flips at v6.54]`;
 const ON = x => !process.env.T117_SECTIONS || process.env.T117_SECTIONS.split(",").includes(x);   // the negative controls' switch only
@@ -39,7 +39,9 @@ const require = createRequire(import.meta.url);
 
 const L_COUPLE = "Benchmark silver premium for the two of you, $/month", L_SINGLE = "Benchmark silver premium $/month";
 const L_SIZE = "People on your tax return (0 = auto)", L_SIZE_OLD = "Household size for FPL (0 = auto)";
-const S_COUPLE = " Enter the two-person figure even if one of you will be on Medicare during the bridge: in a year when only one of you is under 65 (or a survivor is), the model prices half of it. People on your tax return is 2 for a joint return, more with dependents — whether or not one of you is on Medicare.";
+// v6.65: a spouse still at work is not on the marketplace either, and the sentence says so. An array, so the next registration widens it.
+const U665 = ["v665"].includes(VER);
+const S_COUPLE = U665 ? " Enter the two-person figure even if one of you will be on Medicare during the bridge: in a year when only one of you is on the marketplace (the other is on Medicare or still at work, or has died), the model prices half of it. People on your tax return is 2 for a joint return, more with dependents — whether or not one of you is on Medicare." : " Enter the two-person figure even if one of you will be on Medicare during the bridge: in a year when only one of you is under 65 (or a survivor is), the model prices half of it. People on your tax return is 2 for a joint return, more with dependents — whether or not one of you is on Medicare.";
 const NOTICE = "⚠ A married couple can generally claim the premium tax credit only on a joint return, which counts 2 people (more with dependents). 1 prices the poverty line for one person.";
 const FM1 = " — for a couple, the two-person figure, even if one of you will be on Medicare during the bridge — and the people on your tax return (2 for a joint return, more with dependents).";
 const FM1_OLD = ".";
@@ -91,7 +93,7 @@ if (!ON("A")) SKIP("A"); else {
     T(`A-5 EXTINCTION (F-38): no string of the source, the Field Manual included, says ${GONE.map(String).join(", ")} (${hits.map(([r, k]) => `${r} ×${k}`).join("; ") || "none"})`,
       hits.length === 0 && DOCS.length > 100000);
     T("A-6 the Field Manual's Roth section asks a couple for the two-person figure and the people on the return, and says half the two-person premium is assumed",
-      DOCS.includes("under My Data → ACA BRIDGE" + FM1) && DOCS.includes("In years where one spouse has reached Medicare, " + FM2));
+      DOCS.includes("under My Data → ACA BRIDGE" + FM1) && DOCS.includes("In years where one spouse has reached Medicare, " + (U665 ? "or is still at work (from v6.65; each spouse counts from their own retirement), " : "") + FM2));
   } else {
     T(`A-1 ${KD}: the premium's label is "${L_SINGLE}" on every plan, the size's "${L_SIZE_OLD}"`, labelSrc.some(s => s.includes(`>${L_SINGLE}<`)) && labelSrc.some(s => s.includes(L_SIZE_OLD)));
     T(`A-2 ${KD}: the help text suggests "a blended figure"; no notice`, lits.some(t => /enter a blended figure if that misstates yours/.test(t)) && !lits.some(t => t.trim() === NOTICE));

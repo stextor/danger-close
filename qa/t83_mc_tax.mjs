@@ -29,20 +29,20 @@ console.error = () => {}; console.warn = () => {};
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const VER = process.argv[2] || "v620";
-const KNOWN_VERSIONS = ["v619", "v620", "v621", "v622", "v623", "v624", "v625", "v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664"];
+const KNOWN_VERSIONS = ["v619", "v620", "v621", "v622", "v623", "v624", "v625", "v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665"];
 if (!KNOWN_VERSIONS.includes(VER)) {
   console.log(`\n  ✗ FATAL: version tag "${VER}" is not registered in this suite.`);
   console.log("    Registered: " + KNOWN_VERSIONS.join(", "));
   process.exit(1);
 }
-const POST = ["v620", "v621", "v622", "v623", "v624", "v625", "v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664"].includes(VER);   // an array, so the next registration widens it
-const POST_D49 = ["v623", "v624", "v625", "v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664"].includes(VER);   // v6.23 (D-49): the Field Manual's Monte Carlo sentence on the built-in work (I-8). An array, so the registrar widens it
+const POST = ["v620", "v621", "v622", "v623", "v624", "v625", "v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665"].includes(VER);   // an array, so the next registration widens it
+const POST_D49 = ["v623", "v624", "v625", "v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665"].includes(VER);   // v6.23 (D-49): the Field Manual's Monte Carlo sentence on the built-in work (I-8). An array, so the registrar widens it
 // The differential's pair — constants, NOT `VER === "v620"`, so the registrar cannot widen them (t76 records why).
 const D_PRIOR = "v619", D_CUR = "v620";
 const require = createRequire(import.meta.url);
 const M = await import(pathToFileURL(join(HERE, `app_${VER}.mjs`)).href);
 const g = M.__g, E = M.__engines;
-if (["v660", "v661", "v662", "v663", "v664"].includes(VER)) g.PORTFOLIO().homeMoveCash = 0;   // v6.60 (D-39): the example's $130,000 of home-move cash now reaches these tabs; this suite's subject is not that cash, so it runs without it and every v6.59 pin must hold as it stood. t123 holds the cash. An array, so the next registration widens it
+if (["v660", "v661", "v662", "v663", "v664", "v665"].includes(VER)) g.PORTFOLIO().homeMoveCash = 0;   // v6.60 (D-39): the example's $130,000 of home-move cash now reaches these tabs; this suite's subject is not that cash, so it runs without it and every v6.59 pin must hold as it stood. t123 holds the cash. An array, so the next registration widens it
 const SRC = readFileSync(join(HERE, "..", `${VER}.jsx`), "utf8");
 const { Parser } = require("acorn"); const jsx = require("acorn-jsx"); const walk = require("acorn-walk");
 const JP = Parser.extend(jsx());
@@ -64,14 +64,15 @@ const KD = "[KNOWN DEFECT 2026-10-18, D-40/D-44/D-45 — flips at v6.20]";
 // own-year tax ÷ (1+i)^(yr − as-of)), which each path then grows with its own inflation; through v6.29 it took `totalTax`, whose units were
 // mixed. A-1 asserts the restatement against the row's own-year tax and the active preset's inflation (read from the SCENARIOS table), and
 // the B hand chain is the same arithmetic on the restated 2029 row. An array, so the registrar widens it.
-const U630 = ["v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664"].includes(VER);
+const U630 = ["v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665"].includes(VER);
 // v6.31 (D-51; docs/SCOPE_D51_AI6_V631.md): the schedule adds the IRMAA tab's surcharges in their premium years. A-1 compares the Taxes tab's
 // rows with the schedule's TAX part (`taxByYr`) — t94 §A holds the total and the surcharge part — and the copy checks read the new sentences.
 // An array, so the registrar widens it.
-const U631 = ["v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664"].includes(VER);
-const U662 = ["v662", "v663", "v664"].includes(VER);   // v6.62 (D-92): "your Roth conversion amounts", not the slider; an array, so the next registration widens it
-const U636 = ["v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664"].includes(VER);   // v6.36 (D-66): What Breaks reads the Monte Carlo's schedule (t100 holds the new copy); an array, so the registrar widens it
-const U635 = ["v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664"].includes(VER);   // v6.35 (D-65): the first two years' premiums are charged when My Data states the working years — the blank-field wording says so; an array, so the registrar widens it
+const U631 = ["v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665"].includes(VER);
+const U665 = ["v665"].includes(VER);   // v6.65 (D-93): the schedule also charges the marketplace credit a year's income loses (`acaByYr`, held by t128); an array, so the next registration widens it
+const U662 = ["v662", "v663", "v664", "v665"].includes(VER);   // v6.62 (D-92): "your Roth conversion amounts", not the slider; an array, so the next registration widens it
+const U636 = ["v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665"].includes(VER);   // v6.36 (D-66): What Breaks reads the Monte Carlo's schedule (t100 holds the new copy); an array, so the registrar widens it
+const U635 = ["v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665"].includes(VER);   // v6.35 (D-65): the first two years' premiums are charged when My Data states the working years — the blank-field wording says so; an array, so the registrar widens it
 console.log(`t83 — THE MONTE CARLO PAYS THE TAXES TAB'S TAX (${VER})\n`);
 
 // BEFORE anything applies a preset: what SCENARIOS holds when the module loads (the schedule's default preset must match it, §A)
@@ -143,7 +144,7 @@ if (POST) {
       const part = U631 ? sc.taxByYr : sc.byYr;   // v6.31: the tax part; the total adds IRMAA (t94)
       // v6.31 (review): and the total charged is the tax plus the surcharge part, every year, with the tail the last year's total
       const ok = rows.length > 0 && Object.keys(sc.byYr).length === rows.length && rows.every(r => part[r.yr] === want(r))
-        && (!U631 || (rows.every(r => sc.byYr[r.yr] === want(r) + ((sc.irmaaByYr || {})[r.yr] || 0)) && sc.last === sc.byYr[sc.lastYr]))
+        && (!U631 || (rows.every(r => sc.byYr[r.yr] === want(r) + ((sc.irmaaByYr || {})[r.yr] || 0) + (U665 ? sc.acaByYr[r.yr] || 0 : 0)) && sc.last === sc.byYr[sc.lastYr]))
         && (!U630 || rows.every(r => Math.abs(r.totalTaxToday - r.totalTax / Math.pow(1 + _i, r.yr - _asOf)) <= 1e-6 * Math.max(1, r.totalTax)))
         && sc.firstYr === rows[0].yr && sc.lastYr === rows[rows.length - 1].yr && (U631 ? part[sc.lastYr] : sc.last) === want(rows[rows.length - 1]);
       n++; if (!ok) bad.push(`${name}/${pr}/${ra}/${qcd}`);
@@ -195,9 +196,14 @@ if (POST) {
     // is the v6.20 hand arithmetic on that figure: 1.00685 per quarter, twelve quarters to 2029 Q1, 1.01125 growth. The v6.29 figures were
     // $20,506.62 / $5,626.91 / $11,355.67 (Engine B's row then mixed units).
     const rowB = E.computeTaxPlan({ retireYear: RY, rothAmount: 70000, qcdAnnual: 0, taxYield: 2.0, ...g.withdrawalPlanSeries({ retireYear: RY, rothAmount: 70000, scenarioPreset: "base" }) }).rows.find(r => r.yr === 2029);
-    const r29 = rowB.totalTax / Math.pow(1.0274, 2029 - t.asOfYear), d12 = r29 / 4 * Math.pow(1.00685, 12) * 1.01125, d13 = (d12 + r29 / 4 * Math.pow(1.00685, 13)) * 1.01125;
-    T(`B-3 HAND PIN: the example's 2029 row is Engine B's 2029 tax ($${rowB.totalTax.toFixed(2)}) ÷ 1.0274³ = $${r29.toFixed(2)} (BASE, $70K slider), and BASE's expected inflation is 2.74%`,
-      Math.abs(S.byYr[2029] - r29) < 0.005 && Math.abs(r29 - (H27_83 ? 20345.36 : 20464.80)) < 0.005 && Math.abs(ei - 0.0274) < 1e-12, `${S.byYr[2029]} / ${ei}`);
+    // v6.65 (D-93): 2029 also loses its marketplace credit, and the path pays that by the same quarters. By hand: without the home-move cash the plan is over
+    // the line with nothing converted, so it is compared with the credit at the limit. One of the two is still under 65, so the benchmark is half of
+    // $1,600 × 12 grown at 2.74% + 2 points for three years: 9,600 × 1.0474³ = 11,030.85. The line is 4 × $21,640 (2026's guideline for two) grown two years to
+    // 2028's: 91,368.47; the limit is that less $2,500 × 1.0274³ = 88,657.29. Credit 11,030.85 − 10.22% × 88,657.29 = 1,970.07; ÷ 1.0274³ = $1,816.62.
+    const c29 = U665 ? (9600 * Math.pow(1.0474, 3) - .1022 * (4 * 21640 * Math.pow(1.0274, 2) - 2500 * Math.pow(1.0274, 3))) / Math.pow(1.0274, 3) : 0;
+    const r29 = rowB.totalTax / Math.pow(1.0274, 2029 - t.asOfYear) + c29, d12 = r29 / 4 * Math.pow(1.00685, 12) * 1.01125, d13 = (d12 + r29 / 4 * Math.pow(1.00685, 13)) * 1.01125;
+    T(`B-3 HAND PIN: the example's 2029 row is Engine B's 2029 tax ($${rowB.totalTax.toFixed(2)}) ÷ 1.0274³${U665 ? " + the $1,816.62 of marketplace credit it loses" : ""} = $${r29.toFixed(2)} (BASE, $70K slider), and BASE's expected inflation is 2.74%`,
+      Math.abs(S.byYr[2029] - r29) < 0.005 && (!U665 || Math.abs(c29 - 1816.62) < 0.005) && Math.abs(r29 - c29 - (H27_83 ? 20345.36 : 20464.80)) < 0.005 && Math.abs(ei - 0.0274) < 1e-12, `${S.byYr[2029]} / ${ei}`);
     T(`B-4 HAND PIN: after 2029 Q1 the planned path is $${d12.toFixed(2)} lower — $${r29.toFixed(2)} / 4 × 1.00685^12 × 1.01125`,
       Math.abs(HAND.d12 - d12) < 0.005, HAND.d12.toFixed(4));
     T(`B-5 HAND PIN: after 2029 Q2, $${d13.toFixed(2)} lower — ($${d12.toFixed(2)} + $${r29.toFixed(2)} / 4 × 1.00685^13) × 1.01125`,
@@ -324,7 +330,7 @@ const callsIn = (node, name) => { let c = 0; walk.simple(node, { CallExpression(
     T(`E-4 every one of the ${subs.length} subtractions from planned, _planned or portfolio in the two engines is a named outflow`, unknown.length === 0 && subs.length > 0,
       unknown.map(s => `${s.fn} L${s.line}: ${s.rhs}`).join(" | "));
     // v6.21 (D-42): the fixed car is gone — a car is a one-time row, charged as "the one-time rows". An array, so the registrar widens it.
-    const CAR_N = ["v621", "v622", "v623", "v624", "v625", "v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664"].includes(VER) ? 0 : 1;
+    const CAR_N = ["v621", "v622", "v623", "v624", "v625", "v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665"].includes(VER) ? 0 : 1;
     T(`E-5 …in the counts the scope names: draw 4, tax 4, one-time 4, mortgage 2, LTC shock 2, care 2, car ${CAR_N}${CAR_N ? "" : " (v6.21: a car is an expense row)"}`,
       count("the spending draw") === 4 && count("the tax") === 4 && count("the one-time rows") === 4 && count("the mortgage payment") === 2
       && count("the LTC shock") === 2 && count("the sustained-care term") === 2 && count("the car") === CAR_N, KINDS.map(([k]) => `${k} ${count(k)}`).join(", "));
@@ -545,7 +551,7 @@ console.log("  J — METHODOLOGY says what changed");
 console.log("  I — rendered: the Income card, the slider, the Monte Carlo tab, Backtest, What Breaks, the Field Manual");
 {
   require(`./dom_${VER}.cjs`);
-  if (["v660", "v661", "v662", "v663", "v664"].includes(VER)) window.__g.PORTFOLIO().homeMoveCash = 0;
+  if (["v660", "v661", "v662", "v663", "v664", "v665"].includes(VER)) window.__g.PORTFOLIO().homeMoveCash = 0;
   const React = require("react");
   const body = () => window.document.body;
   let root, act, DangerClose, el;
@@ -567,7 +573,8 @@ console.log("  I — rendered: the Income card, the slider, the Monte Carlo tab,
   let inc = await tab("income");
   if (POST) {
     const ready = await waitFor(() => cardEl() && /^\$[\d,]+\/yr$/.test(cardEl().textContent.trim()));
-    const want = r => `$${Math.round(DG.mcIncomeTaxSchedule(RY, { rothAmount: r, qcdAnnual: 0, taxYield: 2, scenarioPreset: "bull" }).byYr[RY]).toLocaleString()}/yr`;
+    // v6.65: the card is the income tax alone; what the credit costs is on its own line under it (t128 P)
+    const want = r => `$${Math.round(DG.mcIncomeTaxSchedule(RY, { rothAmount: r, qcdAnnual: 0, taxYield: 2, scenarioPreset: "bull" })[U665 ? "taxByYr" : "byYr"][RY]).toLocaleString()}/yr`;
     T("I-0 SETUP: the Income tab's card fills in (the 6-year runs finished)", ready, cardLine());
     T("I-1 the card is the schedule's first year at the opening $70K slider under BULL (the preset a first visit opens on), in today's dollars",
       cardEl() && cardEl().textContent.trim() === want(70000) && /Income tax the Monte Carlo pays/i.test(cardLine())
@@ -586,23 +593,24 @@ console.log("  I — rendered: the Income card, the slider, the Monte Carlo tab,
     T("I-4 moving the slider to $150K moves the card to the schedule at $150K, and its line says so", moved && (U662 ? /at your Roth conversion amounts \(\$150K\/yr\)/ : /at the \$150K conversion slider/).test(cardLine()), `${cardLine()} vs ${want(150000)}`);
     const mc = await tab("monte carlo"); const sp = body().querySelector("[data-dc-mc-tax]");
     T("I-5 the Monte Carlo tab says every run pays the Taxes tab's tax at the current slider ($150K), grown with inflation, and one-time expenses in the quarter they fall",
-      !!sp && (U662 ? /Every run pays, in each year of retirement, the income tax the Taxes tab computes at your Roth conversion amounts \(\$150K\/yr\), QCD and dividend-yield settings, and the IRMAA tab's Medicare surcharges in the years Medicare bills them/ : U631 ? /Every run pays, in each year of retirement, the income tax the Taxes tab computes at the current conversion slider \(\$150K\), QCD and dividend-yield settings, and the IRMAA tab's Medicare surcharges in the years Medicare bills them \(the first two years' premiums, which working-year income sets, are not charged( unless you enter it on My Data)?\), grown with that run's inflation; one-time expenses are charged in the quarter they fall, grown the same way\. Before v6\.20 the simulation charged a flat \$4,000 a quarter during the conversion ladder and no income tax after it; before v6\.31 it charged no IRMAA\./
-        : /Every run pays, in each year of retirement, the income tax the Taxes tab computes at the current conversion slider \(\$150K\), QCD and dividend-yield settings, grown with that run's inflation; one-time expenses are charged in the quarter they fall, grown the same way\. Before v6\.20 the simulation charged a flat \$4,000 a quarter during the conversion ladder and no income tax after it\./).test(sp.textContent.replace(/\s+/g, " ")) && /are not charged unless you enter it on My Data\)/.test(sp.textContent) === U635, sp ? sp.textContent : "no span");
+      !!sp && (U662 ? /Every run pays, in each year of retirement, the income tax the Taxes tab computes at your Roth conversion amounts \(\$150K\/yr\), QCD and dividend-yield settings, (any marketplace premium credit that year's income loses \(the Roth tab lists the years\), )?and the IRMAA tab's Medicare surcharges in the years Medicare bills them/ : U631 ? /Every run pays, in each year of retirement, the income tax the Taxes tab computes at the current conversion slider \(\$150K\), QCD and dividend-yield settings, and the IRMAA tab's Medicare surcharges in the years Medicare bills them \(the first two years' premiums, which working-year income sets, are not charged( unless you enter it on My Data)?\), grown with that run's inflation; one-time expenses are charged in the quarter they fall, grown the same way\. Before v6\.20 the simulation charged a flat \$4,000 a quarter during the conversion ladder and no income tax after it; before v6\.31 it charged no IRMAA\./
+        : /Every run pays, in each year of retirement, the income tax the Taxes tab computes at the current conversion slider \(\$150K\), QCD and dividend-yield settings, grown with that run's inflation; one-time expenses are charged in the quarter they fall, grown the same way\. Before v6\.20 the simulation charged a flat \$4,000 a quarter during the conversion ladder and no income tax after it\./).test(sp.textContent.replace(/\s+/g, " ")) && /are not charged unless you enter it on My Data\)/.test(sp.textContent) === U635 && /any marketplace premium credit that year's income loses/.test(sp.textContent) === U665, sp ? sp.textContent : "no span");
   } else {
     T(`I-1 ${KD} the Income card says "Roth conversion tax drag · ~$16K/yr · $4K/quarter modeled in MC sim"`, /Roth conversion tax drag/i.test(inc) && /~\$16K\/yr/.test(inc) && /\$4K\/quarter modeled in MC sim/.test(inc));
   }
   const bt = await tab("backtest");
   if (POST) T("I-6 Backtest: the MC charges the Taxes tab's income tax, and both spend one-time expenses — the March/June/September/December sentence and \"tax drag\" are gone",
     // v6.29 (F-25, 1071): the comparison names the Monte Carlo tab's 30-year runs (not "the MC headline") and the header's 6-year run
-    (U631 ? /they also charge long-term care, the Taxes tab's income tax and the IRMAA tab's surcharges, which this backtest omits\. The header's success rate is a different run again: the 6-year simulation, ending above \$800K\. \(Both spend your one-time expenses: this backtest from v6\.18, the MC in the quarter each one falls from v6\.20\.\)/
+    (U665 ? /they also charge long-term care, the Taxes tab's income tax, the IRMAA tab's surcharges and any marketplace credit lost, which this backtest omits\. The header's success rate is a different run again: the 6-year simulation, ending above \$800K\. \(Both spend your one-time expenses: this backtest from v6\.18, the MC in the quarter each one falls from v6\.20\.\)/
+    : U631 ? /they also charge long-term care, the Taxes tab's income tax and the IRMAA tab's surcharges, which this backtest omits\. The header's success rate is a different run again: the 6-year simulation, ending above \$800K\. \(Both spend your one-time expenses: this backtest from v6\.18, the MC in the quarter each one falls from v6\.20\.\)/
     : ["v629", "v630"].includes(VER) ? /they also charge long-term care and the Taxes tab's income tax, which this backtest omits\. The header's success rate is a different run again: the 6-year simulation, ending above \$800K\. \(Both spend your one-time expenses: this backtest from v6\.18, the MC in the quarter each one falls from v6\.20\.\)/
                             : /the MC also charges LTC shocks and the Taxes tab's income tax, which this backtest deliberately omits\. \(Both spend your one-time expenses: this backtest from v6\.18, the MC in the quarter each one falls from v6\.20\.\)/).test(bt)
     && !/the MC charges one only when it is dated in March/.test(bt) && !/Roth-conversion tax drag/.test(bt));
   else T(`I-6 ${KD} Backtest says the MC charges a one-time expense only when dated in March, June, September or December`, /the MC charges one only when it is dated in March, June, September or December/.test(bt));
   const wb = await tab("what breaks");
   if (U636) T("I-7 What Breaks names where its tax comes from — the Monte Carlo's: the Taxes tab's income tax and the IRMAA tab's surcharges (v6.36, D-66) — and no longer says it does not model taxes",
-    /the average of what the Monte Carlo pays at your current settings: the Taxes tab's income tax, Roth-conversion taxes included, and the IRMAA tab's surcharges/.test(wb)
-    && !/It does not model taxes/.test(wb) && !/Roth tab's strategy engine/.test(wb) && /Its taxes are the Monte Carlo's — the Taxes tab's tax and the IRMAA tab's surcharges — averaged over the plan's years/.test(wb));
+    (U665 ? /the average of what the Monte Carlo pays at your current settings: the Taxes tab's income tax, Roth-conversion taxes included, any marketplace credit lost \(from v6\.65\), and the IRMAA tab's surcharges/ : /the average of what the Monte Carlo pays at your current settings: the Taxes tab's income tax, Roth-conversion taxes included, and the IRMAA tab's surcharges/).test(wb)
+    && !/It does not model taxes/.test(wb) && !/Roth tab's strategy engine/.test(wb) && (U665 ? /Its taxes are the Monte Carlo's — the Taxes tab's tax, the IRMAA tab's surcharges and any marketplace credit lost — averaged over the plan's years/ : /Its taxes are the Monte Carlo's — the Taxes tab's tax and the IRMAA tab's surcharges — averaged over the plan's years/).test(wb));
   else if (POST) T(`I-7 What Breaks names the engine its tax comes from (the Roth tab's strategy engine), no longer says it does not model taxes, and says what the Monte Carlo pays${U631 ? " (from v6.31 IRMAA too, in both)" : " (not IRMAA)"}`,
     /average from the Roth tab's strategy engine, incl\. Roth-conversion taxes/.test(wb) && !/average from the Taxes engine/.test(wb) && !/It does not model taxes/.test(wb)
     && /Its taxes are a yearly average from the Roth tab's strategy engine/.test(wb)
@@ -618,7 +626,7 @@ console.log("  I — rendered: the Income card, the slider, the Monte Carlo tab,
       /Its income tax \(v6\.20\)\. Every run pays, in each year of retirement, the income tax the Taxes tab computes for that year/.test(FM)
       && (U630 ? /hands the simulation the same tax restated in today’s dollars, which it grows with each run’s own inflation/ : /grows them with each run’s own inflation/).test(FM) && /The same yearly schedule is paid on every run/.test(FM)
       // v6.31 (D-51): IRMAA leaves the omissions — the run pays it from the second year after retirement (t94 G-10 holds the new sentence)
-      && (U631 ? (["v660", "v661", "v662", "v663", "v664"].includes(VER) ? /Not in it: the Social Security cut toggle \(the tax is computed on the full scheduled benefit\)\./ : /Not in it: the Social Security cut toggle \(the tax is computed on the full scheduled benefit\) and the cash from a home move\./).test(FM) && /From v6\.31 each run also pays the IRMAA tab’s Medicare surcharges/.test(FM)
+      && (U631 ? (["v660", "v661", "v662", "v663", "v664", "v665"].includes(VER) ? /Not in it: the Social Security cut toggle \(the tax is computed on the full scheduled benefit\)\./ : /Not in it: the Social Security cut toggle \(the tax is computed on the full scheduled benefit\) and the cash from a home move\./).test(FM) && /From v6\.31 each run also pays the IRMAA tab’s Medicare surcharges/.test(FM)
         : /Not in it: IRMAA \(a Medicare premium, on its own tab\), the Social Security cut toggle/.test(FM))
       // v6.23 (D-49): the built-in wages are the example's alone, and the sentence says so (t86 G-3); through v6.22 it named every plan with no streams
       && (POST_D49 ? /For the example household, whose spouse B works part-time in its retirement year and the two after, the Taxes tab taxes those wages and the simulation does not credit them as income/.test(FM)
@@ -629,7 +637,7 @@ console.log("  I — rendered: the Income card, the slider, the Monte Carlo tab,
     T(`I-10 Field Manual, What Breaks: the estimate's engine named, and IRMAA stated as it is${U631 ? " — in the estimate and the Monte Carlo (v6.31)" : " — in neither"}`,
       (U636 ? /an annual average of the tax the Monte Carlo pays — the Taxes tab’s income tax/.test(FM) && !/an annual average from the Roth tab’s strategy engine/.test(FM)
             : /an annual average from the Roth tab’s strategy engine/.test(FM)) && !/an annual average from the Taxes engine/.test(FM)
-      && (U631 ? /the Monte Carlo tab covers market sequence\./.test(FM) && !/though not IRMAA/.test(FM) && (U636 ? /Roth-conversion taxes included, and the IRMAA tab’s surcharges/ : /including Roth-conversion taxes and, from v6\.31, IRMAA surcharges/).test(FM)
+      && (U631 ? /the Monte Carlo tab covers market sequence\./.test(FM) && !/though not IRMAA/.test(FM) && (U665 ? /Roth-conversion taxes included, any marketplace credit lost \(from v6\.65\), and the IRMAA tab’s surcharges/ : U636 ? /Roth-conversion taxes included, and the IRMAA tab’s surcharges/ : /including Roth-conversion taxes and, from v6\.31, IRMAA surcharges/).test(FM)
         : /the Monte Carlo tab covers market sequence, though not IRMAA\./.test(FM)));
   } else T(`I-8 ${KD} the Field Manual says the Monte Carlo charges a one-time row only when it is dated in a quarter's last month, in today's dollars`, /so it charges a one-time row only when the row is dated in one of those months/.test(FM));
   try { await act(async () => { root.unmount(); }); } catch (e) {}

@@ -24,13 +24,13 @@ import { fileURLToPath, pathToFileURL } from "url";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const VER = process.argv[2] || "v655";
-const KNOWN_VERSIONS = ["v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664"];
+const KNOWN_VERSIONS = ["v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665"];
 if (!KNOWN_VERSIONS.includes(VER)) {
   console.log(`\n  ✗ FATAL: version tag "${VER}" is not registered in this suite.`);
   console.log("    Registered: " + KNOWN_VERSIONS.join(", "));
   process.exit(1);
 }
-const POST = ["v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664"].includes(VER);   // an array, so the next registration widens it
+const POST = ["v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665"].includes(VER);   // an array, so the next registration widens it
 const C_PRIOR = "v654";                // §C's prior leg — a constant, so the registrar cannot widen it
 const KD = `[KNOWN DEFECT 2026-12-21, D-83 — flips at v6.55]`;
 const ON = x => !process.env.T118_SECTIONS || process.env.T118_SECTIONS.split(",").includes(x);   // the negative controls' switch only
@@ -67,17 +67,21 @@ if (!ON("A")) SKIP("A"); else {
   const aliases = new Set(["acaSize", ...(rr ? all(rr, n => n.type === "VariableDeclarator" && n.init && n.init.type === "Identifier" && n.init.name === "acaSize").map(n => n.id.name) : [])]);
   const bare = calls.filter(c => { const a = c.arguments[SIZE_ARG[c.callee.name]]; return a && a.type === "Identifier" && aliases.has(a.name); }).map(c => `L${c.loc.start.line}: ${SRCOF(c).slice(0, 70)}`);
   const viaHelper = calls.filter(c => { const a = c.arguments[SIZE_ARG[c.callee.name]]; return a && a.type === "CallExpression" && a.callee.name === "acaFamilyAt" && a.arguments.length === 1 && a.arguments[0].name === "yr"; });
+  // v6.65 (D-93): the comparison reads the marketplace context every engine reads (`acaContext`), so the rule and the entered size live there, once, under the
+  // names `familyAt` and `size0`; here `acaFamilyAt` is that rule by another name. An array, so the next registration widens it.
+  const U665 = ["v665"].includes(VER), cx = U665 ? topDecl("acaContext") : null, ruleOf = cx ? all(cx, n => n.type === "VariableDeclarator" && n.id.name === "familyAt") : [];
   const helper = rr ? all(rr, n => n.type === "VariableDeclarator" && n.id.name === "acaFamilyAt") : [];
   if (POST) {
     T(`A-1 the helper: \`acaFamilyAt = yr => (!P.single && yr > P.deathYr1) ? Math.max(1, acaSize - 1) : acaSize\` (DH-1, DH-2 (a))`,
-      helper.length === 1 && SRCOF(helper[0].init).replace(/\s+/g, "") === "yr=>(!P.single&&yr>P.deathYr1)?Math.max(1,acaSize-1):acaSize");
+      U665 ? helper.length === 1 && SRCOF(helper[0].init) === "acaCx.familyAt" && ruleOf.length === 1 && SRCOF(ruleOf[0].init).replace(/\s+/g, "") === "yr=>(!q.single&&yr>q.deathYr1)?Math.max(1,size0-1):size0"
+        : helper.length === 1 && SRCOF(helper[0].init).replace(/\s+/g, "") === "yr=>(!P.single&&yr>P.deathYr1)?Math.max(1,acaSize-1):acaSize");
     T(`A-2 EXTINCTION (D-83): no ACA call in runRothStrategies passes the entered size itself, by name or alias (${bare.join(" ; ") || "none"})`, bare.length === 0 && calls.length === 6);
     T(`A-3 all six ACA calls read the size through the helper at the year (${viaHelper.length} of ${calls.length})`, viaHelper.length === 6 && viaHelper.length === calls.length);
     const refs = all(rr, n => n.type === "Identifier" && n.name === "acaSize").length
       - all(rr, n => n.type === "MemberExpression" && !n.computed && n.property.name === "acaSize").length;   // \`P.acaSize\` is the input, not the variable
     const fnRefs = all(rr, n => n.type === "Identifier" && ACA_FNS.includes(n.name)).length;
     T(`A-5 the entered size is named only where it is declared and inside the helper (${refs} mentions), and every mention of an ACA function in runRothStrategies is a direct call (${fnRefs} mentions, ${calls.length} calls) — no alias, \`.call\` or inline poverty-line arithmetic that A-2 could not see (the build review)`,
-      refs === 3 && fnRefs === calls.length);
+      refs === (U665 ? 0 : 3) && fnRefs === calls.length && (!U665 || all(cx, n => n.type === "Identifier" && n.name === "size0").length === 3));
     T("A-4 the engine's comment says the family size follows the filing status, not the death", rr && /The ACA family size follows the filing status instead: joint for the death year, the survivor's\s*\/\/\s*own return from the next \(`acaFamilyAt`, v6\.55, D-83\)/.test(SRCOF(rr)) && !/the spousal rollover, and ACA household size\./.test(SRCOF(rr)));
   } else {
     T(`A-1 ${KD}: no helper; all six ACA calls pass the entered size (${bare.length})`, helper.length === 0 && bare.length === 6);

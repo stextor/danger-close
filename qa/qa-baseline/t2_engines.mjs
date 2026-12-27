@@ -144,6 +144,11 @@ if (MODE === "compare") {
     // exactly these three (the 6-year engine's p10 $1,320,736 → $1,332,114). Engine A's four fingerprints are hand-built Ps with no `homeMove`,
     // so they must not, nor `ssTable`, `stateTax` or `inflation`.
     "v659→v660": ["mc", "extMC", "stress"],
+    // v6.65 (D-93 — docs/SCOPE_ROTH_BY_YEAR.md Release 2, EB-4 (a)): the Monte Carlo's schedule charges the marketplace credit a year's income loses.
+    // The example loses it in 2029 and 2030, so both Monte Carlo engines move: `mc`, `extMC` and `stress` MUST. MEASURED at the build: exactly these
+    // three (the 6-year engine's p10 $1,332,114 → $1,326,521); with the credit's part taken off the schedule all three are v6.64's (t128 B). Engine
+    // A's four fingerprints must not: the only one with a premium (`rothAca`) is under the line with nothing converted, so its rule is the old one.
+    "v664→v665": ["mc", "extMC", "stress"],
   };
   const expectDiff = new Set(INTENDED_DIFFS[`${PRIOR}→${CUR}`] || []);
   for (const key of Object.keys(a)) {

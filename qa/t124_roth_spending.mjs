@@ -13,10 +13,10 @@ import { spawnSync } from "child_process";
 import { dirname, join } from "path";
 import { fileURLToPath } from "url";
 console.error = () => {}; console.warn = () => {};
-const HERE = dirname(fileURLToPath(import.meta.url)), VER = process.argv[2] || "v664", require = createRequire(import.meta.url);
-const KNOWN_VERSIONS = ["v660", "v661", "v662", "v663", "v664"];
+const HERE = dirname(fileURLToPath(import.meta.url)), VER = process.argv[2] || "v665", require = createRequire(import.meta.url);
+const KNOWN_VERSIONS = ["v660", "v661", "v662", "v663", "v664", "v665"];
 if (!KNOWN_VERSIONS.includes(VER)) { console.log(`\n  ✗ FATAL: version tag "${VER}" is not registered in this suite. Registered: ${KNOWN_VERSIONS.join(", ")}`); process.exit(1); }
-const POST = ["v661", "v662", "v663", "v664"].includes(VER);   // an array, so the next registration widens it
+const POST = ["v661", "v662", "v663", "v664", "v665"].includes(VER);   // an array, so the next registration widens it
 const C_PRIOR = "v" + "660";           // the prior leg — spelled so the registrar cannot widen it
 const KD = id => `[KNOWN DEFECT 2026-12-25, ${id} — flips at v6.61]`;
 const DUMP = process.argv[3] === "--dump" ? process.argv[4] : null;
@@ -119,7 +119,8 @@ if (ON("B") && POST) {
   T(`B-3 STAY UNDER IRMAA stays under its target with spending in (${nI} conversion years)`, badI.length === 0 && nI > 300, badI.slice(0, 5).join(" | "));
   load(P0); const r = g.runRothStrategies(planP()), k = v => Math.round(v / 1000);
   T("B-4 the example at $70,000, as measured: estates $1,343K none, $1,400K fill 12%, $1,307K fill 22%, $1,202K fill 24%, $1,337K under IRMAA, $1,385K your slider, $1,215K ACA cliff", J(r.map(x => k(x.estateToday))) === J([1343, 1400, 1307, 1202, 1337, 1385, 1215]), J(r.map(x => [x.key, k(x.estateToday)])));
-  const tab = Object.values(g.mcIncomeTaxSchedule(planP().retireYr, { rothAmount: 70000, qcdAnnual: 0, taxYield: 2, scenarioPreset: "bull" }).byYr).reduce((a, b) => a + b, 0), cur = r.find(x => x.key === "current");
+  const _s = g.mcIncomeTaxSchedule(planP().retireYr, { rothAmount: 70000, qcdAnnual: 0, taxYield: 2, scenarioPreset: "bull" }), sumOf = o => Object.values(o || {}).reduce((a, b) => a + b, 0);   // v6.65: the schedule also carries the marketplace credit lost, which is neither
+  const tab = sumOf(_s.byYr) - sumOf(_s.acaByYr), cur = r.find(x => x.key === "current");
   T("B-5 …and its lifetime tax and IRMAA are within 3% of the Taxes and IRMAA tabs' (22% above through v6.60)", Math.abs((cur.totTaxToday + cur.totIrmaaToday) / tab - 1) < .03, String((cur.totTaxToday + cur.totIrmaaToday) / tab));
 }
 
@@ -143,7 +144,10 @@ if (ON("D") && POST) {
   T("D-2 two that run out rank by what is left unpaid, least first, whatever the year or the score", o(O(2040, 10), O(2050, 20, 9)) < 0 && o(O(2050, 20), O(2040, 10)) > 0);
   T("D-3 two that last rank by the goal, and a tie keeps the listed order", o(L(2), L(1)) === -1 && o(L(2), L(1), (x, y) => x < y) === 1 && o(L(3), L(3)) === 0);
   const x = clone(X0); for (const e of x) if (e.freq !== "once") e.amount *= 1.5; load(P0, "bull", x); const r = byEstate(g.runRothStrategies(planP(), GRID)), outs = r.filter(q => q.outYr !== null), firstOut = r.findIndex(q => q.outYr !== null);
-  T("D-4 the example with monthly spending half as high again: 18 of the 25 cells run out, in 2051 or 2053, and all rank below the 7 that last", outs.length === 18 && outs.every(q => q.outYr === 2051 || q.outYr === 2053) && firstOut === 7 && r.slice(7).every((q, i, a) => !i || q.unpaidToday >= a[i - 1].unpaidToday), J([outs.length, firstOut, [...new Set(outs.map(q => q.outYr))]]));
+  // v6.65 (D-93): at this spending the example is over the marketplace line with nothing converted, so every cell is charged the credit at the limit: $1,999 more in
+  // today's dollars than v6.64 charged, and five more run out in the last years. With no premium entered v6.64 and v6.65 agree (t128 B-1). An array, so the next registration widens it.
+  const [nOut, nLast] = ["v665"].includes(VER) ? [23, 2] : [18, 7];
+  T(`D-4 the example with monthly spending half as high again: ${nOut} of the 25 cells run out, in 2051 or 2053, and all rank below the ${nLast} that last`, outs.length === nOut && outs.every(q => q.outYr === 2051 || q.outYr === 2053) && firstOut === nLast && r.slice(nLast).every((q, i, a) => !i || q.unpaidToday >= a[i - 1].unpaidToday), J([outs.length, firstOut, [...new Set(outs.map(q => q.outYr))]]));
 }
 
 if (ON("E")) {
