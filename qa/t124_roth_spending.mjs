@@ -13,10 +13,10 @@ import { spawnSync } from "child_process";
 import { dirname, join } from "path";
 import { fileURLToPath } from "url";
 console.error = () => {}; console.warn = () => {};
-const HERE = dirname(fileURLToPath(import.meta.url)), VER = process.argv[2] || "v666", require = createRequire(import.meta.url);
-const KNOWN_VERSIONS = ["v660", "v661", "v662", "v663", "v664", "v665", "v666"];
+const HERE = dirname(fileURLToPath(import.meta.url)), VER = process.argv[2] || "v667", require = createRequire(import.meta.url);
+const KNOWN_VERSIONS = ["v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667"];
 if (!KNOWN_VERSIONS.includes(VER)) { console.log(`\n  ✗ FATAL: version tag "${VER}" is not registered in this suite. Registered: ${KNOWN_VERSIONS.join(", ")}`); process.exit(1); }
-const POST = ["v661", "v662", "v663", "v664", "v665", "v666"].includes(VER);   // an array, so the next registration widens it
+const POST = ["v661", "v662", "v663", "v664", "v665", "v666", "v667"].includes(VER);   // an array, so the next registration widens it
 const C_PRIOR = "v" + "660";           // the prior leg — spelled so the registrar cannot widen it
 const KD = id => `[KNOWN DEFECT 2026-12-25, ${id} — flips at v6.61]`;
 const DUMP = process.argv[3] === "--dump" ? process.argv[4] : null;
@@ -146,7 +146,7 @@ if (ON("D") && POST) {
   const x = clone(X0); for (const e of x) if (e.freq !== "once") e.amount *= 1.5; load(P0, "bull", x); const r = byEstate(g.runRothStrategies(planP(), GRID)), outs = r.filter(q => q.outYr !== null), firstOut = r.findIndex(q => q.outYr !== null);
   // v6.65 (D-93): at this spending the example is over the marketplace line with nothing converted, so every cell is charged the credit at the limit: $1,999 more in
   // today's dollars than v6.64 charged, and five more run out in the last years. With no premium entered v6.64 and v6.65 agree (t128 B-1). An array, so the next registration widens it.
-  const [nOut, nLast] = ["v665", "v666"].includes(VER) ? [23, 2] : [18, 7];
+  const [nOut, nLast] = ["v665", "v666", "v667"].includes(VER) ? [23, 2] : [18, 7];
   T(`D-4 the example with monthly spending half as high again: ${nOut} of the 25 cells run out, in 2051 or 2053, and all rank below the ${nLast} that last`, outs.length === nOut && outs.every(q => q.outYr === 2051 || q.outYr === 2053) && firstOut === nLast && r.slice(nLast).every((q, i, a) => !i || q.unpaidToday >= a[i - 1].unpaidToday), J([outs.length, firstOut, [...new Set(outs.map(q => q.outYr))]]));
 }
 

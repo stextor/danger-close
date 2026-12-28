@@ -43,19 +43,19 @@ console.error = () => {}; console.warn = () => {};
 const HERE = dirname(fileURLToPath(import.meta.url));
 const VER = process.argv[2] || "v645";
 const DUMP = process.argv[3] === "--dumpdom";
-const KNOWN_VERSIONS = ["v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666"];
+const KNOWN_VERSIONS = ["v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667"];
 if (!KNOWN_VERSIONS.includes(VER)) {
   console.log(`\n  ✗ FATAL: version tag "${VER}" is not registered in this suite.`);
   console.log("    Registered: " + KNOWN_VERSIONS.join(", "));
   process.exit(1);
 }
-const POST = ["v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666"].includes(VER);   // an array, so the next registration widens it
-const U662 = ["v662", "v663", "v664", "v665", "v666"].includes(VER);   // v6.62 (D-92): the Roth amounts by year, not a slider; an array, so the next registration widens it
-const CARDS648 = ["v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666"].includes(VER);   // v6.48 (F-34): the parameter cards print the ladder's carried start — an array, so the registrar widens it
+const POST = ["v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667"].includes(VER);   // an array, so the next registration widens it
+const U662 = ["v662", "v663", "v664", "v665", "v666", "v667"].includes(VER);   // v6.62 (D-92): the Roth amounts by year, not a slider; an array, so the next registration widens it
+const CARDS648 = ["v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667"].includes(VER);   // v6.48 (F-34): the parameter cards print the ladder's carried start — an array, so the registrar widens it
 // v6.66 (D-99 — docs/SCOPE_INCOME_VIEW.md): the ladder's own seeds are gone; its table and cards are the other tabs' figures. What this suite holds, that no
 // money the plan does not have appears there, is asked of the same page. It is asked of a plan that spends nothing, and without the example's HSA, which the
 // Withdrawal tab keeps in the Roth column's pool. Both spouses' money converts through the couple's last year there (FB-3 (a)), so pastA converts.
-const TABS = ["v666"].includes(VER);   // an array, so the next registration widens it
+const TABS = ["v666", "v667"].includes(VER);   // an array, so the next registration widens it
 const C_PRIOR = "v644";                // §C's prior module — a constant, so the registrar cannot widen it
 const KD = "[KNOWN DEFECT 2026-11-04, D-76 — flips at v6.45]";
 const require = createRequire(import.meta.url);
@@ -142,7 +142,8 @@ const mountApp = async ver => {
     const t = text(), m = re => (t.match(re) || [])[1];
     const hdr = [...body().querySelectorAll("div")].find(d => d.textContent === "ROTH BAL" && d.children.length === 0);
     const cells = hdr ? [...hdr.parentElement.children].map(c => c.textContent.trim()) : [];
-    const rows = []; for (let i = 9; i + 8 < cells.length; i += 9) rows.push({ year: +cells[i], conv: cells[i + 1], tax: cells[i + 4], magi: cells[i + 5], trad: cells[i + 7], roth: cells[i + 8] });
+    const W = Math.max(9, cells.findIndex(x => /^\d{4}$/.test(x)));   // cells a row, by its header: nine through v6.66, twelve from v6.67 (LINE, ROOM LEFT, STATUS after the nine)
+    const rows = []; for (let i = W; i + 8 < cells.length; i += W) rows.push({ year: +cells[i], conv: cells[i + 1], tax: cells[i + 4], magi: cells[i + 5], trad: cells[i + 7], roth: cells[i + 8] });
     // the cards list A then B, each "<first name>: $N at <age> (<year>)" — read by position (the example names both spouses "Spouse …")
     const card = (lab, i) => { const seg = m(new RegExp(`${lab}(.*?)(?:Forced taxable|Combined RMDs)`)) || ""; const r = [...seg.matchAll(/: \$([\d,]+) at \d+ \(\d{4}\)/g)][i]; return r ? +r[1].replace(/,/g, "") : null; };
     // v6.48 (F-34): the cards read "… at retirement (YYYY)" and print the ladder's carried start (t112 holds their figures); either label here

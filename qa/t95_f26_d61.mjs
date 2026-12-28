@@ -42,13 +42,13 @@ console.error = () => {}; console.warn = () => {};
 const HERE = dirname(fileURLToPath(import.meta.url));
 const VER = process.argv[2] || "v632";
 const DUMP = process.argv.includes("--roth-dump");
-const KNOWN_VERSIONS = ["v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666"];
+const KNOWN_VERSIONS = ["v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667"];
 if (!KNOWN_VERSIONS.includes(VER)) {
   console.log(`\n  ✗ FATAL: version tag "${VER}" is not registered in this suite.`);
   console.log("    Registered: " + KNOWN_VERSIONS.join(", "));
   process.exit(1);
 }
-const POST = ["v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666"].includes(VER);   // an array, so the next registration widens it
+const POST = ["v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667"].includes(VER);   // an array, so the next registration widens it
 const KQ = "[KNOWN DEFECT 2026-10-25, D-61 — flips at v6.32]";
 const KF = "[KNOWN DEFECT 2026-10-25, F-26 — flips at v6.32]";
 dom.reconfigure({ url: "https://stextor.github.io/danger-close/" }); globalThis.location = window.location;   // the self-hosted branch
@@ -87,7 +87,7 @@ if (DUMP) {
 console.log(`t95 — QCDs AFTER A DEATH; FIVE TABS SAY WHAT THE MODEL DOES (${VER})\n`);
 const M = await import(pathToFileURL(join(HERE, `app_${VER}.mjs`)).href);
 const g = { ...M.__test, ...M.__g }, E = M.__engines;   // __g last: its getters (PORTFOLIO() …) win over __test's plain values
-if (["v660", "v661", "v662", "v663", "v664", "v665", "v666"].includes(VER)) g.PORTFOLIO().homeMoveCash = 0;   // v6.60 (D-39): the example's $130,000 of home-move cash now reaches these tabs; this suite's subject is not that cash, so it runs without it and every v6.59 pin must hold as it stood. t123 holds the cash. An array, so the next registration widens it
+if (["v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667"].includes(VER)) g.PORTFOLIO().homeMoveCash = 0;   // v6.60 (D-39): the example's $130,000 of home-move cash now reaches these tabs; this suite's subject is not that cash, so it runs without it and every v6.59 pin must hold as it stood. t123 holds the cash. An array, so the next registration widens it
 const BASE = clone(g.PORTFOLIO()), EX = clone(g.EXPENSES());
 const load = P => { g.applyLoadedData({ portfolio: clone(P), expenses: clone(EX) }); return g.PLAN_TIMELINE(); };
 const mk = o => ({ ...clone(BASE), ...o });
@@ -367,7 +367,7 @@ if (POST) {
       // v6.52 (D-81): the pension in today's dollars in the year the survivor is alone from — the plan's pension ÷ (1 + the plan's inflation)^(that
       // year − the as-of year), to the dollar, computed here from the plan; through v6.51 the sentence (which says "in today's dollars") gave it at face.
       const pen0 = (P.incomeSources.pension && P.incomeSources.pension.amount) || 0, _G = window.__g, _tl = _G.PLAN_TIMELINE();
-      const ss = Math.max(P.incomeSources.ssA.planned, P.incomeSources.ssB.planned), pen = ["v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666"].includes(VER) && pen0 > 0   // an array, so the next registration widens it
+      const ss = Math.max(P.incomeSources.ssA.planned, P.incomeSources.ssB.planned), pen = ["v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667"].includes(VER) && pen0 > 0   // an array, so the next registration widens it
         ? Math.round(pen0 / Math.pow(1 + _G.expectedInflation(), Math.max(e.from, _tl.asOfYear) - _tl.asOfYear)) : pen0;
       const str = Math.round(streamsAt(P, e.from, e.survivorIsA, !e.survivorIsA)), tot = ss + pen + str;
       const line = between(early, `${sv}'s income after ${dc}'s death`, "The rest of spending");
@@ -407,6 +407,7 @@ console.log("  C — the Roth ladder starts at the selected year");
   // v6.66 (D-99): the card is the Taxes tab's figure, after the plan's own spending: the same opening balances, rolled forward here with the Withdrawal
   // plan's draws from the selected year (ladder_v666.mjs). Spouse A's part of it, on the prior 31 December balance.
   const { isTabs, tabsYear } = await import("./ladder_v666.mjs");
+  const cardName = t => ["v667"].includes(VER) ? t.nameA || "Spouse A" : (t.nameA || "A").split(" ")[0];   // the RMD cards print the whole name from v6.67 (D-100), the first word before
   const noConvT = start => { const r = TC.retireStartBalances(start), c = TC.carryStartBalances(r, TC.planDollarFactor(start, tl.asOfYear)), age = TC.rmdStartAge(tl.dobA.year);
     let y = { a: c.tradInitA, b: c.tradInitB, nA: c.tradInitA * c.annShareA, nB: c.tradInitB * c.annShareB };
     for (const w of TC.computeWithdrawalPlan({ retireYear: start, rothAmount: 0, scenarioPreset: TC.DEFAULT_SCENARIO_PRESET || "bull", taxYield: 2 }).schedule) { if (w.yr === tl.dobA.year + age) break; y = tabsYear({ ...y, amount: 0, draw: w.ordDraw_y }); y.b += TC.laterBContribAt(w.yr, start).trad; }
@@ -416,7 +417,7 @@ console.log("  C — the Roth ladder starts at the selected year");
     const card = rothCard(), sel = T0 + off, start = POST ? sel : T0;
     const head = (card.match(/ROTH CONVERSION STRATEGY — (\d{4})–(\d{4})/) || []).slice(1).map(Number);
     const yrs = +((card.match(/Total conversion \((\d+) yr\)/) || [])[1]);
-    const nA = (tl.nameA || "A").split(" ")[0], rmd = +(((card.match(new RegExp(`${nA}: \\$([\\d,]+) at \\d+ \\(\\d{4}\\)`)) || [])[1] || "").replace(/,/g, ""));
+    const nA = cardName(tl), rmd = +(((card.match(new RegExp(`${nA}: \\$([\\d,]+) at \\d+ \\(\\d{4}\\)`)) || [])[1] || "").replace(/,/g, ""));
     T(`C-1 ${tag}${POST ? "" : " " + KF}: the heading and the year count start at ${start}${POST ? " (the selected year)" : ` — the target year, though ${sel} is selected`}`,
       picked && head[0] === start && head[1] === END && yrs === END - start + 1, `${head.join("–")} · ${yrs} yr`);
     T(`C-2 ${tag}${POST ? "" : " " + KF}: the RMD card's no-conversion figure is seeded at ${start}`, rmd === (isTabs(VER) ? noConvT(start) : noConvA(tl, start, TC)), `${rmd} vs ${isTabs(VER) ? noConvT(start) : noConvA(tl, start, TC)}`);
@@ -430,7 +431,7 @@ console.log("  C — the Roth ladder starts at the selected year");
     // past the window: a plan retiring in the window's last year, at +1
     const tl2 = await seedPlan(mkP({ retireYear: tl.rothLadderEnd }));
     await D.go("roth"); await pick("+1 YEAR"); await D.go("roth"); await D.flush(200);
-    const c2 = rothCard(), nA = (tl2.nameA || "A").split(" ")[0];
+    const c2 = rothCard(), nA = cardName(tl2);
     const no = (c2.match(new RegExp(`NO CONVERSION \\(each at their own age\\)${nA}: \\$([\\d,]+)`)) || [])[1], wi = (c2.match(new RegExp(`CONVERSION${nA}: \\$([\\d,]+)`, "g")) || []);
     T(`C-4 a plan retiring in ${tl2.rothLadderEnd} at +1: "no conversion years", 0 years, and the RMD cards unchanged by conversion (reduced by $0)`,
       c2.includes(`no conversion years: the selected retirement year, ${tl2.rothLadderEnd + 1}, is after the last one (${tl2.rothLadderEnd})`) && c2.includes("Total conversion (0 yr)") && c2.includes("Combined RMDs reduced by $0/yr"), c2.slice(0, 300));
@@ -439,7 +440,7 @@ console.log("  C — the Roth ladder starts at the selected year");
     // so A's with-conversion RMD card must equal A's no-conversion card (through the build's first draft it read a balance from 2040).
     const tl3 = await seedPlan(mkP({ dobA: "1958-01-01", retireYear: 2030 }));
     await D.go("roth"); await pick("+1 YEAR"); await D.go("roth"); await D.flush(200);
-    const c3 = rothCard(), n3 = (tl3.nameA || "A").split(" ")[0];
+    const c3 = rothCard(), n3 = cardName(tl3);
     const no3 = (c3.match(new RegExp(`NO CONVERSION \\(each at their own age\\)${n3}: \\$([\\d,]+)`)) || [])[1], wi3 = (c3.match(new RegExp(`/YR CONVERSION${n3}: \\$([\\d,]+)`)) || [])[1];
     T(`C-6 +1 after spouse A's window (2031 > ${tl3.rothLadderEndA}): A's with-conversion RMD equals the no-conversion one ($${no3})`, !!no3 && no3 === wi3, `${no3} vs ${wi3}`);
     await pick("PLANNED");
@@ -506,7 +507,7 @@ async function domHarness() {
   };
   const grab = () => "blob:t95"; window.URL.createObjectURL = grab; window.URL.revokeObjectURL = () => {}; globalThis.URL.createObjectURL = grab; globalThis.URL.revokeObjectURL = () => {};
   require(`./dom_${VER}.cjs`);
-  if (["v660", "v661", "v662", "v663", "v664", "v665", "v666"].includes(VER)) window.__g.PORTFOLIO().homeMoveCash = 0;
+  if (["v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667"].includes(VER)) window.__g.PORTFOLIO().homeMoveCash = 0;
   const React = require("react");
   const DG = window.__g, K = DG.STORAGE_KEYS();
   const body = () => window.document.body;

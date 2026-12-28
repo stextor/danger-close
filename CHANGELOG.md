@@ -1,5 +1,49 @@
 # Changelog
 
+## v6.67 — a line for each year, the room under it, and a button that sets your years to it (D-99, D-100)
+
+**A new view on the Roth tab. No engine changes, and no figure moves until an amount does.** Release 2 of `docs/SCOPE_INCOME_VIEW.md`: FB-4 to FB-6 (a), as Steve decided on 2026-12-27. Built on v6.66 (source `72708d33…`).
+
+**What it answers.** How much can be converted each year before income reaches a line. The marketplace years before Medicare have one line and the years after them another, so the answer differs from year to year.
+
+**What changed on the Roth tab.**
+- **A line to pick,** beside the amounts: the top of the 12%, 22% or 24% bracket, or the first Medicare surcharge line. It opens on the 12% bracket, and the choice is saved with the plan. In a marketplace year the marketplace line counts too, and the one reached first is used.
+- **Three columns on the year table:** LINE, ROOM LEFT and STATUS. ROOM LEFT is how many more dollars could be converted. STATUS says *under*, *inside the cushion*, *held at the limit* or *over the line*, in words.
+- **A button, *Set my years to the line*.** It replaces every year's amount with the most that stays under that year's line, working forward from the first year. One Undo brings yours back. On the example with the 12% line: $3,898 in 2029 and $17,007 in 2030, its marketplace years, then $67,062 in 2031.
+- **The room is solved, not subtracted.** Converting can make more of Social Security taxable, so the line minus the income is often too much: by over $1,000 in 4,294 of 7,140 test years, and by up to $49,145.
+- **D-100, two small readings.** The bracket bar's headroom to the 24% cap is now what is left after the year's conversion, and says so ($324K on the example, where it said $394K). The first-year RMD cards give each person's whole name.
+- Step 3's marketplace table calls the income under the line *Under it by*. It was *Room left*, which now means dollars to convert.
+- On a narrow screen the table scrolls in its own box and the YEAR column stays in sight.
+
+**On My Data,** the cushion ($2,500 in today's dollars unless changed) now serves both lines, so it has a box of its own and is always shown. It used to appear only with the marketplace switch.
+
+METHODOLOGY gains *The income line, the room and the fill (v6.67)*. The Field Manual's Roth entry, its income-limit entry and §13 are updated. The four version sites read v6.67.
+
+**MC parity:** ten of ten identical.
+
+**Tests.**
+- **`t130_income_line.mjs` (new, both legs;** the v6.66 leg pins D-100). **§A:** the example's three lines and rooms by hand. **§B:** EXTINCTION — on every household, converting the room stays under every line and one dollar more does not, by lines worked out from the published IRS, CMS and HHS figures. **§C:** the fill puts no year over a line it was not over already, never asks for more than there is, and matches a
+  forward search of the suite's own. **§D:** the words. **§E:** the saved choice, old and damaged ones included. **§F,** by parser: every engine is the same program as v6.66's. **§G:** the rendered page. **§H:** every other tab, word for word, against v6.66's. **§P:** the built page in Chromium, by keyboard and mouse, after a reload, at three phone widths and in every skin.
+- **Re-gated, each for this change:** `t30` (the year table left the fixed-pixel grids; its columns' floors are checked instead), `t95` (the cards' whole names), `t109`, `t112`, `t125` and `t129` (the table's wider rows), `t125` again (the two new places the amounts are read) and `t128` (one more use of the Withdrawal plan, and the cushion box that is always shown). `aca_page.py` runs only when called, so `line_page.py` can borrow its overlap detector.
+- **Registered.** `v667` by an AST registration, and by hand in `t1`, `t4`, `t33`, `t45`, `t47`, `t48`, `t93` and `t124` to `t129`. `runsuite.sh` lists `t130`; `qa-baseline/dom_entry_v667.jsx` is new, and `qa-baseline/shim.txt` exposes the new functions. `package_check`'s open-scope list loses this scope, which is fulfilled.
+
+**Counts**, from the full suite run from the packaged copies:
+- **14,202 app checks across 129 app suites, 0 failed, 0 DIED**: 7,698 current-leg, 6,019 prior-leg (v6.66), 236 and 239 in the two attribution runs, MC parity 10/10.
+- Tooling: `t21` 64, `domdiff` 32, `sets` 12 + 12. GRAND **14,322**, 0 failed.
+- Against v6.66, the current leg (+62): `t130` new (+65), `t30` +1 (the year table's column floors), and `t129` −4 (35 to 31: its comparisons with v6.65 need that build in the folder); every other suite is unchanged. The prior leg (+26): `t129` 7 to 31 (v6.66 is now its own build), `t130` new (+6), and `t1` −3 and `t4` −1, which are v6.66's own counts.
+
+**Controls.** `qa/tools/controls_v667_line.py`, run on a copy of the run folder: **37 of 37 (C0 and 36 planted faults) as expected**, files restored. The first run had two that were not clean. One fault stopped the program instead of giving a wrong figure, and was planted again properly. The other showed a gap: after a line was picked, `t130` read the sentence and not the LINE column. It reads both now.
+
+**Disclosed.**
+- Amounts the button sets are typed amounts from then on. If the plan, the scenario or the retirement date changes, the lines move and the amounts do not, until they are set again.
+- State income tax is not part of the line or the room, and neither are the years after the conversion window.
+- The Medicare line is applied in every year, even one whose premium year finds nobody on Medicare yet.
+- It says how much fits under a line, not whether converting is worth it.
+
+**Not tested:** Safari, Firefox and a real phone. The browser here is Chromium, with touch simulated.
+
+**Provenance.** Source `1600d660df54bb831f65401dd3b1626f` · built `index.html` `e2ebfebcb028788d716fac10809aebb3` (vite 5.4.21, `npm ci`) · `smoke_built` 22 of 22 on the packaged page.
+
 ## v6.66 — the Roth tab's year table shows the other tabs' figures (D-99)
 
 **A correction to what the Roth tab shows. No engine's figures change, and no other tab's move.** Release 1 of `docs/SCOPE_INCOME_VIEW.md`: FB-1 to FB-3 (a), as Steve decided on 2026-12-27. Built on v6.65 (source `bd152d9f…`).

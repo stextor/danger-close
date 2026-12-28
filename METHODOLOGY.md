@@ -4585,7 +4585,7 @@ path's inflation as they do. What Breaks averages it with them. The incomes are 
 **What the user can check.** The Roth tab lists the plan's marketplace years: counted income, the line, the room left, the credit, what the year loses, and whether it is over. They are the rows the Monte Carlo charges. My Data shows the model's own credit a
 month, in today's dollars, beside the premium. An expense row that holds the full price would count a lost credit twice, and the page says so.
 
-**The income limit (EB-5 (a): off unless the plan turns it on).** *Keep income under the marketplace line*, on My Data, with a cushion in today's dollars ($2,500 unless changed; $0 to $50,000).
+**The income limit (EB-5 (a): off unless the plan turns it on).** *Keep income under the marketplace line*, on My Data, with a cushion in today's dollars ($2,500 unless changed; $0 to $50,000). *(From v6.67 the same cushion also serves the line picked on the Roth tab, whether this switch is on or off — last section.)*
 1. The year's withdrawals are worked out as always. Under the limit, nothing changes.
 2. Over it, only the pre-tax dollars above the limit are replaced, first with after-tax money still there, then with Roth. The year's total draw is the same.
 3. The gain on after-tax money sold in place of pre-tax money counts too, so the two are solved together. Where that gain would leave the year over, Roth takes the sale's place.
@@ -4666,3 +4666,52 @@ On the example the tax card goes from $133,028 to $162,901, of which $113,163 co
 - The two cards that give the balances at retirement are unchanged. On a plan with one-time costs before retirement, or cash put into a home, they are before those costs, and now say so.
 
 **What did not change.** Engines A, B, C and D. Two of them now hand over figures they already worked out: Engine B each spouse's part of the required withdrawal, Engine D the household's Traditional and Roth balances. Every other tab, the strategy comparison and the 25-cell grid read as they did. `t129` holds this section.
+
+## The income line, the room and the fill (v6.67)
+
+*(D-99, Release 2, and D-100 — `docs/SCOPE_INCOME_VIEW.md`, decisions FB-4 to FB-6 (a), 2026-12-27.)*
+
+**What it adds.** Three columns on the Roth tab's year table, a line to pick above it, and a button. Each conversion year is measured against a line of income to stay under. The table says how many more dollars could be converted before that line, and the button sets every year's amount to it. No engine
+changes, and no figure moves until an amount does.
+
+**The lines.** Every year has the one the plan picks, and a marketplace year has the marketplace line too. When a year has two, the one reached first counts.
+
+| Line | Read against | Comes from |
+|---|---|---|
+| Top of the 12%, 22% or 24% bracket | Engine B's ordinary taxable income (the TAXABLE column) | the year's bracket table for that year's filing status, projected as the Taxes tab projects it |
+| First Medicare surcharge line | Engine C's MAGI (the IRMAA tab) | the first tier of the premium year two years on |
+| Marketplace line | Engine B's MAGI plus the untaxed part of Social Security | four times the poverty guideline, as in *A lost marketplace credit* (v6.65) |
+
+A plan opens on the top of the 12% bracket (FB-4 (a)). The choice is saved in the plan's `rothPlan` field as `line`, and only when it is not the opening one. No engine reads it.
+
+**One cushion (FB-5 (a)).** Every line is kept clear by the same amount, $2,500 in today's dollars unless My Data says otherwise, grown with the plan's inflation, and never less than $5, which covers rounding. My Data shows the box whether or not the plan has marketplace years.
+
+**The room is solved, not subtracted.** It is not the line minus the income. More income makes more of Social Security taxable, so a dollar converted can add up to $1.85 of taxable income. The room is solved on Engines B, C and D together: the largest
+whole number of dollars that keeps the year at or under its line less the cushion, with every other year's amount as it is. Income never fell as a conversion grew in any case tried, so the search is a bracketed one, and it stops at the last dollar that fits.
+
+Checked in `t130` against lines worked out from the published figures, on 20 households in three scenarios, with the marketplace switch on and off:
+- In 7,140 years, converting the room stayed under every line, and one dollar more did not.
+- In 4,294 of them the plain subtraction was wrong by over $1,000, by up to $49,145.
+
+**Never more than there is.** The Taxes and Withdrawal tabs grow Traditional money at different rates (D-9), so they can run out in different years. The room stops at the smaller of the two, so an amount it gives is converted whole on both. STATUS then says there is no Traditional left, or that the room is all there is.
+
+**With My Data's marketplace switch on.** That switch holds a year at its limit by spending after-tax and Roth money in place of Traditional. A larger conversion then does not raise the year's income: the plan swaps one kind of withdrawal for another until it runs out of room to swap. Income alone would therefore say almost any amount fits. So the
+room ends where the switch would have to start, and a year it holds with nothing converted has none.
+
+**STATUS** says, in words, *over the line*, *held at the limit*, *inside the cushion* or *under*. *Over* is past the line itself. A year that is over, or inside the cushion, with nothing converted says so, because lowering its conversion cannot bring it back.
+
+**The fill (FB-6 (a)).** *Set my years to the line* runs the same solve forward from the first year with nothing converted yet, so each year sees what the earlier ones did. It replaces every conversion year's amount, and one Undo brings them all back.
+- In 6,426 filled years none was over a line, or held by the switch, that was not so with nothing converted. Read back afterwards, every filled year had no room left.
+- A year already over its line with nothing converted is set to $0.
+- The example, on the 12% line: $3,898 and $17,007 in its two marketplace years, then $67,062 in 2031. The scope's trial had $69,896 for 2031 because it used no cushion after the marketplace years.
+
+**Limits.**
+- *Filled amounts can go stale.* They are typed amounts from then on. Change the plan, the scenario, the dividend yield or the retirement date and the lines and the room move, but the amounts stay until they are set again. STATUS shows which years no longer fit.
+- *The room depends on the scenario* chosen on the Monte Carlo tab, because the plan's withdrawals do.
+- *State income tax is in none of it*, and neither are the years after the conversion window. The Taxes and IRMAA tabs show those.
+- *The Medicare line is applied in every year*, even one whose premium year finds nobody on Medicare yet. That is the cautious direction, and the page says so.
+- *The next line up is not weighed.* A year filled to a bracket can cross a Medicare line that sits lower, and the IRMAA? column shows it.
+- *It says how much fits, not whether converting is worth it.* That is what the strategy comparison is for.
+
+**D-100.** The bracket bar's headroom to the 24% cap added the year's own conversion back, so it was the room before converting anything, and did not say so. It is now what is left after it (on the example at $70,000, $324K where it said $394K). The first-year RMD cards give each person's whole name; the example's two both read *Spouse*.
+In Step 3, the marketplace table's *Room left* column is now *Under it by*, because it is income under the line and not dollars to convert.

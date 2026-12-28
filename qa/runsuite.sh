@@ -606,6 +606,12 @@ tally "t128-$CUR"   node t128_aca_years.mjs "$CUR"
 # household, amount and scenario; the RMD cards against a balance rolled forward here; the balances against the household's total; nothing else moves.
 tally "t129-$PRIOR" node t129_roth_table.mjs "$PRIOR"
 tally "t129-$CUR"   node t129_roth_table.mjs "$CUR"
+
+# t130 (v6.67) — the Roth tab's income line, the room under it and the button that fills to it (D-99 Release 2, D-100): the example by hand; every year of every
+# household converted to the room and a dollar past it, against lines worked out from the published figures; the fill against a forward search of its own; the
+# saved choice; one Undo; nothing else moves; the built page in Chromium.
+tally "t130-$PRIOR" node t130_income_line.mjs "$PRIOR"
+tally "t130-$CUR"   node t130_income_line.mjs "$CUR"
 echo "== TOOLING (not counted in APP TOTAL) =="
 tally "t21" node t21_tools.mjs
 tally "domdiff" node domdiff_withdrawal.mjs "$PRIOR" "$CUR"

@@ -61,6 +61,7 @@ def main():
             if pg.locator("[data-dc-aca-hold]").is_checked(): x["tick"] = 0   # the tap did nothing
             o["phone"].append(x); cx.close()
         b.close()
-try: main()
-except Exception as e: o["error"] = f"{type(e).__name__}: {e}"[:400]
-print(json.dumps(o, ensure_ascii=False))
+if __name__ == "__main__":   # line_page.py borrows the overlap detector
+    try: main()
+    except Exception as e: o["error"] = f"{type(e).__name__}: {e}"[:400]
+    print(json.dumps(o, ensure_ascii=False))

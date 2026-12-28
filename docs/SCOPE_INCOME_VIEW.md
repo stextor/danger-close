@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| Status | **RELEASE 1 SHIPPED AT v6.66 (2026-12-27). RELEASE 2 DECIDED, NOT BUILT.** FB-1 to FB-6 (a) (Steve, 2026-12-27: *"with all six decisions as recommended"*). §9 is Release 1's build record |
-| Items | **D-99** (the Roth tab's year table leaves out the money you spend from Traditional accounts; closed at v6.66), and the yearly income view (a line to stay under, the room left, and a button that fills it; Release 2, with **D-100**) |
+| Status | **FULFILLED. RELEASE 1 SHIPPED AT v6.66, RELEASE 2 AT v6.67 (both 2026-12-27).** FB-1 to FB-6 (a) (Steve, 2026-12-27: *"with all six decisions as recommended"*). §9 and §10 are the build records |
+| Items | **D-99** (the Roth tab's year table leaves out the money you spend from Traditional accounts; closed at v6.66), and the yearly income view (a line to stay under, the room left, and a button that fills it; Release 2, with **D-100**; both closed at v6.67) |
 | Written against | v6.65, source `bd152d9f9a6cb777c26a0a4c7d41f13c`, built `f9ac2e8642023a291a0dcddac3e463f9`, repo `03c3ce0` |
 | Date | 2026-12-27 |
 | Releases | Two recommended. **Release 1:** correct the table (D-99). **Release 2:** the line, the room and the fill button |
@@ -192,3 +192,25 @@ and the layout suites `t45` `t47` `t48`. Some match only on a shared word and ma
 **9.4 Measured again after the build,** the same 750 household-years read from the rendered page: 0 differences from the other tabs in the conversion, taxable income, rate, MAGI or surcharge.
 
 **9.5 For Release 2.** The bracket bar's *HEADROOM* adds the year's own conversion back and does not say so, and the RMD cards print a name's first word only (D-100, filed). D-101, also filed, is the Withdrawal schedule's and rare.
+
+## §10 · Build record — Release 2, v6.67 (2026-12-27)
+
+**10.1 Built as decided (FB-4 to FB-6 (a)).** One module-level function, `rothRoomYears`, works out the line, the room and the fill on Engines B, C and D. The table asks it once and the button once. No engine was edited (`t130` F-1). The choice of line is saved in `rothPlan` as `line`, and only when it is not the opening one.
+
+**10.2 The figures against §3.**
+- The room on the example is $3,898 in 2029 and $17,007 in 2030, as the trial had.
+- From 2031 the filled amounts are lower than §3's: $67,062 where §3 has $69,896. §3 was worked with no cushion after the marketplace years, as FB-5 (b) says. FB-5 (a) puts one there.
+- The solve takes about 126 ms for the slowest plan's fill, against 0.54 seconds in the trial.
+
+**10.3 Settled while building.**
+- *A year My Data's marketplace switch is holding.* The switch keeps income at the limit by swapping Traditional withdrawals for after-tax and Roth money. Larger conversions then leave income where it is, so income alone says almost any amount fits. The room ends where the switch would have to start, and a year already held has none.
+- *The button's name.* It is *Set my years to the line*. The first name, *Fill every year to its line*, read as an instruction about money, and `t91` caught it.
+- *The cushion box on My Data* was shown only with the marketplace switch. It now serves two lines, so it has its own box and is always shown.
+- *The Medicare line is applied in every year,* even one whose premium year finds nobody on Medicare yet. The page says so.
+- *Undo brings back amounts, not the line.* Picking a line changes no figure, so there is nothing to undo.
+- *Three more columns* fit a 1280-pixel screen. On a phone the table scrolls in its own box, with the YEAR column staying in sight.
+- *Step 3's marketplace table* had a column called *Room left* that is income under the line, not dollars to convert. It is now *Under it by*.
+
+**10.4 §5's tests, all in `t130`.** Test 1 is stronger than written: one dollar past the room goes over, not $1,000.
+
+**10.5 Left out, as §7 and §8 say:** state tax, and the years after the conversion window. Nothing in this scope is still to build.

@@ -233,6 +233,7 @@ export const __test = {
   irmaaThresholdFor: _g("irmaaThresholdFor"),
   workEarners: _g("workEarners"),
   rothYearTable: _g("rothYearTable"),   // v6.66 (D-99) — the Roth tab's year table, on the other tabs' figures (t129). GUARDED: absent before v6.66
+  rothRoomYears: _g("rothRoomYears"), mostUnder: _g("mostUnder"), rothLineOf: _g("rothLineOf"), rothRoomSays: _g("rothRoomSays"), ROTH_LINES: _g("ROTH_LINES"),   // v6.67 — the line, the room and the fill
   setChainedGap: (typeof CHAINED_CPI_GAP !== "undefined") ? ((g) => { const was = CHAINED_CPI_GAP; CHAINED_CPI_GAP = g; return was; }) : undefined,
 };
 

@@ -15,10 +15,10 @@ import { spawnSync } from "child_process";
 import { dirname, join } from "path";
 import { fileURLToPath } from "url";
 console.error = () => {}; console.warn = () => {};
-const HERE = dirname(fileURLToPath(import.meta.url)), VER = process.argv[2] || "v666", require = createRequire(import.meta.url);
-const KNOWN_VERSIONS = ["v665", "v666"];
+const HERE = dirname(fileURLToPath(import.meta.url)), VER = process.argv[2] || "v667", require = createRequire(import.meta.url);
+const KNOWN_VERSIONS = ["v665", "v666", "v667"];
 if (!KNOWN_VERSIONS.includes(VER)) { console.log(`\n  ✗ FATAL: version tag "${VER}" is not registered in this suite. Registered: ${KNOWN_VERSIONS.join(", ")}`); process.exit(1); }
-const POST = ["v666"].includes(VER);   // an array, so the next registration widens it
+const POST = ["v666", "v667"].includes(VER);   // an array, so the next registration widens it
 const C_PRIOR = "v" + "665";           // the prior build — spelled so the registrar cannot widen it
 const KD = "[KNOWN DEFECT 2026-12-27, D-99 — flips at v6.66]";
 const DUMP = process.argv[3] === "--dump" ? process.argv[4] : null;
@@ -182,12 +182,13 @@ if (ON("G") || DUMP) {
   const settle = async n => { let a = n ? await tab(n) : text(), b; for (let q = 0; q < 40; q++) { await flush(500); b = text(); if (a === b && !/recalculat|computing|running/i.test(a)) break; a = b; } return text(); };
   if (DUMP) { await open(P0); await flush(2500); const o = {}; await showAll(); for (const n of tabNames()) if (!/^(docs|my data|skins)$/.test(n)) o[n] = await settle(n); writeFileSync(DUMP, J(o)); finished = true; process.exit(0); }
 
+  const YW = ["v667"].includes(VER) ? 12 : 9;   // cells a row of the year table: v6.67 adds LINE, ROOM LEFT and STATUS after the nine
   const grid = (head, w) => { const h = [...BD().querySelectorAll("div")].find(d => d.children.length === 0 && d.textContent.trim() === head); if (!h) return []; const c = [...h.parentElement.children].map(x => x.textContent.replace(/\s+/g, " ").trim()), o = []; for (let n = w; n + w - 1 < c.length; n += w) o.push(c.slice(n, n + w)); return o; };
   const kd = v => `$${(v / 1000).toFixed(0)}K`, first = s => (/^\$[\d,]+K?/.exec(s) || ["—"])[0];
   const plan = (p, amt) => ({ ...clone(p), rothPlan: { all: amt, byYear: {} } });
   const cases = [["example", P0], ["retire 61/59", HH[3][1]], ["example single", HH[2][1]], ...["fixture:rmd73", "fixture:months"].map(n => HH.find(h => h[0] === n))];   // the last: Social Security from mid-year, where the IRMAA tab's MAGI is not the Taxes tab's
   let rows = 0, ticks = 0; const off = {};
-  for (const [name, p] of cases) for (const amt of [0, 70000]) { await open(plan(p, amt)); await tab("roth"); const r = grid("YEAR", 9), cal = [...BD().querySelectorAll("div")].filter(d => /^Convert\d{4}IRMAA hit\d{4}MAGI \$\d+KThr \$\d+K$/.test(d.textContent)).map(d => d.textContent);
+  for (const [name, p] of cases) for (const amt of [0, 70000]) { await open(plan(p, amt)); await tab("roth"); const r = grid("YEAR", YW), cal = [...BD().querySelectorAll("div")].filter(d => /^Convert\d{4}IRMAA hit\d{4}MAGI \$\d+KThr \$\d+K$/.test(d.textContent)).map(d => d.textContent);
     await tab("taxes"); const t = Object.fromEntries(grid("Gross Taxable", 11).map(x => [x[0], x])); const irText = await tab("irmaa"); const irHead = [...BD().querySelectorAll("div")].find(d => d.children.length === 0 && /^Headroom to next/i.test(d.textContent.trim())), w = irHead ? [...irHead.parentElement.children].findIndex(d => /^\d{4}/.test(d.textContent.trim())) : 0; const I = {}; if (w > 0) { const c = [...irHead.parentElement.children].map(x => x.textContent.replace(/\s+/g, " ").trim()); for (let n = w; n + w - 1 < c.length; n += w) I[c[n].slice(0, 4)] = c.slice(n, n + w); }
     for (const x of r) { rows++; const y = x[0], tx = t[y], ir = I[y]; const say = (n, a) => { (off[n] = off[n] || []).push(`${name} ${amt} ${y}: ${a}`); }; if (!tx || !ir) { say("a row on each tab", J([tx, ir])); continue; }
       if (x[1] !== (first(tx[3]) === "—" ? "$0K" : first(tx[3]))) say("conversion", `${x[1]} / ${tx[3]}`); if (x[3] !== tx[10]) say("rate", `${x[3]} / ${tx[10]}`); const mg = ir.find((s, n) => n > 1 && /^\$[\d,]+/.test(s)); const irK = mg && (/K/.test(mg) ? first(mg) : kd(Number(mg.replace(/[$,]/g, ""))));
@@ -197,7 +198,7 @@ if (ON("G") || DUMP) {
   if (POST) T(`G-1 EXTINCTION, as printed: ${rows} rows on five plans at two amounts — the conversion and rate are the Taxes tab's, the calendar's MAGI and the surcharge mark are the IRMAA tab's`, rows > 80 && ticks > 0 && !nOff, J([rows, ticks, Object.fromEntries(Object.entries(off).map(([a, v]) => [a, [v.length, v[0]]]))]));
   else T(`G-1 ${KD}: the printed rate differs from the Taxes tab's in many rows, and the MAGI from the IRMAA tab's in most`, rows > 80 && (off.rate || []).length > 20 && (off["the calendar's MAGI"] || []).length > rows / 2, J([rows, Object.fromEntries(Object.entries(off).map(([a, v]) => [a, [v.length, v[0]]]))]));
 
-  await open(plan(P0, 70000)); const tx = await tab("roth"), r29 = grid("YEAR", 9)[0];
+  await open(plan(P0, 70000)); const tx = await tab("roth"), r29 = grid("YEAR", YW)[0];
   if (!POST) { T(`G-2 ${KD}: the example's 2029 reads $112K at 12%, under a note that says the gap is small`, r29[5] === "$112K" && r29[3] === "12%" && /On this plan the gap is small/.test(tx), J(r29)); finished = true; }
   else {
     T("G-2 the example's 2029 reads as worked by hand: $112K taxable at 22%, $13.7K of tax, $152K of income", J(r29.slice(0, 6)) === J(["2029", "$70K", "$112K", "22%", "$13.7K", "$152K"]) && kd(HAND.ord) === "$112K" && kd(HAND.magi) === "$152K" && `$${(HAND.tax / 1000).toFixed(1)}K` === "$13.7K", J(r29));
@@ -211,7 +212,7 @@ if (ON("G") || DUMP) {
     // no HSA; a home bought with cash at retirement; the spouse who has no required withdrawal
     { const p = plan(P0, 70000); p.otherAccounts = p.otherAccounts.filter(a => a.taxType !== "hsa"); p.lifeExpA = 72; p.lifeExpB = 90; p.homeMoveCash = -60000; await open(p); const t = await tab("roth");
       T("G-9 without an HSA the footnote does not mention one; a spouse whose projected life ends first reads \"none\"; and a plan that puts cash into a home says the cards come before it", !/includes your HSA/.test(t) && /none in this plan: their projected life ends in 2036, and the first would be in 2039/.test(Q('[data-dc-first-rmd="A-noConv"]').textContent) && /before any one-time cost ahead of retirement or cash put into a home/.test(Q('[data-dc-ladder-start-note="trad"]').textContent), J([Q('[data-dc-first-rmd="A-noConv"]').textContent, Q('[data-dc-ladder-start-note="trad"]').textContent])); }
-    { const p = plan({ ...clone(P0), single: true, lifeExpA: 70 }, 70000); await open(p); const x = await tab("roth"), n = grid("YEAR", 9); T("G-9b a plan that ends before the conversion years do: the table stops with it, and the total counts the years it has", n.length === 6 && n[5][0] === "2034" && /Total conversion \( ?6 ?yr\)/.test(x), J([n.map(r => r[0]), (/Total conversion.{20}/.exec(x) || [""])[0]])); }
+    { const p = plan({ ...clone(P0), single: true, lifeExpA: 70 }, 70000); await open(p); const x = await tab("roth"), n = grid("YEAR", YW); T("G-9b a plan that ends before the conversion years do: the table stops with it, and the total counts the years it has", n.length === 6 && n[5][0] === "2034" && /Total conversion \( ?6 ?yr\)/.test(x), J([n.map(r => r[0]), (/Total conversion.{20}/.exec(x) || [""])[0]])); }
     // a scenario in which the Withdrawal tab's Traditional money runs out first
     { const p = plan(HH[3][1], 70000); await open(p); const bear = btns().find(b => /BEAR/i.test(b.textContent || "") && !/BULL/i.test(b.textContent)); if (!bear) { await tab("monte carlo"); } await click(btns().find(b => /BEAR/i.test(b.textContent || "") && !/BULL/i.test(b.textContent))); await flush(300); await tab("roth"); const n = Q("[data-dc-roth-apart]"), s = n ? n.textContent : "", tl = load(p, "bear"), t = g.rothYearTable({ retireYear: tl.targetRetireYear, rothAmount: 70000, taxYield: 2, scenarioPreset: "bear" }).rows.filter(r => Math.abs(r.conversion - r.convW) > 1);
       T("G-10 where one tab runs out of Traditional money first, the years are named with both amounts", t.length > 0 && t.every(r => s.includes(`${r.year} ($${Math.round(r.conversion).toLocaleString()} on the Taxes tab, $${Math.round(r.convW).toLocaleString()} on the Withdrawal tab)`)) && /BEAR/.test(s), J([t.map(r => [r.year, r.conversion, r.convW]), s])); }
