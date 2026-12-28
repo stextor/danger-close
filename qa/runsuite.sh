@@ -612,6 +612,12 @@ tally "t129-$CUR"   node t129_roth_table.mjs "$CUR"
 # saved choice; one Undo; nothing else moves; the built page in Chromium.
 tally "t130-$PRIOR" node t130_income_line.mjs "$PRIOR"
 tally "t130-$CUR"   node t130_income_line.mjs "$CUR"
+
+# t131 (v6.68) — dates, ages and asset classes a plan got wrong without saying so (D-48, D-88, D-89, D-102, D-104): the user's own day in five time zones; every age
+# and year whole or named; 500 damaged plans; a missing class and money still to come against twins; a plan that ends early on every tab; the guided setup's boxes;
+# nothing else moves; the built page in Chromium, by clock and time zone.
+tally "t131-$PRIOR" node t131_plan_facts.mjs "$PRIOR"
+TALLY_TIMEOUT=2400 tally "t131-$CUR"   node t131_plan_facts.mjs "$CUR"   # about 12 minutes: 24 dated plans and four plans' tabs in Chromium, and two plans' tabs on both builds
 echo "== TOOLING (not counted in APP TOTAL) =="
 tally "t21" node t21_tools.mjs
 tally "domdiff" node domdiff_withdrawal.mjs "$PRIOR" "$CUR"

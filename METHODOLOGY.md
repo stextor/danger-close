@@ -2751,8 +2751,8 @@ which v6.18's did not, stepping by a quarter in some months and not at all in ot
 **Simplifications, stated.**
 - **Quarters stay the unit.** An as-of date on the 28th counts its whole month; nothing is stepped monthly.
 - **The first quarter's return is scaled linearly** (the regime return and its noise times the share), not compounded by the month.
-- **My Data's as-of date is the UTC date of saving**, so an evening save in the Americas on a quarter's last day falls in the next quarter
-  (MissingFeatures, filed at v6.19).
+- **Closed at v6.68** *(D-48)*. **My Data stamped the plan with the UTC date**, tomorrow's from 7 pm Eastern (8 pm in summer), so an evening
+  save on a quarter's last day fell in the next quarter, and one on December 31 in the next year. From v6.68 it is the user's own date (last section).
 - **Closed at v6.20** *(D-45)*. **The Monte Carlo still read one month per quarter** for the expense table and charged a one-time row only if it
   was dated in a quarter's last month — the quarter's true last month from v6.19 (D-45; fixed at v6.20 with D-40 and D-44).
 - **Closed at v6.21** *(D-47)*. **The Stress tab's 30-year table** compared the median with `household × 1.04^years`, a benchmark that ignored
@@ -3087,7 +3087,7 @@ retirement year, either way; its post-retirement monthly figure is its post amou
 - **A plan saved before v6.24 keeps the dates it was given** — January to December, one-time costs in June. The editor's footnote says to
   check them; nothing can tell a re-dated table from one entered in whole years. Plans the guided setup built before v6.24 keep their June
   split and their 2079 end.
-- **An unedited Save & Apply also moves the plan's as-of date to today** (intended; its UTC date is D-48). Through v6.33 it also took
+- **An unedited Save & Apply also moves the plan's as-of date to today** (intended; the UTC date it used was D-48, closed at v6.68). Through v6.33 it also took
   spouse A's pre-tax contribution from the per-paycheck fields, so a plan holding only a monthly total stored $0 — MissingFeatures **D-58**,
   closed at v6.34 (*My Data keeps spouse A's stored pre-tax contribution (v6.34)*, below).
 - **A blank year falls back to today's year**, not the plan's as-of year (D-56). A retirement-year field that is not a year (blank, or
@@ -4715,3 +4715,43 @@ room ends where the switch would have to start, and a year it holds with nothing
 
 **D-100.** The bracket bar's headroom to the 24% cap added the year's own conversion back, so it was the room before converting anything, and did not say so. It is now what is left after it (on the example at $70,000, $324K where it said $394K). The first-year RMD cards give each person's whole name; the example's two both read *Spouse*.
 In Step 3, the marketplace table's *Room left* column is now *Under it by*, because it is income under the line and not dollars to convert.
+
+## The plan's own date, blank ages and money with no asset class (v6.68)
+
+*(D-48, D-88, D-89, D-102 and D-104 — `docs/SCOPE_D48_D88_D89.md`, decisions FC-1 to FC-4 (a), 2026-12-28.)*
+
+**What it changes.** How a plan is read and dated. No engine changes. A plan saved from My Data with whole years, ages of 50 or more and some money in it reads to the bit as in v6.67, apart from the date of its next save.
+
+**The date (D-48).** My Data, Start Fresh and the guided setup date a plan with the user's own calendar day (`localDay()`). Every engine counts from that date: the Monte Carlo from its quarter, the other tabs from its year.
+- *Through v6.67 My Data and Start Fresh used the UTC date.* On most evenings nothing moved. On a quarter's last evening the Monte Carlo lost a quarter. On December 31 the plan's year changed: the example's money at retirement reads $2,008,056 dated December 31, 2026 and $1,929,960 dated January 1, 2027.
+- *Through v6.67 the guided setup used January 1 of the year.* A plan built late in the year then counted months of growth that were already over. For the setup's $980,000 plan built on December 28, the share of 30-year runs that end above $500,000 falls from 11.2% to 8.8% retiring in 2027, from 40.8% to 39.2% retiring in 2029, and from 82.3% to 81.6% retiring in 2032.
+- A plan the setup built earlier keeps January 1 until its next Save & Apply. Nothing in a saved plan says when it was built.
+
+**Ages and years (D-88).** The loader makes each one whole, or removes it and uses the model's stand-in. Every change is named on My Data, with what is used instead.
+
+| Value | Read as | Through v6.67 |
+|---|---|---|
+| Plan-to age blank, 0 or under 50 | removed; the model uses 90 | raised to 50: that person had already died |
+| Plan-to age with a fraction | the next whole age, at most 120 | the Withdrawal tab stopped at the age below, the Monte Carlo ran to the age above |
+| Retirement year 0 or blank | removed; the model uses 2029 | 1950 |
+| Birth date it cannot read | removed; September 1963, or March 1966 for the spouse | the same, without naming the date |
+| Income stream's start and end | the start goes up to a whole year, the end down | paid the same, unsaid |
+| Claim age read from the plan's text | rounded and held to 62 to 70, as a stored one | used as read |
+
+A blank plan-to age made a plan look much better than it is. On the plan above, retiring in 2029, 40.8% of runs end above $500,000 with both ages filled. It read 55.1% with the first person's age blank and 71.4% with the spouse's.
+
+The guided setup no longer lets one through. A birth year that is not a whole year from 1900 to this year, or a plan-to age that is not a whole age from 50 to 120 still ahead of that person, stops at NEXT and says what is needed (FC-1 (a)). A saved plan can still carry the 50. My Data points out any plan-to age that was reached before the plan's own year, and changes nothing.
+
+**A plan with no year ahead (D-102, FC-2 (a)).** If the last plan-to year comes before the selected retirement year, or no later than the year the plan is dated, there is nothing to project. Every tab that projects then shows one message in place of its figures, the heading shows no success rate, and Ask AI is given none for that retirement year. Nine tabs project nothing and stay open: My Data, Expenses, Checklist, Exit Plan, Positions, Skins, Docs, Verify and Events. Through v6.67 the Taxes tab took the whole page down, and Backtest and Stress printed NaN.
+
+**Asset classes (D-89).**
+- *A holding with no class* (a backup edited by hand) takes its type's class, or stocks if it has no type either. Shares that are missing or all zero are worked out from the holdings. Through v6.67 the Monte Carlo earned nothing on that holding, and the Withdrawal tab left its balance out.
+- *Nothing saved yet, with money to come.* Contributions, and cash from a home move, earn the mix entered on My Data, or 60% stocks and 40% bonds. This is the rule money under Other accounts has had since v6.59. Through v6.67 they earned nothing: a plan 15 years out saving $4,000 a month read 3.5%, against 76.5% with $1 already saved.
+- *An old plan with shares of its own and no holdings* opens My Data's three boxes at those shares, so a save keeps them. Hedges have no box. That share is counted as cash there, and the note under the boxes says so.
+
+**A retirement date already past (D-104).** The cards at the top give the median balance at each retirement date. A date before the plan's own has none, and the card says the date has passed. It printed *$NaNM*.
+
+**Simplifications, stated.**
+- A plan-to age that is possible but a slip, such as 62 for 92, is not caught unless it is already past.
+- When a holding has neither class nor type, stocks is a guess, and it is named.
+- **Contributions are still counted in whole years from the plan's year on every tab but the Monte Carlo (D-103, open).** A plan dated in December counts that whole year's contributions again. On the example that is $34,200, and it is optimistic. The guided setup sets no contributions, so its new date does not add to this.

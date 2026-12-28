@@ -1,5 +1,52 @@
 # Changelog
 
+## v6.68 — blank ages, a plan's own date, and plans that end before they retire (D-48, D-88, D-89, D-102, D-104)
+
+**Fixes to how a plan is read and dated. No engine changes.** `docs/SCOPE_D48_D88_D89.md`: FC-1 to FC-4 (a), as Steve decided on 2026-12-28. Built on v6.67 (source `1600d660…`).
+
+**What was wrong.**
+- **A plan-to age left blank in the guided setup was read as 50 (D-88).** That person had then already died, and the plan looked much better than it was. On the setup's $980,000 plan retiring in 2029, 40.8% of runs end above $500,000. It read 55.1% with the first person's age blank and 71.4% with the spouse's.
+- **A plan that ended before it retired broke the app (D-102).** The Taxes tab took the whole page down, and Backtest and Stress printed NaN. A blank plan-to age, an 8 typed for 88, or +1 YEAR could each do it. Reloading recovered, and no saved data was lost.
+- **A plan could be saved under the wrong date (D-48).** My Data and Start Fresh used the UTC date, tomorrow's from 7 pm Eastern (8 pm in summer). On December 31 that is another year, and every tab moved: the example's money at retirement reads $2,008,056 dated December 31, 2026 and $1,929,960 dated January 1, 2027. The guided setup dated every plan January 1, so one built late in the year counted months already over.
+- **Money with no asset class (D-89).** In a backup edited by hand, a holding with no class earned nothing in the Monte Carlo and was missing from the Withdrawal tab. With nothing saved yet, contributions earned nothing. My Data replaced an old plan's own shares with 60/40 on a save.
+
+**What changed.**
+- **The guided setup stops at NEXT** when a birth year or plan-to age is blank or cannot be right, and says what is needed. It never guesses an age. Its Review line shows both.
+- **A plan-to age under 50, or none, is removed** and the model uses 90. A fraction goes up to the next whole age. A retirement year of 0 or blank is a missing one, not 1950. A stream's half years are made whole, which moves no figure. A claim age read from a plan's text gets the 62 to 70 check. My Data names every change, and what the model uses in place of a value it removed.
+- **Every tab that projects says when the plan ends** if that is before it retires, or if the plan is already over. The nine that project nothing stay open.
+- **A plan is dated with your own day,** by My Data, Start Fresh and the guided setup alike.
+- **A missing asset class** is read from the holding's type, or as stocks, and named. Shares that are missing or all zero are worked out from the holdings. Contributions with nothing saved earn the mix entered on My Data, or 60% stocks and 40% bonds. My Data's mix boxes open at an old plan's own shares.
+- **My Data points out a saved plan-to age that has already passed.** A plan built with a blank age before this release still carries the 50.
+- **D-104.** The card for a retirement date already past read *median@retire: $NaNM*. It now says the date has passed.
+
+A plan saved from My Data with whole ages of 50 or more and some money in it changes only by the date of its next save.
+
+METHODOLOGY gains *The plan's own date, blank ages and money with no asset class (v6.68)*. The Field Manual's backup paragraph, its Guided Setup row and §13 are updated. The four version sites read v6.68.
+
+**MC parity:** ten of ten identical.
+
+**Tests.**
+- **`t131_plan_facts.mjs` (new, both legs;** the v6.67 leg pins each fault). **§A:** the date at 405 moments in five time zones. **§B:** EXTINCTION, by parser — no plan is dated any other way. **§C:** each age and year against a plainly written twin, to the bit. **§D:** EXTINCTION — 500 damaged plans. **§E:** asset classes, and money still to come. **§F:** the rendered app. **§G:** the plan as read and every engine, to the bit, against v6.67 on
+  the example, every fixture household and 24 random plans. **§H:** every tab, word for word, against v6.67's. **§P:** the built page in Chromium: 24 plans saved by clock and time zone, the setup's boxes by keyboard, every tab of four plans that end early, and three phone widths.
+- **Re-gated, each for this change:** `t122` C-7 only. It held that a plan with no money has no asset mix; that is now true only when none is to come. `runsuite.sh` gives `t131` a longer time limit.
+- **Registered.** `v668` by an AST registration, and by hand in `t1`, `t4`, `t33`, `t45`, `t47`, `t48`, `t93` and `t124` to `t130`. `runsuite.sh` lists `t131`; `qa-baseline/dom_entry_v668.jsx` is new, and `qa-baseline/shim.txt` exposes the new functions.
+
+**Counts**, from the full suite run from the packaged copies:
+- **14,381 app checks across 130 app suites, 0 failed, 0 DIED**: 7,812 current-leg, 6,084 prior-leg (v6.67), 236 and 239 in the two attribution runs, MC parity 10/10.
+- Tooling: `t21` 64, `domdiff` 32, `sets` 12 + 12. GRAND **14,501**, 0 failed.
+- Against v6.67, the current leg (+114): `t131` (+116, new) and `t130` (−2: its two comparisons with v6.66 need that build in the folder). The prior leg (+65): `t131`'s v6.67 leg (+15), `t130` (+49: v6.67 has the income line and v6.66 did not) and `t30` (+1).
+
+**Controls.** `qa/tools/controls_v668_facts.py`, run on a copy of the run folder: **44 of 44 as expected**, files restored. Four of them first crashed the suite instead of failing a check; `t131` was made to survive a broken page, and those four were run again.
+
+**Disclosed.**
+- A plan the guided setup built before this release keeps its January 1 date until its next Save & Apply. Nothing in it says when it was built.
+- A plan-to age that is possible but a slip, such as 62 for 92, is not caught unless it is already past.
+- **D-103, filed and open:** every tab but the Monte Carlo counts contributions in whole years from the plan's year, so a plan dated in December counts that year's again ($34,200 on the example; optimistic). It gets its own scope next.
+
+**Not tested:** Safari, Firefox and a real phone. The browser here is Chromium, with touch, the clock and the time zone simulated.
+
+**Provenance.** Source `046e3b2a6720b91eb30f27827de86082` · built `index.html` `13a40f0b3b003631a55cb61d3dfcce9a` (vite 5.4.21, `npm ci`) · `smoke_built` 22 of 22 on the packaged page.
+
 ## v6.67 — a line for each year, the room under it, and a button that sets your years to it (D-99, D-100)
 
 **A new view on the Roth tab. No engine changes, and no figure moves until an amount does.** Release 2 of `docs/SCOPE_INCOME_VIEW.md`: FB-4 to FB-6 (a), as Steve decided on 2026-12-27. Built on v6.66 (source `72708d33…`).

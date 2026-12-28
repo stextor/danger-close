@@ -17,10 +17,10 @@ import { dirname, join } from "path";
 import { fileURLToPath } from "url";
 import { credit, guideline, people65, swap, year } from "./tools/aca_oracle.mjs";
 console.error = () => {}; console.warn = () => {};
-const HERE = dirname(fileURLToPath(import.meta.url)), VER = process.argv[2] || "v667", require = createRequire(import.meta.url);
-const KNOWN_VERSIONS = ["v664", "v665", "v666", "v667"];
+const HERE = dirname(fileURLToPath(import.meta.url)), VER = process.argv[2] || "v668", require = createRequire(import.meta.url);
+const KNOWN_VERSIONS = ["v664", "v665", "v666", "v667", "v668"];
 if (!KNOWN_VERSIONS.includes(VER)) { console.log(`\n  ✗ FATAL: version tag "${VER}" is not registered in this suite. Registered: ${KNOWN_VERSIONS.join(", ")}`); process.exit(1); }
-const POST = ["v665", "v666", "v667"].includes(VER);   // an array, so the next registration widens it
+const POST = ["v665", "v666", "v667", "v668"].includes(VER);   // an array, so the next registration widens it
 const C_PRIOR = "v" + "664";           // the prior build — spelled so the registrar cannot widen it
 const KD = d => `[KNOWN DEFECT 2026-12-25, ${d} — flips at v6.65]`;
 const ON = x => !process.env.T128_SECTIONS || process.env.T128_SECTIONS.split(",").includes(x);   // the negative controls' switch only
@@ -69,7 +69,7 @@ if (ON("A")) {
     T("A-2 …the credit is worked out by one function, called from one helper, the comparison and the Verify tab; the poverty line likewise", sub === "acaCreditAt,buildVerificationChecks,runRothStrategies" && fpl === "acaBelowFloor,acaContext,acaSubsidyAnnual,buildVerificationChecks,runRothStrategies", J([sub, fpl]));
     T("A-3 …and one rule says who is on the marketplace: the comparison's is the shared one by another name", heads.length === 2 && uniq(heads.map(h => top(h.anc))) === "acaContext,runRothStrategies" && code(heads.find(h => h.n.id.name === "acaHeads").n.init) === "acaCx.headsAt", J(heads.map(h => code(h.n).slice(0, 80))));
     const D1 = all(AST, n => call(n, "computeWithdrawalPlan", "withdrawalPlanSeries")), noY = D1.filter(({ n }) => !(n.arguments[0].type === "ObjectExpression" && n.arguments[0].properties.some(p => p.key && p.key.name === "taxYield")));
-    T(`A-4 all ${D1.length} calls of the Withdrawal plan are given the dividend yield, which the limit counts`, D1.length === (["v667"].includes(VER) ? 8 : ["v666"].includes(VER) ? 7 : 6) /* the seventh from v6.66: the Roth tab's year table; the eighth from v6.67: the room under its line */ && !noY.length, J(noY.map(h => h.n.loc.start.line)));
+    T(`A-4 all ${D1.length} calls of the Withdrawal plan are given the dividend yield, which the limit counts`, D1.length === (["v667", "v668"].includes(VER) ? 8 : ["v666"].includes(VER) ? 7 : 6) /* the seventh from v6.66: the Roth tab's year table; the eighth from v6.67: the room under its line */ && !noY.length, J(noY.map(h => h.n.loc.start.line)));
     const b3 = all(AST, n => n.type === "SpreadElement" && call(n.argument, "acaPlanFields")), pb = all(AST, n => n.type === "Property" && n.key.name === "convTaxFunding");
     T("A-5 each of the three plans built for the comparison carries the limit, the cushion and spouse B's own retirement year", b3.length === 3 && pb.length === 3 && b3.every(h => pb.some(q => q.anc.at(-1) === h.anc.at(-1))), J([b3.length, pb.length]));
     const by = all(AST, n => n.type === "AssignmentExpression" && code(n).startsWith("byYr[y] =") && top([]) === "(module)").map(h => code(h.n)); T("A-6 the schedule's year is the tax, the surcharge and the lost credit", by.length === 1 && by[0] === "byYr[y] = taxByYr[y] + (irmaaByYr[y] || 0) + (acaByYr[y] || 0)", J(by));
@@ -245,7 +245,7 @@ if (ON("G")) {
     const says = tx(Q("[data-dc-aca-says]")), t0 = s0.acaYears.reduce((x, y) => x + y.lostToday, 0); T(`G-5 …says what they lose (${usd(t0)}), who charges it, which years are over, and that My Data has a switch, off`, says.includes(`These years lose ${usd(t0)} of credit in all, in today's dollars`) && /The Monte Carlo, the Stress tab and What Breaks charge it\. Over the line in 2029 and 2030\. My Data has a switch, "Keep income under the marketplace line", and it is off\./.test(says), says);
     await tab("income"); await settle(); const card = tx(Q("[data-dc-mc-aca-card]")); T("G-6 the Income tab's card names it beside the tax", card === `plus marketplace credit lost in 2029 and 2030: ${usd(t0)} in all (today's dollars) — the Roth tab's table of marketplace years`, card);
     // 2 · My Data: the switch appears with a premium, off; the credit to check the row against
-    await tab("my data"); const box = () => Q("[data-dc-aca-hold]"), cus = () => Q("[data-dc-aca-cushion]"), line = tx(Q("[data-dc-aca-credit]")); const ALWAYS = ["v667"].includes(VER);   // v6.67 (FB-5 (a)): the cushion serves the Roth tab's line too, so its box is there without the switch
+    await tab("my data"); const box = () => Q("[data-dc-aca-hold]"), cus = () => Q("[data-dc-aca-cushion]"), line = tx(Q("[data-dc-aca-credit]")); const ALWAYS = ["v667", "v668"].includes(VER);   // v6.67 (FB-5 (a)): the cushion serves the Roth tab's line too, so its box is there without the switch
     T(`G-7 My Data: the switch is off, ${ALWAYS ? "the cushion box shows the opening $2,500" : "no cushion box shows"}, and the model's own credit is given a month in today's dollars for each year`, !!box() && !box().checked && (ALWAYS ? !!cus() && cus().value === "2500" : !cus()) && s0.acaYears.every(y => line.includes(`${y.yr} ${usd(y.ref / y.k / 12)}`)) && /read as the price after this credit\. A row that holds the full price counts a lost credit twice\./.test(line), line);
     await type(premiumBox(), "0"); T("G-8 with no premium there is no switch", !box()); await type(premiumBox(), "3200");
     // 3 · on, saved, reloaded, backed up

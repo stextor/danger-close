@@ -32,6 +32,8 @@ export const __g = {
   rothSpendByYr: _g("rothSpendByYr"), rothRowOrder: _g("rothRowOrder"),   // v6.61 (D-68): guarded — neither exists on the v6.60 leg
   // v6.62 (D-92) — the Roth amounts by year (t125). GUARDED: none exists on the v6.61 leg, where t125 asserts their absence.
   convFor: _g("convFor"), rothPlanOf: _g("rothPlanOf"), rothSays: _g("rothSays"), parseRothAmount: _g("parseRothAmount"), cleanRothPlan: _g("cleanRothPlan"), keepRothPlan: _g("keepRothPlan"),
+  // v6.68 (D-48, D-88, D-89, D-102) — the plan's date, a holding's class, the mix of money to come, and a plan that ends before it retires (t131). GUARDED: none exists on the v6.67 leg.
+  localDay: _g("localDay"), assetClassOf: _g("assetClassOf"), moneyToCome: _g("moneyToCome"), planMixWithoutHoldings: _g("planMixWithoutHoldings"), planEndYear: _g("planEndYear"), openTabs: _g("OPEN_TABS"),
   // v6.64 (D-96, D-98) — the save and its outcome (t127). GUARDED: PLAN_REFUSED does not exist before v6.62.
   acaContext: _g("acaContext"), acaContextOf: _g("acaContextOf"), acaPlanFields: _g("acaPlanFields"), acaPlanYears: _g("acaPlanYears"), acaYearsFor: _g("acaYearsFor"), acaHeldDraw: _g("acaHeldDraw"),   // v6.65 (D-93, D-94) — GUARDED
   acaRefCredit: _g("acaRefCredit"), acaCreditAt: _g("acaCreditAt"), acaOverLine: _g("acaOverLine"), acaCushionOf: _g("acaCushionOf"), yearsSay: _g("yearsSay"), setAcaRegime: (v) => { const was = ACA_REGIME; ACA_REGIME = v; return was; },
