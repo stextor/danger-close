@@ -20,7 +20,7 @@
 # on the last line (tally sums them).
 import os, sys, json, subprocess
 VER = sys.argv[1] if len(sys.argv) > 1 else ""
-KNOWN_VERSIONS = ["v582", "v583", "v584", "v585", "v586", "v587", "v588", "v589", "v590", "v591", "v593", "v594", "v595", "v596", "v597", "v598", "v599", "v600", "v601", "v602", "v603", "v604", "v605", "v606", "v607", "v608", "v609", "v610", "v611", "v612", "v613", "v614", "v615", "v616", "v617", "v618", "v619", "v620", "v621", "v622", "v623", "v624", "v625", "v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669"]
+KNOWN_VERSIONS = ["v582", "v583", "v584", "v585", "v586", "v587", "v588", "v589", "v590", "v591", "v593", "v594", "v595", "v596", "v597", "v598", "v599", "v600", "v601", "v602", "v603", "v604", "v605", "v606", "v607", "v608", "v609", "v610", "v611", "v612", "v613", "v614", "v615", "v616", "v617", "v618", "v619", "v620", "v621", "v622", "v623", "v624", "v625", "v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670"]
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(os.path.join(HERE, ".."))
 PAGE = os.path.abspath(sys.argv[2]) if len(sys.argv) > 2 else os.path.join(ROOT, "index.html")
 ok = 0; bad = 0; fails = []
@@ -88,7 +88,9 @@ walk.simple(ast, {
 }, base);
 // The retirement-date colours: the array literal that buildRetireOptions indexes. Every element must be a skin token.
 walk.simple(ast, { FunctionDeclaration(f) { if (f.id && f.id.name === 'buildRetireOptions') walk.simple(f, { VariableDeclarator(d) {
-  if (d.id.name === 'colors' && d.init && d.init.type === 'ArrayExpression') out.retireColors = d.init.elements.map(e => e.value); } }, base); } }, base);
+  if (d.id.name === 'colors' && d.init && d.init.type === 'ArrayExpression') out.retireColors = d.init.elements.map(e => e.value);
+  // v6.70 (D-105, FE-4 (a)): the buttons' colours are a map by distance from the planned year, because a retired plan has one button and one retiring this year two
+  else if (d.id.name === 'colors' && d.init && d.init.type === 'ObjectExpression' && d.init.properties.some(q => q.key.value === '-1')) out.retireColors = d.init.properties.map(q => q.value.value); } }, base); } }, base);
 out.docs = docs && docs.type === 'Literal' ? docs.value : '';
 process.stdout.write(JSON.stringify(out));
 """
@@ -110,7 +112,7 @@ _rim = [x for x in A["rgba"] if x.split(":", 1)[1].startswith("rgba(128,128,128,
 T("X-12 no rgba() literal outside SKINS and the Field Manual — every surface is a skin token (G-1); only the 2 neutral swatch rims remain",
   not _rg and len(_rim) == 2, f"{len(_rg)} tinted: " + ", ".join(_rg[:6]) + f" | rims {len(_rim)}")
 rc = A["retireColors"]
-T("X-7 the retirement-date colours are skin tokens", bool(rc) and all(isinstance(c, str) and c.startswith("var(--") for c in rc), str(rc))
+T("X-7 the retirement-date colours are skin tokens", bool(rc) and len(rc) == 3 and all(isinstance(c, str) and c.startswith("var(--") for c in rc), str(rc))
 d = A["docs"]
 T("X-8 the Field Manual no longer says the smallest text is below AA", bool(d) and "below the WCAG AA contrast threshold" not in d)
 T("X-9 …nor that the tab strip wraps heavily and fills the first screen (v5.81 fixed that)", bool(d) and "wraps heavily and fills the first screen" not in d)

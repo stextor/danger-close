@@ -1,5 +1,62 @@
 # Changelog
 
+## v6.70 — a plan that has already retired starts from its own year (D-105), and the mortgage what-if opens at $0 (F-39)
+
+**A modelling fix. It moves figures only on plans whose retirement year has begun or passed.** `docs/SCOPE_D105_PAST_RETIREMENT.md`: FE-1 to FE-4 (a), as Steve decided on 2026-12-29. Built on v6.69 (source `0d7cf348…`).
+
+**What was wrong.** Every projection but the Monte Carlo started at the retirement year. While that year is ahead, this is right. Once it had passed:
+- **The Withdrawal, Taxes, IRMAA and Roth tabs, What Breaks and Backtest took today's money back to it** and spent and converted in years already lived. They read low.
+- **The Monte Carlo read high,** because the tax it pays comes from those tabs, and they believed years of conversions were already done.
+- **Three stress tests lost their crash.** AI Bubble Burst, Stagflation and Sequence of Returns put their bad years at the retirement year. Two or three years later no bad year was left in the run, and nothing said so.
+
+One couple dated January 4, 2027, with $1,647,000 and $70,000 a year converted. Only the retirement year typed differs:
+
+| Retirement year typed | Withdrawal tab, end of plan | Monte Carlo above $500K (BULL-LEANING) | AI Bubble Burst, 10th percentile |
+|---|---|---|---|
+| 2027 | $2,161K, unchanged | 97.4%, unchanged | $985K, unchanged |
+| 2024 | $2,128K, now $2,161K | 97.8%, now 97.4% | $1,532K, now $985K |
+| 2022 | $2,008K, now $2,161K | 98.2%, now 97.4% | $1,551K, now $985K |
+
+**What changed.**
+- **Every projection starts in the plan's own year** once the retirement year has passed. When you retired is kept apart from where the projection starts: cash from a home move, which is already in the balances by then, is not counted again.
+- **A line on seven tabs says so:** *"You retired in 2022. This projection starts in 2027, the year this plan is dated."*
+- **The first year is still counted whole,** whatever month the plan is dated, and the same line now says that. The Monte Carlo counts the months left (D-106, filed).
+- **The three stress tests** put their bad years at the first year still to come. For a plan dated April or later in its own retirement year, that is the next January. The recovery note is back.
+- **The Medicare surcharge in the first two years** is set by income two years earlier, which no tab projects. For a year already lived in retirement, the first projected year's income stands in, in that year's dollars. The IRMAA tab marks those rows *already lived*. My Data's box for the last working years still sets a working year.
+- **The retirement-year buttons:** one once retirement has passed, two in the retirement year itself.
+- **The Roth tab** has no boxes for years already gone. Amounts saved for them stay with the plan and are not used.
+- **The Monte Carlo tab** no longer shows an accumulation run from the retirement year on.
+- **F-39: the mortgage what-if opens at $0,** all cash. It opened at $125,000 for everyone. No other figure reads it.
+
+**A plan still to retire does not move.** Every engine, both Monte Carlos, the stress tests and the buttons are v6.69's to the bit on 42 plans, and every tab reads word for word as it did.
+
+METHODOLOGY gains *Where a projection starts (v6.70)*. The Field Manual's §13 has a note. The four version sites read v6.70.
+
+**MC parity:** ten of ten identical.
+
+**Tests.**
+- **`t133_past_retirement.mjs` (new, both legs;** the v6.69 leg pins each fault). **§A:** the first year by hand, the stress tests' year, the line and the buttons. **§B:** EXTINCTION — no projection has a year already gone, on 210 plans: every household dated in each of the ten years after it retires. **§C:** the same plan with the current year typed gives the same figures, to the bit. **§D:** a home move is never counted twice, and by parser no call that takes the retirement year is handed the start year. **§E:** the Medicare years. **§F:** EXTINCTION — the three stress tests have their crash. **§G:** nothing else moves, and by parser no text of the page loses a space. **§H:** the rendered app, every tab against v6.69's. **§P:** the built page in Chromium, on a computer and three phones (`qa/tools/retired_page.py`).
+- **Re-gated:** `t10`, `t48`, `t82`, `t90`, `t92`, `t93`, `t95`, `t100`, `t112`, `t123`, `t124`, `t125` and `t128`: eight read source lines that changed, two hold an already retired plan, and `t92` moves the mortgage slider before it reads the loan sentence. Each keeps its v6.69 expectation on that leg.
+- **Registered.** `v670` by an AST registration, and by hand in `t1`, `t4`, `t33`, `t45`, `t47`, `t48`, `t93` and `t124` to `t132`. `runsuite.sh` lists `t133`; `qa-baseline/dom_entry_v670.jsx` is new, and `qa-baseline/shim.txt` exposes the new functions.
+
+**Counts**, from the full suite run from the packaged copies:
+- **14,587 app checks across 132 app suites, 0 failed, 0 DIED**: 7,887 current-leg, 6,215 prior-leg (v6.69), 236 and 239 in the two attribution runs, MC parity 10/10 identical.
+- Tooling: `t21` 64, `domdiff` 32, `sets` 12 + 12. GRAND **14,707**, 0 failed.
+- Against v6.69, the current leg (+45): `t133` +49 (new) and `t132` −4 (its comparisons with v6.68 run only beside that build). The prior leg (+27): `t132` +15 (v6.69 is now the prior build, and answers all of it but the comparisons; v6.68 had 15 checks) and `t133` +12 (new).
+- An earlier full run was stopped at `t45`, which found that this build had lost a space on the Stress tab (scope §8.7). These counts are from the run on the corrected build. In that run `t48` failed one check, which reads how the source lists the retirement buttons' colors; the check was taught the new form, and `t48` was run again alone.
+
+**Controls.** `qa/tools/controls_v670_retired.py`, run on a copy of the run folder: **52 of 52 as expected**, files restored. On the first run three faults were caught, but by the suite stopping or by fewer checks than named: the suite now reports a broken engine as a failed check, and one expectation was too wide. A fourth changed nothing the app shows, and a lost space took its place (scope §8.7). Every engine fault, and every fault whose checks changed, was then run again.
+
+**Disclosed.**
+- **D-106, filed and open:** the first year is counted whole. In December that can read up to $82K low or $23K high at the end of the plan, on the two couples measured.
+- The first two Medicare years are an estimate for a retired plan: the app does not know what the household's income was.
+- **F-40, filed and open:** the Verify tab is 12 px too wide on a 360 px phone. It was in v6.69 too.
+- **F-41, filed and open:** two sentences lack a space, one on the Taxes tab (*income).MFJ brackets*) and one on Backtest (*asset mix(cash*). They were in v6.69 too.
+
+**Not tested:** Safari, Firefox and a real phone.
+
+**Provenance.** Source `228a7ba01a4e3d9a6e6f31e4cc966617` · built `index.html` `7cab0e2b05d4e9464ae4975219d68c08` (vite 5.4.21, `npm ci`) · `smoke_built` 22 of 22 on the packaged page.
+
 ## v6.69 — contributions counted by the month, on every tab (D-103)
 
 **A modelling fix. It moves figures on most plans that have contributions.** `docs/SCOPE_D103_CONTRIB_MONTHS.md`: FD-1 (a) and FD-2 (a), as Steve decided on 2026-12-28. Built on v6.68 (source `046e3b2a…`).

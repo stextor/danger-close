@@ -16,10 +16,10 @@ import { spawnSync } from "child_process";
 import { dirname, join } from "path";
 import { fileURLToPath } from "url";
 console.error = () => {}; console.warn = () => {};
-const HERE = dirname(fileURLToPath(import.meta.url)), VER = process.argv[2] || "v669", require = createRequire(import.meta.url);
-const KNOWN_VERSIONS = ["v665", "v666", "v667", "v668", "v669"];
+const HERE = dirname(fileURLToPath(import.meta.url)), VER = process.argv[2] || "v670", require = createRequire(import.meta.url);
+const KNOWN_VERSIONS = ["v665", "v666", "v667", "v668", "v669", "v670"];
 if (!KNOWN_VERSIONS.includes(VER)) { console.log(`\n  ✗ FATAL: version tag "${VER}" is not registered in this suite. Registered: ${KNOWN_VERSIONS.join(", ")}`); process.exit(1); }
-const POST = ["v666", "v667", "v668", "v669"].includes(VER);   // an array, so the next registration widens it
+const POST = ["v666", "v667", "v668", "v669", "v670"].includes(VER);   // an array, so the next registration widens it
 const C_PRIOR = "v" + "665";           // the prior build — spelled so the registrar cannot widen it
 const KD = "[KNOWN DEFECT 2026-12-27, D-99 — flips at v6.66]";
 const DUMP = process.argv[3] === "--dump" ? process.argv[4] : null;
@@ -184,7 +184,7 @@ if (ON("G") || DUMP) {
   const settle = async n => { let a = n ? await tab(n) : text(), b; for (let q = 0; q < 40; q++) { await flush(500); b = text(); if (a === b && !/recalculat|computing|running/i.test(a)) break; a = b; } return text(); };
   if (DUMP) { await open(P0); await flush(2500); const o = {}; await showAll(); for (const n of tabNames()) if (!/^(docs|my data|skins)$/.test(n)) o[n] = await settle(n); writeFileSync(DUMP, J(o)); finished = true; process.exit(0); }
 
-  const YW = ["v667", "v668", "v669"].includes(VER) ? 12 : 9;   // cells a row of the year table: v6.67 adds LINE, ROOM LEFT and STATUS after the nine
+  const YW = ["v667", "v668", "v669", "v670"].includes(VER) ? 12 : 9;   // cells a row of the year table: v6.67 adds LINE, ROOM LEFT and STATUS after the nine
   const grid = (head, w) => { const h = [...BD().querySelectorAll("div")].find(d => d.children.length === 0 && d.textContent.trim() === head); if (!h) return []; const c = [...h.parentElement.children].map(x => x.textContent.replace(/\s+/g, " ").trim()), o = []; for (let n = w; n + w - 1 < c.length; n += w) o.push(c.slice(n, n + w)); return o; };
   const kd = v => `$${(v / 1000).toFixed(0)}K`, first = s => (/^\$[\d,]+K?/.exec(s) || ["—"])[0];
   const plan = (p, amt) => ({ ...clone(p), rothPlan: { all: amt, byYear: {} } });

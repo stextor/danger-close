@@ -36,6 +36,9 @@ export const __g = {
   localDay: _g("localDay"), assetClassOf: _g("assetClassOf"), moneyToCome: _g("moneyToCome"), planMixWithoutHoldings: _g("planMixWithoutHoldings"), planEndYear: _g("planEndYear"), openTabs: _g("OPEN_TABS"),
   // v6.69 (D-103) — the months of contributions still to come, the yearly bonuses, and the one formula My Data's line shares (t132). GUARDED: none exists on the v6.68 leg.
   contribMonthsTo: _g("contribMonthsTo"), contribBonusesTo: _g("contribBonusesTo"), contribFace: _g("contribFace"),
+  // v6.70 (D-105): where a projection starts, its note, the stress tests' crash year and the lived years' income (undefined on earlier builds)
+  homeMoveAtRetirement: _g("homeMoveAtRetirement"), taxableBaseAt: _g("taxableBaseAt"),   // both older; read by t133
+  projStart: _g("projStart"), projStartNote: _g("projStartNote"), stressStartYear: _g("stressStartYear"), livedMagiFor: _g("livedMagiFor"),
   // v6.64 (D-96, D-98) — the save and its outcome (t127). GUARDED: PLAN_REFUSED does not exist before v6.62.
   acaContext: _g("acaContext"), acaContextOf: _g("acaContextOf"), acaPlanFields: _g("acaPlanFields"), acaPlanYears: _g("acaPlanYears"), acaYearsFor: _g("acaYearsFor"), acaHeldDraw: _g("acaHeldDraw"),   // v6.65 (D-93, D-94) — GUARDED
   acaRefCredit: _g("acaRefCredit"), acaCreditAt: _g("acaCreditAt"), acaOverLine: _g("acaOverLine"), acaCushionOf: _g("acaCushionOf"), yearsSay: _g("yearsSay"), setAcaRegime: (v) => { const was = ACA_REGIME; ACA_REGIME = v; return was; },

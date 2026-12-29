@@ -623,6 +623,11 @@ TALLY_TIMEOUT=2400 tally "t131-$CUR"   node t131_plan_facts.mjs "$CUR"   # about
 # adds, read back from its planned path; one count and one formula, by parser; a later spouse; December 31 against January 1; nothing else moves; My Data's line.
 tally "t132-$PRIOR" node t132_contrib_months.mjs "$PRIOR"
 TALLY_TIMEOUT=1800 tally "t132-$CUR"   node t132_contrib_months.mjs "$CUR"   # every tab of a January plan rendered on both builds
+
+# t133 (v6.70) — a plan whose retirement year has passed (D-105), and the mortgage what-if at $0 (F-39): no projection has a year already gone, on every household
+# in each of the ten years after it retires; the same plan with the current year typed; a home move; the Medicare years; the stress tests' crash; the page.
+tally "t133-$PRIOR" node t133_past_retirement.mjs "$PRIOR"
+TALLY_TIMEOUT=2400 tally "t133-$CUR"   node t133_past_retirement.mjs "$CUR"   # every tab of a plan on both builds, and the built page in Chromium
 echo "== TOOLING (not counted in APP TOTAL) =="
 tally "t21" node t21_tools.mjs
 tally "domdiff" node domdiff_withdrawal.mjs "$PRIOR" "$CUR"

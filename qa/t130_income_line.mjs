@@ -20,10 +20,10 @@ import { fileURLToPath } from "url";
 import { fedModel, irmaaModel } from "./tables_v649.mjs";
 import { year as acaYear } from "./tools/aca_oracle.mjs";
 console.error = () => {}; console.warn = () => {};
-const HERE = dirname(fileURLToPath(import.meta.url)), VER = process.argv[2] || "v669", require = createRequire(import.meta.url);
-const KNOWN_VERSIONS = ["v666", "v667", "v668", "v669"];
+const HERE = dirname(fileURLToPath(import.meta.url)), VER = process.argv[2] || "v670", require = createRequire(import.meta.url);
+const KNOWN_VERSIONS = ["v666", "v667", "v668", "v669", "v670"];
 if (!KNOWN_VERSIONS.includes(VER)) { console.log(`\n  ✗ FATAL: version tag "${VER}" is not registered in this suite. Registered: ${KNOWN_VERSIONS.join(", ")}`); process.exit(1); }
-const POST = ["v667", "v668", "v669"].includes(VER);   // an array, so the next registration widens it
+const POST = ["v667", "v668", "v669", "v670"].includes(VER);   // an array, so the next registration widens it
 const C_PRIOR = "v" + "666";           // the prior build — spelled so the registrar cannot widen it
 const KD = "[KNOWN DEFECT 2026-12-27, D-100 — flips at v6.67]";
 const DUMP = process.argv[3] === "--dump" ? process.argv[4] : null;

@@ -3368,7 +3368,8 @@ and a year reads (DT-2 (a)):
 - **the newest held table before it, indexed forward from that table's year** — every year after the newest table, at the rates of *One dollar
   unit and one inflation clock* (above): *i* − 0.25 point for the §1(f)(3) family, *i* for the IRMAA tiers, surcharges and the wage base;
 - **the oldest table deflated from its year**, for a year before every held table — what v6.32 did for such a row on a plan dated 2026. Such
-  rows belong to a plan dated before 2026 or to one already retired (a 2024 retirement year on a plan dated 2026 has 2024 and 2025 rows).
+  rows belong to a plan dated before 2026 or to one already retired (through v6.69, a 2024 retirement year on a plan dated 2026 had 2024 and 2025 rows; from v6.70 no row is
+  before the plan's own year).
   *(The scope's DT-2 (a) first said "as it stands, no deflation", on two premises the build review found false: that only a plan dated before
   2026 reaches such a row, and that v6.32 did not deflate there. It did, for every already-retired plan. Steve, 2026-10-27: "Deflate before
   2026" — so every plan dated 2026, retired or not, prices to the bit what it did.)*
@@ -4557,7 +4558,7 @@ not search for amounts that would hold on every tab.
 - A year that converts less than was typed is listed under the ladder table, with both figures.
 - A note names the years in which the comparator converts one spouse's money only; the Withdrawal, Taxes and IRMAA tabs, and from v6.66 the ladder table, convert from both spouses' (EA-3, decided at v6.61; FB-3, decided at v6.66). Through v6.65 the table followed the comparator, and those years' boxes were marked.
 - The Events reminder names the year's own amount. A year set to $0 raises no alarm.
-- On a plan already retired, the years that have passed are marked. The model starts at the retirement year, so it converts in them too.
+- On a plan already retired, the boxes start at the plan's own year (from v6.70; before it, the years that had passed were marked and converted in).
 
 **The 25-cell grid is unchanged.** It still tries the same amount in every year, and the bracket and IRMAA fills. It does not search over year-by-year patterns, so a pattern of your own can rank above all 25.
 
@@ -4785,4 +4786,34 @@ The guided setup no longer lets one through. A birth year that is not a whole ye
 - The month a plan is dated counts whole, on its first day or its last.
 - Dollars are still carried to retirement by whole years of inflation. Balances and spending both are, so in today's dollars this mostly cancels.
 - HSA contributions count in the Monte Carlo alone, by design (*Contribution accrual (v5.10)*).
-- **A plan whose retirement year has passed starts over from that year** on every tab but the Monte Carlo, and spends and converts through years already lived (D-105, open). Typing the current year as the retirement year avoids most of it.
+- *(Closed at v6.70, D-105, the next section.)* A plan whose retirement year had passed started over from that year on every tab but the Monte Carlo, and spent and converted through years already lived.
+
+## Where a projection starts (v6.70)
+
+*(D-105 — `docs/SCOPE_D105_PAST_RETIREMENT.md`, decisions FE-1 to FE-4 (a), 2026-12-29.)*
+
+**The rule.** The Withdrawal, Taxes, IRMAA and Roth tabs, What Breaks, Backtest and the Social Security tab's yearly table start in the retirement year, or in the plan's own year when that is later (`projStart`). The Monte Carlo starts at the plan's own date, as it always has.
+
+**When you retired is a separate fact.** It decides what arrived at retirement. Cash from a home move counts only while retirement is ahead or in the quarter the plan is dated: once it has passed, that cash is in the balances. It also decides which years were working years.
+
+**Through v6.69** every one of these projections started at the retirement year, whatever the plan's date. Once that year had passed, a projection took today's money back to it at the plan's inflation, then spent and converted through years already lived.
+
+| One couple dated January 2027, $1,647,000, $70,000 a year converted | Years already gone | Spent in them | Converted in them | Withdrawal tab, end of plan | From v6.70 |
+|---|---|---|---|---|---|
+| Retirement year typed: 2027 | 0 | $0 | $0 | $2,161K | $2,161K |
+| 2024 | 3 | $124K | $221K | $2,128K | $2,161K |
+| 2022 | 5 | $279K | $378K | $2,008K | $2,161K |
+| 2018 | 9 | $644K | $715K | $1,673K | $2,161K |
+
+**Which way it erred.** Low on those tabs. High in the Monte Carlo, whose tax comes from them: 98.2% above $500K with 2022 typed, where it now reads 97.4% (BULL-LEANING, 20,000 paths).
+
+**The stress tests.** AI Bubble Burst, Stagflation and Sequence of Returns force their bad years on calendar years. The first is the retirement year while it is ahead. From v6.70, once that year has begun or passed, it is the plan's own year for a plan dated January to March, and the next one from April (`stressStartYear`). Through v6.69 it was always the retirement year. A year or more after retirement the bad years fell before the run began, and a crash dated from a December plan lasted a few weeks.
+
+**The Medicare surcharge in the first two years.** Medicare sets a premium from income two years before, and no projection has income for the two years before it starts.
+- **A working year** (before the retirement year) is set by My Data's *Household MAGI in your last working years*, as since v6.35. Blank, it carries no surcharge.
+- **A year already lived in retirement** has no figure anywhere in the plan. The first projected year's own income stands for it, taken back to that year's dollars at the plan's inflation. It is an estimate. For one person converting $150,000 a year it is about $4,800 in each of the two years; for most couples it is nothing.
+- The Monte Carlo is charged the same amounts. The Roth comparison charges every strategy the same ones, since what was earned then does not depend on what is converted now.
+
+**The first year is counted whole.** When the plan's own year is the first year projected, the yearly tabs charge and grow all twelve months of it, whatever month the plan is dated. The Monte Carlo counts only the months left. The difference is nothing in January and largest in December, and it goes both ways. A couple drawing $85,000 a year reads $82K low at the end of the plan ($1,589K for $1,671K), because it pays for months already lived. One drawing $20,000 reads $23K high ($2,181K for $2,158K), because the year's growth is worth more than its draw. The tabs say so (D-106, open).
+
+**The retirement-year buttons** offer one year earlier and one later while retirement is ahead. In the retirement year itself there is no earlier one. Once it has passed there is one button, the year they retired, because every choice would start in the same year.
