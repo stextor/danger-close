@@ -9,15 +9,16 @@
 //   §G  the copy and the pages
 // Backtest, What Breaks and the Roth tab's plan live inside the component, so they are LIFTED here: their own source text, cut at fixed
 // anchors, is compiled as functions beside the module (a missing anchor stops the suite). usage: node t123_home_cash_income.mjs v660
+import { countsMonths } from "./months_v669.mjs";   // v6.69 (D-103): the planned contributions counted by the month
 import { existsSync, readFileSync, writeFileSync, unlinkSync } from "fs";
 import { createRequire } from "module";
 import { dirname, join } from "path";
 import { fileURLToPath } from "url";
 console.error = () => {}; console.warn = () => {};
 const HERE = dirname(fileURLToPath(import.meta.url)), VER = process.argv[2] || "v660", require = createRequire(import.meta.url);
-const KNOWN_VERSIONS = ["v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668"];
+const KNOWN_VERSIONS = ["v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669"];
 if (!KNOWN_VERSIONS.includes(VER)) { console.log(`\n  ✗ FATAL: version tag "${VER}" is not registered in this suite. Registered: ${KNOWN_VERSIONS.join(", ")}`); process.exit(1); }
-const POST = ["v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668"].includes(VER);   // an array, so the next registration widens it
+const POST = ["v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669"].includes(VER);   // an array, so the next registration widens it
 const C_PRIOR = "v" + "659";           // §F's prior leg — spelled so the registrar cannot widen it
 const KD = id => `[KNOWN DEFECT 2026-12-24, ${id} — flips at v6.60]`;
 const ON = x => !process.env.T123_SECTIONS || process.env.T123_SECTIONS.split(",").includes(x);   // the negative controls' switch only
@@ -79,7 +80,7 @@ if (ON("A")) {
     const ret = c => cash(c, p => { p.retireYear = as; }); load(g, ret(0)); const r0 = [J(plan(g, as)), J(g.BT(as).runs), g.WB(as).start]; load(g, ret(130000)); const path = c => { load(g, ret(c)); seed(); return J(g.runExtendedMC(as, 5, 3, {}).plannedPath); };
     T("A-10 a plan retired before its as-of quarter gets none, on any tab, as in the Monte Carlo", J(r0) === J([J(plan(g, as)), J(g.BT(as).runs), g.WB(as).start]) && path(0) === path(130000), String(as));
     load(g, P0); { const W = g.WB(y), e = plan(g).schedule.at(-1).portfolioTotal, t = g.sched(y, { rothAmount: 70000, qcdAnnual: 0, taxYield: 2, scenarioPreset: "base" }).taxByYr[y];
-      T("A-11 MEASURED, the example as it ships (BASE): What Breaks reads 1.35×, $0.80M, −3.2%, 2 years; the Withdrawal plan ends with $2,412K; 2029's tax is $14,087 in today's dollars", W.maxSpendMult.toFixed(2) === "1.35" && W.maxShock === 800000 && (W.minReturn * 100).toFixed(1) === "-3.2" && W.maxCrashYears === 2 && Math.round(e / 1000) === 2412 && Math.round(t) === 14087, J([W.maxSpendMult, W.maxShock, W.minReturn, W.maxCrashYears, e, t])); }
+      T("A-11 MEASURED, the example as it ships (BASE): What Breaks reads 1.35×, $0.80M, −3.2%, 2 years; the Withdrawal plan ends with $2,412K ($2,392K from v6.69, D-103); 2029's tax is $14,087 in today's dollars", W.maxSpendMult.toFixed(2) === "1.35" && W.maxShock === 800000 && (W.minReturn * 100).toFixed(1) === "-3.2" && W.maxCrashYears === 2 && Math.round(e / 1000) === (countsMonths(VER) ? 2392 : 2412) && Math.round(t) === 14087, J([W.maxSpendMult, W.maxShock, W.minReturn, W.maxCrashYears, e, t])); }
   } else {
     load(g, cash(130000)); T(`A-1 ${KD("D-39")}: $130,000 of home-move cash changes neither the Withdrawal plan's opening nor Backtest's or What Breaks' start`, J(plan(g)._opening) === J(o0) && g.BT(y).start === b0 && g.WB(y).start === w0);
   }
@@ -100,7 +101,7 @@ if (ON("B")) {
     const r4 = R(-400000), a0 = oA(r0), a4 = oA(r4), ret = a => a.tradA + a.tradB + a.rothA + a.rothB, k4 = (ret(a0) - (400000 - a0.taxBal)) / ret(a0);
     T("B-7 by hand: −$400,000 empties the pool and the rest comes off the retirement accounts in proportion; more than everything leaves 0, never below", a4.taxBal === 0 && a4.basis === 0 && ["tradA", "tradB", "rothA", "rothB"].every(q => near(a4[q], a0[q] * k4)) && k4 < 1 && ret(oA(rN)) === 0 && oA(rN).taxBal === 0 && rN.every(r => Number.isFinite(r.estate)), J([a0, a4]));
     const order = r => [...r].sort((a, b) => b.estateToday - a.estateToday).map(x => x.key).join(" ");
-    if (["v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668"].includes(VER)) T("B-8 the example's strategy order now that each strategy pays for the spending (v6.61): fill 12% first and the slider second either way; the cash moves only the near-tie for third", order(r1) === "fill12 current none irmaa1 fill22 acaCliff fill24" && order(r0) === "fill12 current irmaa1 none fill22 acaCliff fill24", J([order(r1), order(r0)]));
+    if (["v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669"].includes(VER)) T("B-8 the example's strategy order now that each strategy pays for the spending (v6.61): fill 12% first and the slider second either way; the cash moves only the near-tie for third", order(r1) === "fill12 current none irmaa1 fill22 acaCliff fill24" && order(r0) === (countsMonths(VER) ? "fill12 current none irmaa1 fill22 acaCliff fill24" /* v6.69 (D-103): with less put in, the near-tie for third falls the same way without the cash */ : "fill12 current irmaa1 none fill22 acaCliff fill24"), J([order(r1), order(r0)]));
     else T("B-8 the example's strategy order, both ways of paying: the top five are v6.59's; the last two, $3K apart, trade places when paid from cash", order(r1) === "fill12 current irmaa1 fill22 none fill24 acaCliff" && order(r0) === "fill12 current irmaa1 fill22 none acaCliff fill24", J([order(r1), order(r0)]));
   } else {
     T(`B-1 ${KD("D-39")}: the Taxes and IRMAA rows, the Monte Carlo's tax and the Roth comparison are the same with and without $130,000`, (() => { const f = c => [J(rows(c).map(x => x.rows)), J(R(c)), first()]; return J(f(0)) === J(f(130000)); })());

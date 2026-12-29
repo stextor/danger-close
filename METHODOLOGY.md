@@ -1401,8 +1401,9 @@ Roth ladder, the strategy comparator, the solve-for grid, the Withdrawal schedul
 schedule, the IRMAA planner, and What-Breaks previously equaled TODAY'S positions — every
 future contribution between now and the retirement date was silently ignored, understating
 the Traditional and Roth pools those engines start from. v5.10 adds the missing dollars: four
-monthly fields (pre-tax and Roth, per spouse) accrue from the as-of year to each person's stop
-year and are added, per bucket and per owner, to the retirement-start snapshot.
+monthly fields (pre-tax and Roth, per spouse) accrue from the month the plan is dated to each person's stop
+year (by the month from v6.69; in whole years from the plan's year before it, the last section says why) and are
+added, per bucket and per owner, to the retirement-start snapshot.
 
 *(Corrected at v6.43: this paragraph was true of the Roth ladder, the comparator, the solve-for grid, the Taxes schedule and the
 IRMAA planner, and false of the balance the Withdrawal schedule and What-Breaks spend. Through v6.42 Engine D took its Traditional and
@@ -1411,7 +1412,7 @@ every contribution; What-Breaks reached the accrual only through its tax, and Ba
 see* The money the Withdrawal tab, What Breaks and Backtest start from (v6.43) *below.)*
 
 **Nominal dollars, no growth — a stated house rule, not an oversight.** Accrued contributions
-are summed at face value: `12 x monthly x years` (plus the bonus-deferral lump for Person A),
+are summed at face value: `monthly x months` (plus the bonus-deferral lump for Person A, each spring),
 with no return applied. Two reasons. First, double-counting: the Monte Carlo already grows
 contributions along every simulated path; a deterministic growth assumption inside the
 snapshot would bake market return into inputs the MC then grows again. Second, the
@@ -1443,9 +1444,9 @@ and "per bucket"; the census counts eight calls, and the snapshot holds the accr
 accrual has one more reader, `openingAccrual`, which gives the Withdrawal schedule, What Breaks and Backtest their starting
 contributions (a later-retiring spouse's only to the first retirement — from v6.44 the snapshot counts them the same way, and the later ones join in the years they are made); both call the same `contribAccrual`. No
 tab computes its own accrual, and the source invariant is greppable: raw Traditional/Roth
-position reduces exist only inside the constructor. The one whitelisted exception is the My
-Data readout, which previews the accrual from UNSAVED form state by design (its formula
-mirrors the helper exactly and is pinned by test).
+position reduces exist only inside the constructor. The My Data readout previews the accrual from
+UNSAVED form state by design. From v6.69 it calls the same formula (`contribFace`) on what is typed;
+through v6.68 it held a copy of it.
 
 **Monte Carlo and Trajectory are deliberately unchanged.** They consume the SUM of the split
 fields through mirror fields (`monthly401k`, `spouseBMonthly`) that are recomputed on every
@@ -3650,7 +3651,8 @@ $1,387,700), so it showed mostly as the balance. What Breaks and Backtest starte
   drifts toward), else by the buckets' own mix, else, with no bucket money at all, to cash. The shares are re-taken over the new total:
   the Traditional share times the buckets is the holdings' Traditional at retirement plus the Traditional contributions; the Roth
   likewise; spouse B's part of the Traditional, which splits the RMD, is B's carried holdings plus B's contributions. On the example:
-  buckets $1,500,000 × 1.0844728 + $102,600 = $1,729,309; Traditional share 0.802459, Roth 0.197541. A plan with no contributions is
+  buckets $1,500,000 × 1.0844728 + $102,600 = $1,729,309; Traditional share 0.802459, Roth 0.197541 *(from v6.69, $94,050 and
+  $1,720,759, 0.801478 and 0.198522)*. A plan with no contributions is
   unchanged to the bit (the step does not run). A plan already retired whose spouse still contributes opens with none of them (DD-7), and
   its shares are re-taken from the holdings alone; through v6.42, and in the first v6.43 build, they counted those later contributions
   (shares summing to 1.16 with spouse B at $2,000 a month to 2036 — found by the build review).
@@ -3699,7 +3701,7 @@ the Monte Carlo added spouse B's monthly contribution (`spouseBMonthly`) to A's 
 
 **What changed.**
 - **One helper, `laterBContribAt(year, retireYear)`:** spouse B's contributions in that year — today's monthly pre-tax and Roth amounts
-  × 12, at face value (the v5.10 rule: no growth, no raises) — when the plan is married, the year is on or after the projection's own
+  × 12 (from v6.69, × the months left when it is the plan's own year), at face value (the v5.10 rule: no growth, no raises) — when the plan is married, the year is on or after the projection's own
   retirement year (the one the ±1 selector moves) and before `targetRetireYearB`, on or after the as-of year, and B is alive. Otherwise
   nothing. `retireStartBalances` counts B's accrual only to A's year, as `openingAccrual` already did, so nothing is counted twice.
 - **Every deterministic projection adds them at the end of the year they are made**, after that year's growth, so they grow from the
@@ -4754,4 +4756,33 @@ The guided setup no longer lets one through. A birth year that is not a whole ye
 **Simplifications, stated.**
 - A plan-to age that is possible but a slip, such as 62 for 92, is not caught unless it is already past.
 - When a holding has neither class nor type, stocks is a guess, and it is named.
-- **Contributions are still counted in whole years from the plan's year on every tab but the Monte Carlo (D-103, open).** A plan dated in December counts that whole year's contributions again. On the example that is $34,200, and it is optimistic. The guided setup sets no contributions, so its new date does not add to this.
+- *(Closed at v6.69, D-103, the next section.)* Contributions were still counted in whole years from the plan's year on every tab but the Monte Carlo, so a plan dated in December counted that year's again, which was optimistic.
+
+## Contributions counted by the month (v6.69)
+
+*(D-103 — `docs/SCOPE_D103_CONTRIB_MONTHS.md`, decision FD-1 (a), 2026-12-28.)*
+
+**The rule.** What a person plans to save before retiring is their monthly amount times the months still to come: from the month the plan is dated, that month included, through the December before their retirement year. It goes in at face value, with no growth and no raises, as it has since v5.10. The Monte Carlo has always counted this way, quarter by quarter. Every other projection now does too.
+
+**The yearly bonus** is paid once a year, in the January to March quarter, as the Monte Carlo pays it. In the plan's own year only the part of that quarter still to come counts: all of it for a plan dated in January, two thirds in February, one third in March and none after that.
+
+**A spouse who retires later** has the contributions made after the first retirement added in the years they are made (v6.44). When the first person has already retired, the plan's own year counts only the months left in it.
+
+**Through v6.68** every projection but the Monte Carlo took whole years: the retirement year less the plan's year. The later in a year a plan was dated, the more months already gone were counted again, up to eleven in December. The total then fell overnight on January 1.
+
+| The example ($2,850 a month, retiring January 2029), dated | Through v6.68 | From v6.69 | The Monte Carlo |
+|---|---|---|---|
+| January 2026 | $102,600 | $102,600 | $102,600 |
+| April 2026 (as it opens) | $102,600 | $94,050 | $94,050 |
+| December 2026 | $102,600 | $71,250 | $71,250 |
+| January 2027 | $68,400 | $68,400 | $68,400 |
+
+**Which way it erred.** Optimistic on every tab that starts from the money at retirement. Measured on plans dated December 31, 2026, in today's dollars, under BULL-LEANING with $70,000 a year converted: the example's Withdrawal schedule ends at $1,943K, where it said $1,996K. A household with about a third of the example's money that saves $5,000 a month to 2031 ends at $218K, where it said $305K. The Monte Carlo reads the same or up to 0.4 of a point better above $500K, because the tax it pays is worked out from the Withdrawal schedule.
+
+**One count, one formula.** `contribMonthsTo` counts the months, `contribBonusesTo` the bonuses, and `contribFace` puts them together. The engines reach it through `contribAccrual`, and My Data's line calls it on what is typed, before a save. A plan dated in January, or with no contributions, reads as in v6.68 to the bit.
+
+**Simplifications, stated.**
+- The month a plan is dated counts whole, on its first day or its last.
+- Dollars are still carried to retirement by whole years of inflation. Balances and spending both are, so in today's dollars this mostly cancels.
+- HSA contributions count in the Monte Carlo alone, by design (*Contribution accrual (v5.10)*).
+- **A plan whose retirement year has passed starts over from that year** on every tab but the Monte Carlo, and spends and converts through years already lived (D-105, open). Typing the current year as the retirement year avoids most of it.

@@ -82,13 +82,12 @@ ck("extended MC still reads the mirrors (unchanged)", SRC.includes("const _prima
 ck("mirrors maintained in applyLoadedData", SRC.includes("c.monthly401k = c.contribPreTaxA + c.contribRothA;"));
 ck("mirrors maintained on Save & Apply (v6.34, D-58: the saved A figure + A's Roth)", SRC.includes("contribPreTaxA: _preTaxA.save,") && SRC.includes("monthly401k: _preTaxA.save + num(rothAMo),"));
 
-// 6) The form readout is the ONE whitelisted inline accrual computation — it previews UNSAVED
-//    form state (PORTFOLIO isn't updated until Save & Apply) so it cannot call the helper;
-//    assert it follows the helper's exact convention so the two cannot drift silently.
-ck("readout preview follows the helper's formula (12·monthly·years + bonus·years)",
-  SRC.includes("const _tA = 12 * monthly401k * _yrsA + _bonusYr * _yrsA;") &&
-  SRC.includes("const _rAv = 12 * num(rothAMo) * _yrsA;") &&
-  SRC.includes("const _tB = single ? 0 : 12 * num(spouseContribMo) * _yrsB;"));
+// 6) The form readout previews UNSAVED form state (PORTFOLIO isn't updated until Save & Apply), so through v6.68 it held a copy of the
+//    accrual's formula, the one whitelisted copy, pinned here. From v6.69 (D-103, docs/SCOPE_D103_CONTRIB_MONTHS.md) it calls the engines' own
+//    formula on what is typed, so there is nothing left to drift: assert the call, and that no copy came back (t132 §C holds it by parser).
+ck("readout preview calls the engines' formula on the form's figures, with no copy of its own",
+  SRC.includes("const _fc = contribFace({ preA: monthly401k, rothA: num(rothAMo), preB: num(spouseContribMo), rothB: num(spouseRothMo),") &&
+  SRC.includes("}, _rA, _rB, single, _tlA);") && !/12 \* monthly401k|12 \* num\(rothAMo\) \* _|_yrsA/.test(SRC));
 ck("readout B-years use the same B-stop source as the helper (targetRetireYearB)", SRC.includes("Number(retireYrB) || _tlA.targetRetireYearB || _rA"));
 
 // 7) UI contract items from the scope.

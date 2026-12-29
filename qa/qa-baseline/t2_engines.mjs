@@ -149,6 +149,11 @@ if (MODE === "compare") {
     // three (the 6-year engine's p10 $1,332,114 → $1,326,521); with the credit's part taken off the schedule all three are v6.64's (t128 B). Engine
     // A's four fingerprints must not: the only one with a premium (`rothAca`) is under the line with nothing converted, so its rule is the old one.
     "v664→v665": ["mc", "extMC", "stress"],
+    // v6.69 (D-103 — docs/SCOPE_D103_CONTRIB_MONTHS.md): both Monte Carlo engines already counted contributions by the month and are untouched. The tax they
+    // pay is read from the Withdrawal tab's draws, which now start from the same months, so on the example (dated April) `extMC` and `stress` MUST move.
+    // MEASURED at the build: exactly these two. `mc`, the 6-year engine, does not: the example spends after-tax money first, so its tax to 2032 is the same.
+    // The Roth engine's four are hand-built Ps with no contributions, so they must not either.
+    "v668→v669": ["extMC", "stress"],
   };
   const expectDiff = new Set(INTENDED_DIFFS[`${PRIOR}→${CUR}`] || []);
   for (const key of Object.keys(a)) {

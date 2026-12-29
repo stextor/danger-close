@@ -24,6 +24,7 @@
 // HARNESS TRAPS (t109's, kept): `applyLoadedData` does not reset the slider or the selector, so `visit` sets both; nor does it remount, so the
 // solve-for grid is recomputed by moving the slider off and back; the page's text is read by a tree walk (jsdom cannot clone a style React
 // updated in place); a large dump goes through a file; each plan is built from a fresh copy of the example.
+import { countsMonths } from "./months_v669.mjs";   // v6.69 (D-103): the planned contributions counted by the month
 import { createRequire } from "module";
 import { existsSync, readFileSync, writeFileSync, unlinkSync } from "fs";
 import { tmpdir } from "os";
@@ -42,13 +43,13 @@ console.error = () => {}; console.warn = () => {};
 const HERE = dirname(fileURLToPath(import.meta.url));
 const VER = process.argv[2] || "v648";
 const DUMP = process.argv[3] === "--dumpdom";
-const KNOWN_VERSIONS = ["v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668"];
+const KNOWN_VERSIONS = ["v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669"];
 if (!KNOWN_VERSIONS.includes(VER)) {
   console.log(`\n  ✗ FATAL: version tag "${VER}" is not registered in this suite.`);
   console.log("    Registered: " + KNOWN_VERSIONS.join(", "));
   process.exit(1);
 }
-const POST = ["v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668"].includes(VER);   // an array, so the next registration widens it
+const POST = ["v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669"].includes(VER);   // an array, so the next registration widens it
 const D_PRIOR = "v647";                // §D's prior bundle — a constant, so the registrar cannot widen it
 const KD34 = "[KNOWN DEFECT 2026-11-06, F-34 — flips at v6.48]";
 const KD35 = "[KNOWN DEFECT 2026-11-06, F-35 — flips at v6.48]";
@@ -194,7 +195,7 @@ console.log("  A — the source");
     const tsOk = ts.length === 1 && ts[0].n.init.type === "BinaryExpression" && ts[0].n.init.operator === "+" && ts[0].n.init.left.name === "tradBalA" && ts[0].n.init.right.name === "tradBalB";
     const rsOk = rs.length === 1 && rs[0].n.init.type === "Identifier" && rs[0].n.init.name === "rothBal0";
     // v6.66 (D-99): the ladder's loop is gone, so nothing can move the start; the cards read the carried balances themselves
-    const TABS = ["v666", "v667", "v668"].includes(VER), sumOf = (d, a, b) => d.length === 1 && d[0].n.init.type === "BinaryExpression" && SRC.slice(d[0].n.init.start, d[0].n.init.end) === `_cL.${a} + _cL.${b}`;
+    const TABS = ["v666", "v667", "v668", "v669"].includes(VER), sumOf = (d, a, b) => d.length === 1 && d[0].n.init.type === "BinaryExpression" && SRC.slice(d[0].n.init.start, d[0].n.init.end) === `_cL.${a} + _cL.${b}`;
     if (TABS) T("A-3 (v6.66) the cards' figures are the plan's carried start: _cL's two Traditional and two Roth balances (declared once each)", sumOf(ts, "tradInitA", "tradInitB") && sumOf(rs, "rothInitA", "rothInitB"));
     else T("A-3 the cards' figures are the ladder's carried start: _tradStartL = tradBalA + tradBalB, _rothStartL = rothBal0 (declared once each)", tsOk && rsOk);
     // declared before the loop moves them: each declaration precedes the `rows` array the loop fills
@@ -249,7 +250,7 @@ for (const [nm] of B_PLANS) {
     T(`B-5 ${nm}: both labels name the selected year, ${g.start} (got ${g.tradLabelYr}, ${g.rothLabelYr}), and no "(now)" label renders`, g.tradLabelYr === g.start && g.rothLabelYr === g.start && g.nowLabels === 0);
     // the note under each card says what the figure is, with the same year (the build review: its year was unchecked)
     const past = g.start < asOfYr(g.P), want = (past ? `today's holdings in ${g.start}'s dollars (the retirement year is before the plan's as-of date)`
-      : `today's holdings carried to ${g.start} at the plan's inflation, plus the planned contributions — in ${g.start}'s dollars`) + (!(g.rows.length > 0) ? "" : ["v666", "v667", "v668"].includes(VER) && oneTimeBefore(g.start) ? " — before any one-time cost ahead of retirement or cash put into a home, which the table's balances have paid" : " — the ladder's start");
+      : `today's holdings carried to ${g.start} at the plan's inflation, plus the planned contributions — in ${g.start}'s dollars`) + (!(g.rows.length > 0) ? "" : ["v666", "v667", "v668", "v669"].includes(VER) && oneTimeBefore(g.start) ? " — before any one-time cost ahead of retirement or cash put into a home, which the table's balances have paid" : " — the ladder's start");
     T(`B-5b ${nm}: each card's note reads "${want}" (got "${g.notes[0]}")`, g.notes[0] === want && g.notes[1] === want);
   } else {
     T(`B-3 ${KD34} ${nm}: the Traditional card is today's holdings plus the accrual, uncarried — $${e.tradRaw.toLocaleString("en-US")} (got $${(g.tradCard ?? NaN).toLocaleString("en-US")})`, g.tradCard === Math.round(e.tradRaw));
@@ -260,7 +261,7 @@ for (const [nm] of B_PLANS) {
 {
   const e = R.example.exp;
   T(`B-6 the example's three Traditional figures differ: today's $1,296,000, the v6.47 card's $${e.tradRaw.toLocaleString("en-US")}, the ladder's start $${Math.round(e.trad).toLocaleString("en-US")} (BULL-LEANING, the page's opening prior; the carry ${e.RB.toFixed(6)})`,
-    e.tradRaw === 1398600 && Math.round(e.trad) === 1499680 && Math.round(e.roth) === 339568);
+    e.tradRaw === (countsMonths(VER) ? 1390050 : 1398600) && Math.round(e.trad) === (countsMonths(VER) ? 1491130 : 1499680) && Math.round(e.roth) === 339568);   // v6.69: $94,050 of contributions inside, $102,600 through v6.68
   T(`B-7 noContrib: nothing accrues, so its card is its holdings × the carry exactly (accrual ${R.noContrib.exp.accTrad})`, R.noContrib.exp.accTrad === 0 && Math.abs(R.noContrib.exp.trad - R.noContrib.exp.tradRaw * R.noContrib.exp.RB) < 1e-6);
   T(`B-8 noRoth's Roth card and noTrad's Traditional card read $0 on either leg (got ${R.noRoth.rothCard}, ${R.noTrad.tradCard})`, R.noRoth.rothCard === 0 && R.noTrad.tradCard === 0);
   T(`B-9 the later retirement carries further: its card is above the example's (${R.later.tradCard} > ${R.example.tradCard})`, R.later.tradCard > R.example.tradCard);
@@ -274,7 +275,7 @@ for (const [nm] of B_PLANS) {
 
 // ── §C · the RATE column with no taxable income ───────────────────────────────────────────────────────────────────────────────────
 console.log("  C — the RATE column");
-_src = mulberry(112); await app.visit(zeroIncome(P0), { slide: 0, spend: !["v666", "v667", "v668"].includes(VER) }); const Z = app.grab(); await app.reset();
+_src = mulberry(112); await app.visit(zeroIncome(P0), { slide: 0, spend: !["v666", "v667", "v668", "v669"].includes(VER) }); const Z = app.grab(); await app.reset();
 _src = mulberry(112); await app.visit(clone(P0)); const E70 = app.grab(); await app.reset();
 // The ladder runs to the year before spouse B's RMDs (2040); spouse A's begin in 2039 (born 1964, 75), so its last two rows carry A's RMD.
 // Before 2039 the plan has no income at all: taxable income exactly $0.

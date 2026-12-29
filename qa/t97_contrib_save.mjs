@@ -19,6 +19,7 @@
 //   F · one rule — effectivePreTaxA unit cases; by AST its readers; by behaviour every display site and the save agree on four plans
 //   G · copy — Field Manual §13 (the v6.34 entry first); METHODOLOGY (current leg: the run folder holds one)
 // Controls: qa/tools/controls_v634_contrib.py (repo-only). Exits with process.exit (the rendered app leaves timers running).
+import { contribMonths } from "./months_v669.mjs";   // v6.69 (D-103): the planned contributions counted by the month
 import { createRequire } from "module";
 import { existsSync, readFileSync } from "fs";
 import { dirname, join } from "path";
@@ -33,13 +34,13 @@ console.error = () => {}; console.warn = () => {};
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const VER = process.argv[2] || "v634";
-const KNOWN_VERSIONS = ["v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668"];
+const KNOWN_VERSIONS = ["v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669"];
 if (!KNOWN_VERSIONS.includes(VER)) {
   console.log(`\n  ✗ FATAL: version tag "${VER}" is not registered in this suite.`);
   console.log("    Registered: " + KNOWN_VERSIONS.join(", "));
   process.exit(1);
 }
-const POST = ["v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668"].includes(VER);   // an array, so the next registration widens it
+const POST = ["v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669"].includes(VER);   // an array, so the next registration widens it
 const KD = "[KNOWN DEFECT 2026-10-27, D-58 — flips at v6.34]";
 const require = createRequire(import.meta.url);
 const M = await import(pathToFileURL(join(HERE, `app_${VER}.mjs`)).href);
@@ -65,6 +66,7 @@ console.log(`t97 — MY DATA KEEPS SPOUSE A'S STORED PRE-TAX CONTRIBUTION (${VER
 
 const P0 = clone(g.PORTFOLIO()), X0 = clone(g.EXPENSES());
 const TL0 = g.PLAN_TIMELINE();
+const MO_A = contribMonths(VER, TL0.targetRetireYear, TL0.asOf.year, TL0.asOf.month);   // the months the readout counts: 36 through v6.68, 33 from v6.69 (D-103; the example is dated April)
 const YRS_A = Math.max(0, TL0.targetRetireYear - TL0.asOfYear);                 // the example: 2029 − 2026 = 3
 const LIMIT = 24500;                                                            // §402(g)(1)(B), 2026 (IRS Notice 2025-67) — typed, not read
 
@@ -226,13 +228,13 @@ const afterSave = async P => { await openPlan(P); await save(); const PS = store
 // ── §D · edits and the display sites ────────────────────────────────────────────────────────────────
 console.log("  D — edits and what My Data shows");
 await seedExample();
-{ const s = shown(), kA = Math.round(12 * 2500 * YRS_A / 1000), totOthers = 300 + 350;   // HSA + spouse B pre-tax; A's Roth and B's Roth are 0
+{ const s = shown(), kA = Math.round(2500 * MO_A / 1000), totOthers = 300 + 350;   // HSA + spouse B pre-tax; A's Roth and B's Roth are 0
   T("D-0: SETUP — every display site was read", [s.preMo, s.annual, s.readA, s.based].every(v => v != null) && !!s.perPay, canon(s));
   if (POST) {
     T("D-1: Pre-tax monthly shows the stored $2,500/mo", s.preMo === 2500, s.preMo);
     T("D-2: Annual total shows $30,000/yr", s.annual === 30000, s.annual);
     T("D-3: Per-paycheck total shows — (no breakdown entered)", s.perPay === "—", s.perPay);
-    T(`D-4: the readout shows $${kA}K Trad for A (12 × $2,500 × ${YRS_A}, by hand)`, s.readA === kA, s.readA);
+    T(`D-4: the readout shows $${kA}K Trad for A ($2,500 × ${MO_A} months, by hand)`, s.readA === kA, s.readA);
     T(`D-5: WHERE CONTRIBUTIONS LAND is based on $${(2500 + totOthers).toLocaleString()}/mo`, s.based === 2500 + totOthers, s.based);
     T("D-6: the stored-figure sentence is shown, and not the both-figures one", s.storedLine && s.usesLine.length === 0, canon(s));
   } else T(`D-1 ${KD}: every display site reads $0 for A (Pre-tax monthly, Annual total, the readout; the total omits A)`,
@@ -335,7 +337,7 @@ if (POST) {
     if (P) await openPlan(P); else { await openPlan(plans["a disagreeing breakdown"]); await setInput(empIn(), "600"); }
     const s = shown(); await save(); const cs = pick(stC());
     // the form shows the unrounded rollup and saves it rounded (as v6.33 does), so each site agrees with the saved figure to its rounding
-    const ok = Math.abs(s.preMo - cs.contribPreTaxA) <= 1 && Math.abs(s.annual - cs.contribPreTaxA * 12) <= 6 && Math.abs(s.readA - 12 * cs.contribPreTaxA * YRS_A / 1000) <= 1
+    const ok = Math.abs(s.preMo - cs.contribPreTaxA) <= 1 && Math.abs(s.annual - cs.contribPreTaxA * 12) <= 6 && Math.abs(s.readA - cs.contribPreTaxA * MO_A / 1000) <= 1
       && Math.abs(s.based - (cs.contribPreTaxA + 650)) <= 1;
     if (!ok) bad.push(`${name}: shown ${canon({ preMo: s.preMo, annual: s.annual, readA: s.readA, based: s.based })} saved ${cs.contribPreTaxA}`);
   }

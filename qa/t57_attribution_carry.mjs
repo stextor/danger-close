@@ -22,9 +22,10 @@
 //
 // ⚠ THE RECORDER ANCHOR IS THIS RELEASE'S OWN `void byPerson;`, asserted to occur EXACTLY ONCE. When Phase 3 makes the
 // calculator read byPerson, that statement goes and section C fails loudly here — it cannot pass vacuously.
+import { contribMonths, contribBonuses } from "./months_v669.mjs";   // v6.69 (D-103): the planned contributions counted by the month
 const VER = process.argv[2];
 const MODPATH = process.argv[3] || `./app_${VER}.mjs`;
-const KNOWN_VERSIONS = ["v593", "v594", "v595", "v596", "v597", "v598", "v599", "v600", "v601", "v602", "v603", "v604", "v605", "v606", "v607", "v608", "v609", "v610", "v611", "v612", "v613", "v614", "v615", "v616", "v617", "v618", "v619", "v620", "v621", "v622", "v623", "v624", "v625", "v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668"];
+const KNOWN_VERSIONS = ["v593", "v594", "v595", "v596", "v597", "v598", "v599", "v600", "v601", "v602", "v603", "v604", "v605", "v606", "v607", "v608", "v609", "v610", "v611", "v612", "v613", "v614", "v615", "v616", "v617", "v618", "v619", "v620", "v621", "v622", "v623", "v624", "v625", "v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669"];
 if (!KNOWN_VERSIONS.includes(VER)) {
   console.log(`\n  \u2717 FATAL: version tag "${VER}" is not registered in this suite.`);
   console.log("    Registered: " + KNOWN_VERSIONS.join(", "));
@@ -73,7 +74,7 @@ if (typeof AR === "function") {
   // converted (IRC §408A(d)(3)) and every engine now takes the conversion from the non-annuity dollars. A5 is inverted on those legs:
   // the 10,000 splits by the employer share alone, 5,000 / 5,000. (A draw keeps the annuity share; t70 §A pins that.) An array, so
   // register_tag2 widens it each release.
-  if (["v607", "v608", "v609", "v610", "v611", "v612", "v613", "v614", "v615", "v616", "v617", "v618", "v619", "v620", "v621", "v622", "v623", "v624", "v625", "v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668"].includes(VER))
+  if (["v607", "v608", "v609", "v610", "v611", "v612", "v613", "v614", "v615", "v616", "v617", "v618", "v619", "v620", "v621", "v622", "v623", "v624", "v625", "v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669"].includes(VER))
     ck("A5 [D-33]: conversion 10,000, annuity 0.1, employer 0.5 \u2192 annuity 0, employer 5,000, IRA 5,000",
        near(r.A.annuity, 0) && near(r.A.employer, 5000) && near(r.A.ira, 5000), JSON.stringify(r.A));
   else
@@ -143,17 +144,19 @@ const EX = JSON.parse(JSON.stringify(g.PORTFOLIO()));
   // v6.44 (D-71, SCOPE_D71_D72_D73_V644 §1.1): the constructor stops a later-retiring spouse B at the retirement year it is given — here
   // `ry` = as-of + 2 while the example's B retires at as-of + 3, so B accrues 2 years, not 3; B's third year is added by each projection in
   // the year it is made (t108). An array, so the registrar widens it.
-  const _capB = ["v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668"].includes(VER);
-  const yA = 2, yB = Math.max(0, (tl.single ? ry : (_capB ? Math.min(tl.targetRetireYearB || ry, ry) : (tl.targetRetireYearB || ry))) - asOf);
-  // Hand: accrual A = 12×1,000×2 + 20,000×(10%+5%)×2 = 24,000 + 6,000; the 6,000 is employer (bonus deferral + match, P2-7).
-  const accA = 12 * 1000 * yA + 20000 * 0.15 * yA, accEmpA = 20000 * 0.15 * yA, accB = 12 * 500 * yB;
+  const _capB = ["v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669"].includes(VER);
+  const ryB = tl.single ? ry : (_capB ? Math.min(tl.targetRetireYearB || ry, ry) : (tl.targetRetireYearB || ry));
+  // v6.69 (D-103): by the month from the plan's own, April: 21 months and one spring's bonus to January of as-of + 2, where whole years were 24 and two.
+  const mA = contribMonths(VER, ry, asOf, tl.asOf.month), mB = contribMonths(VER, ryB, asOf, tl.asOf.month), nBon = contribBonuses(VER, ry, asOf, tl.asOf.month);
+  // Hand: accrual A = 1,000×21 + 20,000×(10%+5%)×1 = 21,000 + 3,000 (through v6.68 24,000 + 6,000); the bonus part is employer (deferral + match, P2-7).
+  const accA = 1000 * mA + 20000 * 0.15 * nBon, accEmpA = 20000 * 0.15 * nBon, accB = 500 * mB;
   const rmdA = 100000 + 50000 + 30000 + accA + 40000 + 5000;              // holdings (owner A or missing) + accrual + Other trad (A, JT)
-  const empA = 100000 + 30000 + 40000 + 5000 + accEmpA;                   // = 181,000
+  const empA = 100000 + 30000 + 40000 + 5000 + accEmpA;                   // = 178,000; 181,000 through v6.68
   const rmdB = 80000 + 20000 + accB + 10000;                              // annuity O3 is NOT in the RMD base
   const empB = 80000;
   const rsb = g.retireStartBalances(ry);
   ck("B1: the hand inputs are what the engine sees (RMD-bearing bases)", near(rsb.rmdInitA, rmdA) && near(rsb.rmdInitB, rmdB),
-     `A ${rsb.rmdInitA} vs ${rmdA}; B ${rsb.rmdInitB} vs ${rmdB} (yB ${yB})`);
+     `A ${rsb.rmdInitA} vs ${rmdA}; B ${rsb.rmdInitB} vs ${rmdB} (B's months ${mB})`);
   ck(`B2: employer share A = ${empA.toLocaleString("en-US")} / ${rmdA.toLocaleString("en-US")} (owner-missing row and JT count as A; bonus + match is employer)`,
      near(rsb.empShareA, empA / rmdA, 1e-12), `${rsb.empShareA} vs ${empA / rmdA}`);
   ck(`B3: employer share B = 80,000 / ${rmdB.toLocaleString("en-US")} (untyped row is IRA; annuity never employer; monthly pre-tax is IRA)`,
@@ -347,7 +350,7 @@ console.log("\n  D \u2014 source shape (AST)");
     const keys = new Set(n.properties.filter(p => p.key).map(p => p.key.name)); if (keys.has("pen") && keys.has("stateCode")) pObjs.push([n, keys.has("penOwner")]);
   } }, wb);
   // v6.36 (D-66): What Breaks no longer builds an Engine A P (it reads the Monte Carlo's schedule), so three sites remain, all on the Roth tab.
-  const D4_MIN = ["v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668"].includes(VER) ? 3 : 4;   // an array, so the registrar widens it
+  const D4_MIN = ["v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669"].includes(VER) ? 3 : 4;   // an array, so the registrar widens it
   ck(`D4: every Engine A P-construction site passing pen also passes penOwner (${pObjs.length} sites)`, pObjs.length >= D4_MIN && pObjs.every(([, h]) => h),
      `${pObjs.filter(([, h]) => !h).length} of ${pObjs.length} missing`);
   // D5 · Engine B's hoist: _postA and _fracA each declared once in computeTaxPlan, before its state call.

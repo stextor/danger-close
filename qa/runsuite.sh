@@ -618,6 +618,11 @@ tally "t130-$CUR"   node t130_income_line.mjs "$CUR"
 # nothing else moves; the built page in Chromium, by clock and time zone.
 tally "t131-$PRIOR" node t131_plan_facts.mjs "$PRIOR"
 TALLY_TIMEOUT=2400 tally "t131-$CUR"   node t131_plan_facts.mjs "$CUR"   # about 12 minutes: 24 dated plans and four plans' tabs in Chromium, and two plans' tabs on both builds
+
+# t132 (v6.69) — contributions counted by the month, on every tab (D-103): twelve plan dates by hand; every tab's contributions against the ones the Monte Carlo itself
+# adds, read back from its planned path; one count and one formula, by parser; a later spouse; December 31 against January 1; nothing else moves; My Data's line.
+tally "t132-$PRIOR" node t132_contrib_months.mjs "$PRIOR"
+TALLY_TIMEOUT=1800 tally "t132-$CUR"   node t132_contrib_months.mjs "$CUR"   # every tab of a January plan rendered on both builds
 echo "== TOOLING (not counted in APP TOTAL) =="
 tally "t21" node t21_tools.mjs
 tally "domdiff" node domdiff_withdrawal.mjs "$PRIOR" "$CUR"

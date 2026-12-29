@@ -26,6 +26,7 @@
 //   F · rendered — the Withdrawal tab (the sleeve card, the units note, the D-44 sentence), Backtest, What Breaks, the Monte Carlo tab, My
 //       Data's accrual readout; the Field Manual; METHODOLOGY (current leg)
 // Controls: qa/tools/controls_v643_opening.py (repo-only). Exits with process.exit (the rendered app leaves timers running).
+import { countsMonths, contribMonths, contribBonuses, exampleMonths } from "./months_v669.mjs";   // v6.69 (D-103): the planned contributions counted by the month
 import { createRequire } from "module";
 import { existsSync, readFileSync } from "fs";
 import { dirname, join } from "path";
@@ -40,23 +41,23 @@ console.error = () => {}; console.warn = () => {};
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const VER = process.argv[2] || "v643";
-const KNOWN_VERSIONS = ["v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668"];
+const KNOWN_VERSIONS = ["v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669"];
 if (!KNOWN_VERSIONS.includes(VER)) {
   console.log(`\n  ✗ FATAL: version tag "${VER}" is not registered in this suite.`);
   console.log("    Registered: " + KNOWN_VERSIONS.join(", "));
   process.exit(1);
 }
-const POST = ["v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668"].includes(VER);   // an array, so the next registration widens it
+const POST = ["v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669"].includes(VER);   // an array, so the next registration widens it
 const E_PRIOR = "v642";
 // v6.44 (D-71, docs/SCOPE_D71_D72_D73_V644.md): DD-7's "only to the first retirement" is replaced by the in-year rule — `retireStartBalances`
 // stops B at A's year too, `laterBLeftOut` is gone, and B's later contributions join every projection in the years they are made (t108).
 // The checks below that pinned DD-7's leave-out read v6.44's rule on this leg. An array, so the registrar widens it.
-const D71 = ["v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668"].includes(VER);        // v6.44's in-year rule — an array, so the next registration widens it (v6.45: this comment read "a constant, so the registrar cannot widen it", which was false)
+const D71 = ["v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669"].includes(VER);        // v6.44's in-year rule — an array, so the next registration widens it (v6.45: this comment read "a constant, so the registrar cannot widen it", which was false)
 const KD64 = "[KNOWN DEFECT 2026-11-03, D-64 — flips at v6.43]", KD70 = "[KNOWN DEFECT 2026-11-03, D-70 — flips at v6.43]";
 const require = createRequire(import.meta.url);
 const M = await import(pathToFileURL(join(HERE, `app_${VER}.mjs`)).href);
 const g = M.__g, E = M.__engines;
-if (["v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668"].includes(VER)) g.PORTFOLIO().homeMoveCash = 0;   // v6.60 (D-39): the example's $130,000 of home-move cash now reaches these tabs; this suite's subject is not that cash, so it runs without it and every v6.59 pin must hold as it stood. t123 holds the cash. An array, so the next registration widens it
+if (["v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669"].includes(VER)) g.PORTFOLIO().homeMoveCash = 0;   // v6.60 (D-39): the example's $130,000 of home-move cash now reaches these tabs; this suite's subject is not that cash, so it runs without it and every v6.59 pin must hold as it stood. t123 holds the cash. An array, so the next registration widens it
 const SRC = readFileSync(join(HERE, "..", `${VER}.jsx`), "utf8");
 const { Parser } = require("acorn"); const jsx = require("acorn-jsx");
 const AST = Parser.extend(jsx()).parse(SRC, { ecmaVersion: 2022, sourceType: "module", locations: true, ranges: true });
@@ -87,11 +88,13 @@ const noPre = (X, R) => X.filter(r => !(r.freq === "once" && Number(String(r.sta
 const accIndep = (P, tl, R, capB) => {
   const c = P.contributions || {}, asOf = tl.asOfYear, z = x => Math.max(0, Number(x) || 0);
   const rB0 = tl.single ? R : (tl.targetRetireYearB || R), rB = capB ? Math.min(rB0, R) : rB0;
-  const yA = Math.max(0, R - asOf), yB = Math.max(0, rB - asOf);
+  const mo = tl.asOf.month || 1, mA = contribMonths(VER, R, asOf, mo), mB = contribMonths(VER, rB, asOf, mo), nBon = contribBonuses(VER, R, asOf, mo);   // v6.69 (D-103): by the month
   const bonus = (Number(c.annualBonus) || 0) * (((Number(c.bonusDeferralPct) || 0) + (Number(c.bonusMatchPct) || 0)) / 100);
-  return { tradA: z(12 * (c.contribPreTaxA || 0) * yA + bonus * yA), rothA: z(12 * (c.contribRothA || 0) * yA),
-           tradB: tl.single ? 0 : z(12 * (c.contribPreTaxB || 0) * yB), rothB: tl.single ? 0 : z(12 * (c.contribRothB || 0) * yB) };
+  return { tradA: z((c.contribPreTaxA || 0) * mA + bonus * nBon), rothA: z((c.contribRothA || 0) * mA),
+           tradB: tl.single ? 0 : z((c.contribPreTaxB || 0) * mB), rothB: tl.single ? 0 : z((c.contribRothB || 0) * mB) };
 };
+// v6.69 (D-103): the example is dated April, so its contributions to 2029 are 33 months of $2,850 ($350 of it spouse B's), not 36; to 2034, 93 months of B's, not 96
+const M69 = countsMonths(VER), EX = 2850 * exampleMonths(VER), EXB = 350 * exampleMonths(VER), EXB34 = 350 * contribMonths(VER, 2034, 2026, 4), $n = n => "$" + n.toLocaleString("en-US");
 const sum = o => Object.values(o).reduce((a, b) => a + b, 0);
 
 // ── §A · the source, by AST ───────────────────────────────────────────────────────────────────────────────────────────────
@@ -168,7 +171,7 @@ const CASES = [["example", P => P]]
 let nB = 0, nBreach = 0, nBodd = []; const bBad = [];
 {
   for (const [name, f] of CASES) {
-    const P = f(clone(P0)); if (["v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668"].includes(VER)) P.homeMoveCash = 0;   // v6.60 (D-39): one plan here carries a negative home-move figure, which now comes out of these balances (t123 A-4)
+    const P = f(clone(P0)); if (["v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669"].includes(VER)) P.homeMoveCash = 0;   // v6.60 (D-39): one plan here carries a negative home-move figure, which now comes out of these balances (t123 A-4)
     let tl = load(g, P); const R = tl.targetRetireYear;
     tl = load(g, P, noPre(X0, R));
     const Pl = g.PORTFOLIO(), asOf = tl.asOfYear, rb = carry(R, asOf);
@@ -203,9 +206,9 @@ let nB = 0, nBreach = 0, nBodd = []; const bBad = [];
     const reach = {};
     for (const nm of ["unsplit", "laterB", "messyMix", "noMix", "retiredLaterB"]) { const P = CASES.find(c => c[0] === nm)[1](clone(P0)); const tl = load(g, P); const R = tl.targetRetireYear;
       const o = g.computeWithdrawalPlan({ retireYear: R, rothAmount: 0, scenarioPreset: "base" })._opening; reach[nm] = { s: o.tradFrac + o.rothFrac, acc: o.accrual, fullB: accIndep(g.PORTFOLIO(), tl, R, false).tradB }; }
-    T(`B-2 SETUP: the unsplit plan's shares sum below 1 but above its holdings' own 0.395 (${reach.unsplit.s.toFixed(4)}); the later-B plan has $${reach.laterB.fullB} of B contributions to 2034, of which Engine D opens with $12,600 (total $${reach.laterB.acc}); the messy and no-mix plans carry contributions; the retired plan's spouse contributes $${reach.retiredLaterB.fullB} after it, and Engine D opens with $${reach.retiredLaterB.acc}`,
-      reach.unsplit.s < 0.5 && reach.unsplit.s > 0.395 && reach.laterB.fullB === 33600 && reach.laterB.acc === 102600 && reach.messyMix.acc > 0 && reach.noMix.acc > 0
-      && reach.retiredLaterB.fullB === 144000 && reach.retiredLaterB.acc === 0, JSON.stringify(reach));
+    T(`B-2 SETUP: the unsplit plan's shares sum below 1 but above its holdings' own 0.395 (${reach.unsplit.s.toFixed(4)}); the later-B plan has $${reach.laterB.fullB} of B contributions to 2034, of which Engine D opens with ${$n(EXB)} (total $${reach.laterB.acc}); the messy and no-mix plans carry contributions; the retired plan's spouse contributes $${reach.retiredLaterB.fullB} after it, and Engine D opens with $${reach.retiredLaterB.acc}`,
+      reach.unsplit.s < 0.5 && reach.unsplit.s > 0.395 && reach.laterB.fullB === EXB34 && reach.laterB.acc === EX && reach.messyMix.acc > 0 && reach.noMix.acc > 0
+      && reach.retiredLaterB.fullB === (M69 ? 138000 : 144000) /* v6.69 (D-103): dated April, the plan's own year has nine months left */ && reach.retiredLaterB.acc === 0, JSON.stringify(reach));
   } else {
     T(`B-1 ${KD64} on every plan with contributions the shares sum past 1 (${nBodd.length / 6} of ${CASES.length} plans; the example 1.068)`,
       nBodd.length > 0 && nBodd.includes("example") && nBodd.includes("retire2041"), nBodd.join(","));
@@ -220,23 +223,23 @@ console.log("  C — hand pins");
   const o = g.computeWithdrawalPlan({ retireYear: R, rothAmount: 70000, scenarioPreset: "base" })._opening;
   const bk = o.b1 + o.b2 + o.b3 + o.b4;
   // typed from the example: holdings $1,500,000 (Traditional $1,185,000, Roth $315,000; spouse B's Traditional $140,000 + $45,000);
-  // contributions $2,500 × 12 × 3 (A) and $350 × 12 × 3 (B) = $102,600, all Traditional; the carry 2026 → 2029 under the module's BASE
+  // contributions $2,500 (A) and $350 (B) × 36 months = $102,600, or from v6.69 × 33 = $94,050, all Traditional; the carry 2026 → 2029 under the module's BASE
   T(`C-0 SETUP: the example retires in 2029 from 2026, the carry is 1.08447 (got ${rb.toFixed(7)})`, R === 2029 && tl.asOfYear === 2026 && near(rb, 1.0844728, 5e-7));
   if (POST) {
-    T(`C-1 the example's opening buckets: $1,500,000 × ${rb.toFixed(7)} + $102,600 = $1,729,309 (got $${bk.toFixed(2)})`, Math.round(bk) === 1729309 && near(bk, 1500000 * rb + 102600, 0.01));
-    T(`C-2 the shares: Traditional (1,185,000 × carry + 102,600) ÷ buckets = 0.802459, Roth 0.197541, together 1 (got ${o.tradFrac.toFixed(6)} / ${o.rothFrac.toFixed(6)})`,
-      o.tradFrac.toFixed(6) === "0.802459" && o.rothFrac.toFixed(6) === "0.197541" && near(o.tradFrac + o.rothFrac, 1, 1e-12));
-    const fb = (185000 * rb + 12600) / (1185000 * rb + 102600);
-    T(`C-3 spouse B's part of the Traditional (which splits the RMD): (185,000 × carry + 12,600) ÷ (1,185,000 × carry + 102,600) = ${fb.toFixed(6)} (got ${o.fracB.toFixed(6)})`,
+    T(`C-1 the example's opening buckets: $1,500,000 × ${rb.toFixed(7)} + ${$n(EX)} = ${M69 ? "$1,720,759" : "$1,729,309"} (got $${bk.toFixed(2)})`, Math.round(bk) === (M69 ? 1720759 : 1729309) && near(bk, 1500000 * rb + EX, 0.01));
+    T(`C-2 the shares: Traditional (1,185,000 × carry + ${$n(EX)}) ÷ buckets = ${M69 ? "0.801478, Roth 0.198522" : "0.802459, Roth 0.197541"}, together 1 (got ${o.tradFrac.toFixed(6)} / ${o.rothFrac.toFixed(6)})`,
+      o.tradFrac.toFixed(6) === (M69 ? "0.801478" : "0.802459") && o.rothFrac.toFixed(6) === (M69 ? "0.198522" : "0.197541") && near(o.tradFrac + o.rothFrac, 1, 1e-12));
+    const fb = (185000 * rb + EXB) / (1185000 * rb + EX);
+    T(`C-3 spouse B's part of the Traditional (which splits the RMD): (185,000 × carry + ${$n(EXB)}) ÷ (1,185,000 × carry + ${$n(EX)}) = ${fb.toFixed(6)} (got ${o.fracB.toFixed(6)})`,
       near(o.fracB, fb, 1e-12));
     T("C-4 the contributions are placed by the example's contribution mix (VTI 50%, VXUS 15%, VWO 5%, BND 30% → bonds 30%, equities 70%)",
-      near(o.b2 - 450000 * rb, 0.3 * 102600, 0.01) && near(o.b3 - 900000 * rb, 0.7 * 102600, 0.01) && near(o.b1 - 150000 * rb, 0, 0.01) && near(o.b4, 0, 0.01));
+      near(o.b2 - 450000 * rb, 0.3 * EX, 0.01) && near(o.b3 - 900000 * rb, 0.7 * EX, 0.01) && near(o.b1 - 150000 * rb, 0, 0.01) && near(o.b4, 0, 0.01));
     // DD-7: spouse B retires in 2034 — only 2026-2028 of B's contributions open in 2029
     load(g, { ...clone(P0), retireYearB: 2034 });
     const oB = g.computeWithdrawalPlan({ retireYear: 2029, rothAmount: 0, scenarioPreset: "base" })._opening;
     const rsbB = g.retireStartBalances(2029);
-    if (D71) T(`C-5 DD-7, and from v6.44 Engines A–C too: with spouse B retiring in 2034, every start carries B's $12,600 to 2029 (B's later contributions join in the years they are made, t108) (got $${oB.accrual}; B's accrual $${rsbB.accTradB})`,
-      oB.accrual === 102600 && rsbB.accTradB === 12600 && near(oB.b1 + oB.b2 + oB.b3 + oB.b4, 1500000 * rb + 102600, 0.01));
+    if (D71) T(`C-5 DD-7, and from v6.44 Engines A–C too: with spouse B retiring in 2034, every start carries B's ${$n(EXB)} to 2029 (B's later contributions join in the years they are made, t108) (got $${oB.accrual}; B's accrual $${rsbB.accTradB})`,
+      oB.accrual === EX && rsbB.accTradB === EXB && near(oB.b1 + oB.b2 + oB.b3 + oB.b4, 1500000 * rb + EX, 0.01));
     else T(`C-5 DD-7: with spouse B retiring in 2034, Engine D opens with B's $12,600 to 2029, not the $33,600 to 2034 that Engines A–C carry (got $${oB.accrual} against $${(rsbB.accTradA || 0) + (rsbB.accTradB || 0)})`,
       oB.accrual === 102600 && rsbB.accTradB === 33600 && near(oB.b1 + oB.b2 + oB.b3 + oB.b4, 1500000 * rb + 102600, 0.01));
     // DD-6: holdings $150,000, no Other accounts, a $200,000 one-time row in June 2028
@@ -245,18 +248,18 @@ console.log("  C — hand pins");
     const Xs = X0.concat([{ cat: "Housing", label: "Roof", amount: 200000, freq: "once", start: "2028-06", end: "2028-06", deductible: false, phase: "pre" }]);
     load(g, small, Xs);
     const oS = g.computeWithdrawalPlan({ retireYear: 2029, rothAmount: 0, scenarioPreset: "base" })._opening;
-    const wantS = 102600 - 50000 * rb;   // $150,000 of the row from today's money; the $50,000 left, carried, from the contributions
-    T(`C-6 DD-6: a $200,000 row before retirement against $150,000 of holdings: the $50,000 left (× carry = $${(50000 * rb).toFixed(2)}) comes out of the $102,600 of contributions — buckets $${wantS.toFixed(2)} (got $${(oS.b1 + oS.b2 + oS.b3 + oS.b4).toFixed(2)})`,
+    const wantS = EX - 50000 * rb;   // $150,000 of the row from today's money; the $50,000 left, carried, from the contributions
+    T(`C-6 DD-6: a $200,000 row before retirement against $150,000 of holdings: the $50,000 left (× carry = $${(50000 * rb).toFixed(2)}) comes out of the ${$n(EX)} of contributions — buckets $${wantS.toFixed(2)} (got $${(oS.b1 + oS.b2 + oS.b3 + oS.b4).toFixed(2)})`,
       near(oS.b1 + oS.b2 + oS.b3 + oS.b4, wantS, 0.01) && near(oS.preLeft, 50000, 0.01));
-    T(`C-7 …and What Breaks and Backtest start from $150,000 + $102,600 ÷ carry − $200,000 = $${(150000 + 102600 / rb - 200000).toFixed(2)} (got $${g.retireStartToday(2029).toFixed(2)})`,
-      near(g.retireStartToday(2029), 150000 + 102600 / rb - 200000, 0.01));
+    T(`C-7 …and What Breaks and Backtest start from $150,000 + ${$n(EX)} ÷ carry − $200,000 = $${(150000 + EX / rb - 200000).toFixed(2)} (got $${g.retireStartToday(2029).toFixed(2)})`,
+      near(g.retireStartToday(2029), 150000 + EX / rb - 200000, 0.01));
     load(g, P0);
-    T(`C-8 the example's What Breaks / Backtest start: $1,647,000 + $102,600 ÷ carry = $1,741,608 (got $${g.retireStartToday(2029).toFixed(2)})`,
-      Math.round(g.retireStartToday(2029)) === 1741608 && g.retireStartNote(2029) === "plus $95K of contributions planned before retirement, in today's dollars");
+    T(`C-8 the example's What Breaks / Backtest start: $1,647,000 + ${$n(EX)} ÷ carry = ${M69 ? "$1,733,724" : "$1,741,608"} (got $${g.retireStartToday(2029).toFixed(2)})`,
+      Math.round(g.retireStartToday(2029)) === (M69 ? 1733724 : 1741608) && g.retireStartNote(2029) === (M69 ? "plus $87K of" : "plus $95K of") + " contributions planned before retirement, in today's dollars");
     // a negative entry adds nothing
     load(g, { ...clone(P0), contributions: { ...P0.contributions, contribPreTaxA: -1000 } });
     const oN = g.computeWithdrawalPlan({ retireYear: 2029, rothAmount: 0, scenarioPreset: "base" })._opening;
-    T(`C-9 a negative contribution adds nothing (A at −$1,000 a month): the opening carries only B's $12,600 (got $${oN.accrual})`, oN.accrual === 12600);
+    T(`C-9 a negative contribution adds nothing (A at −$1,000 a month): the opening carries only B's ${$n(EXB)} (got $${oN.accrual})`, oN.accrual === EXB);
     load(g, P0);
   } else {
     T(`C-1 ${KD64} the example's opening buckets are today's holdings carried, $1,626,709, without the $102,600 (got $${bk.toFixed(2)}); its shares sum to 1.0684`,
@@ -292,8 +295,8 @@ console.log("  D — a single plan's accounts are the one person's");
   }
   // a married plan still splits by owner (the rule is single-only), on both legs
   const tlm = load(g, P0); const rm = g.retireStartBalances(tlm.targetRetireYear);
-  T("D-2 a married plan still splits by stored owner: the example's spouse B holds $218,600 of Traditional (positions $185,000 + her accrual $12,600 + her Other accounts $21,000)",
-    rm.tradInitB === 218600);
+  T(`D-2 a married plan still splits by stored owner: the example's spouse B holds ${$n(206000 + EXB)} of Traditional (positions $185,000 + her accrual ${$n(EXB)} + her Other accounts $21,000)`,
+    rm.tradInitB === 206000 + EXB);
 }
 
 // ── §E · what does not move ────────────────────────────────────────────────────────────────────────────────────────────────
@@ -341,7 +344,7 @@ console.log("  F — rendered, the Field Manual and METHODOLOGY");
       && FM.includes("in the Withdrawal tab a part larger than your after-tax money, holdings and contributions together " + (+VER.slice(1) >= 658 ? "was still not charged until v6.58" : "is still not charged"))
       && FM.indexOf("start from (v6.43).") < FM.indexOf("UI SIZE and the phone layout (v6.42)."));
     T("F-2 Field Manual, Withdrawal Strategy and the units sentence: the three start with the contributions; a later spouse only to the first retirement",
-      FM.includes("this schedule, Backtest and What Breaks start from today's holdings plus the contributions you plan to make before retiring" + (["v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668"].includes(VER) ? " and, from v6.60, the cash from a home move" : "") + ", less those rows")
+      FM.includes("this schedule, Backtest and What Breaks start from today's holdings plus the contributions you plan to make before retiring" + (["v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669"].includes(VER) ? " and, from v6.60, the cash from a home move" : "") + ", less those rows")
       && (D71 ? FM.includes("a spouse who retires later is counted to the first retirement here, and that spouse's later contributions join at the end of each year they are made")
               : FM.includes("a spouse who retires later is counted only to the first retirement, and the contributions after it are left out here"))
       && FM.includes("(planned contributions at their face value; from v6.43 the Withdrawal schedule, What Breaks and Backtest start with them too"
@@ -356,7 +359,7 @@ console.log("  F — rendered, the Field Manual and METHODOLOGY");
     T(`F-1 ${KD64} the Field Manual says the three start from today's holdings less the one-time rows`, FM.includes("this schedule, Backtest and What Breaks start from today's holdings less those rows"));
   }
   require(`./dom_${VER}.cjs`);
-  if (["v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668"].includes(VER)) window.__g.PORTFOLIO().homeMoveCash = 0;
+  if (["v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669"].includes(VER)) window.__g.PORTFOLIO().homeMoveCash = 0;
   const React = require("react");
   const body = () => window.document.body;
   let root, act, DangerClose, el;

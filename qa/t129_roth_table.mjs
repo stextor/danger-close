@@ -9,16 +9,17 @@
 //   §G  the rendered app: the table against the Taxes and IRMAA tabs as printed; the cards; the words
 //   §H  every other tab, word for word, against v6.65's
 // usage: node t129_roth_table.mjs v666   (the v6.65 leg pins the defect)
+import { countsMonths } from "./months_v669.mjs";   // v6.69 (D-103): the planned contributions counted by the month
 import { existsSync, readFileSync, unlinkSync, writeFileSync } from "fs";
 import { createRequire } from "module";
 import { spawnSync } from "child_process";
 import { dirname, join } from "path";
 import { fileURLToPath } from "url";
 console.error = () => {}; console.warn = () => {};
-const HERE = dirname(fileURLToPath(import.meta.url)), VER = process.argv[2] || "v668", require = createRequire(import.meta.url);
-const KNOWN_VERSIONS = ["v665", "v666", "v667", "v668"];
+const HERE = dirname(fileURLToPath(import.meta.url)), VER = process.argv[2] || "v669", require = createRequire(import.meta.url);
+const KNOWN_VERSIONS = ["v665", "v666", "v667", "v668", "v669"];
 if (!KNOWN_VERSIONS.includes(VER)) { console.log(`\n  ✗ FATAL: version tag "${VER}" is not registered in this suite. Registered: ${KNOWN_VERSIONS.join(", ")}`); process.exit(1); }
-const POST = ["v666", "v667", "v668"].includes(VER);   // an array, so the next registration widens it
+const POST = ["v666", "v667", "v668", "v669"].includes(VER);   // an array, so the next registration widens it
 const C_PRIOR = "v" + "665";           // the prior build — spelled so the registrar cannot widen it
 const KD = "[KNOWN DEFECT 2026-12-27, D-99 — flips at v6.66]";
 const DUMP = process.argv[3] === "--dump" ? process.argv[4] : null;
@@ -37,6 +38,7 @@ const load = (p, pre = "bull", x = X0, G = g) => { G.applyLoadedData({ portfolio
 const noCash = { homeMoveCash: 0 };
 const HH = [["example", P0], ["example, no home cash", { ...clone(P0), ...noCash }], ["example single", { ...clone(P0), single: true }], ["retire 61/59", { ...clone(P0), ...noCash, dobA: "1968-01-01", dobB: "1970-01-01" }]];
 for (const n of Object.keys(fx.HOUSEHOLDS)) { load(P0, "base"); HH.push([`fixture:${n}`, fx.build(g, n)]); }
+const usD = v => `$${v.toLocaleString("en-US")}`, RMD1 = countsMonths(VER) ? [66113, 12979, 37451, 6332] : [66575, 13053, 37896, 6413];   // the example's first-year cards: the two without conversions, the two with $70,000 a year
 const AMTS = [["$0", 0], ["$70,000", 70000], ["by year", { all: 30000, byYear: { 2029: 400000, 2030: 0, 2031: 120000 } }]];
 // what each tab works out, called as that tab calls it
 const tabs = (R, amt, pre, qcd = 0, G = g) => { const W = G.withdrawalPlanSeries({ retireYear: R, rothAmount: amt, scenarioPreset: pre, taxYield: 2 }), q = { retireYear: R, rothAmount: amt, qcdAnnual: qcd, taxYield: 2, gainByYr: W.gainByYr, ordDrawByYr: W.ordDrawByYr };
@@ -100,7 +102,7 @@ if (ON("C")) {
     for (const amt of [0, 70000]) { const tl = load(p), R = tl.targetRetireYear, Z = tabs(R, amt, "bull").B, s = g.carryStartBalances(g.retireStartBalances(R), g.planDollarFactor(R, tl.asOfYear)); let bal = s.tradInitA + s.tradInitB;
       for (const r of Z) { if (r.yr === tl.dobA.year + 75) { out.push([amt, bal / 24.6, amt ? g.rothYearTable({ retireYear: R, rothAmount: amt, taxYield: 2, scenarioPreset: "bull" }).firstRmd.A.amount : g.rothYearTable({ retireYear: R, rothAmount: 70000, taxYield: 2, scenarioPreset: "bull" }).firstRmd.A.noConv]); break; } bal = (bal - r.conv_y - r.ordDraw_y) * 1.045; } }
     T("C-2 rolled forward by hand to the year it falls and divided by 24.6 (IRS Uniform Lifetime, 75), both cards to the dollar", out.length === 2 && out.every(([, a, b]) => near(a, b, 1)) && out[0][1] > out[1][1], J(out));
-    { const tl = load(P0), F = g.rothYearTable({ retireYear: 2029, rothAmount: 70000, taxYield: 2, scenarioPreset: "bull" }).firstRmd; T("C-3 the example: $66,575 and $13,053 with nothing converted, $37,896 and $6,413 at $70,000 a year (through v6.65 the first card said $79,859 and $15,657)", Math.round(F.A.noConv) === 66575 && Math.round(F.B.noConv) === 13053 && Math.round(F.A.amount) === 37896 && Math.round(F.B.amount) === 6413 && tl.dobA.year === 1964, J(F)); }
+    { const tl = load(P0), F = g.rothYearTable({ retireYear: 2029, rothAmount: 70000, taxYield: 2, scenarioPreset: "bull" }).firstRmd; T(`C-3 the example: ${usD(RMD1[0])} and ${usD(RMD1[1])} with nothing converted, ${usD(RMD1[2])} and ${usD(RMD1[3])} at $70,000 a year${countsMonths(VER) ? " (v6.69, D-103: 33 months of contributions; $66,575, $13,053, $37,896 and $6,413 with 36)" : " (through v6.65 the first card said $79,859 and $15,657)"}`, J([F.A.noConv, F.B.noConv, F.A.amount, F.B.amount].map(Math.round)) === J(RMD1) && tl.dobA.year === 1964, J(F)); }
     const cards = q => { const tl = load(q), R = tl.targetRetireYear; return g.rothYearTable({ retireYear: R, rothAmount: 0, taxYield: 2, scenarioPreset: "bull" }).firstRmd; };
     { const F = cards({ ...clone(P0), lifeExpA: 72, lifeExpB: 90 }); T("C-4 a spouse whose projected life ends before their first required withdrawal has none, and the card carries the year; the survivor's is there", F.A.amount === null && F.A.noConv === null && F.A.endYr === 1964 + 72 && F.B.amount > 0, J(F)); }
     { const F = cards({ ...clone(P0), single: true, lifeExpA: 70 }); T("C-5 …and the same for one person whose plan ends first", F.A.amount === null && F.B === null, J(F)); }
@@ -182,7 +184,7 @@ if (ON("G") || DUMP) {
   const settle = async n => { let a = n ? await tab(n) : text(), b; for (let q = 0; q < 40; q++) { await flush(500); b = text(); if (a === b && !/recalculat|computing|running/i.test(a)) break; a = b; } return text(); };
   if (DUMP) { await open(P0); await flush(2500); const o = {}; await showAll(); for (const n of tabNames()) if (!/^(docs|my data|skins)$/.test(n)) o[n] = await settle(n); writeFileSync(DUMP, J(o)); finished = true; process.exit(0); }
 
-  const YW = ["v667", "v668"].includes(VER) ? 12 : 9;   // cells a row of the year table: v6.67 adds LINE, ROOM LEFT and STATUS after the nine
+  const YW = ["v667", "v668", "v669"].includes(VER) ? 12 : 9;   // cells a row of the year table: v6.67 adds LINE, ROOM LEFT and STATUS after the nine
   const grid = (head, w) => { const h = [...BD().querySelectorAll("div")].find(d => d.children.length === 0 && d.textContent.trim() === head); if (!h) return []; const c = [...h.parentElement.children].map(x => x.textContent.replace(/\s+/g, " ").trim()), o = []; for (let n = w; n + w - 1 < c.length; n += w) o.push(c.slice(n, n + w)); return o; };
   const kd = v => `$${(v / 1000).toFixed(0)}K`, first = s => (/^\$[\d,]+K?/.exec(s) || ["—"])[0];
   const plan = (p, amt) => ({ ...clone(p), rothPlan: { all: amt, byYear: {} } });
@@ -203,12 +205,12 @@ if (ON("G") || DUMP) {
   else {
     T("G-2 the example's 2029 reads as worked by hand: $112K taxable at 22%, $13.7K of tax, $152K of income", J(r29.slice(0, 6)) === J(["2029", "$70K", "$112K", "22%", "$13.7K", "$152K"]) && kd(HAND.ord) === "$112K" && kd(HAND.magi) === "$152K" && `$${(HAND.tax / 1000).toFixed(1)}K` === "$13.7K", J(r29));
     { load(P0); const Z = tabs(2029, 70000, "bull").B.filter(r => r.yr <= 2040), N = tabs(2029, 0, "bull").B.filter(r => r.yr <= 2040), s = (a, q = () => 1) => a.reduce((t, r) => t + fedOf(r) / q(r), 0), us = v => `$${Math.round(v).toLocaleString()}`;
-      T("G-3 the tax card: the federal tax on all income in those years, the same in today's dollars, and how much comes from converting", Q('[data-dc-ladder-tax="all"]').textContent === us(s(Z)) && Q('[data-dc-today-ladder="tax"]').textContent.startsWith(us(s(Z, r => r.dollarFactor))) && Q('[data-dc-ladder-tax="conv"]').textContent === `${us(s(Z) - s(N))} of it comes from converting` && us(s(Z)) === "$162,901" && us(s(Z) - s(N)) === "$113,163" && !/Total tax cost/.test(tx), J([Q('[data-dc-ladder-tax="all"]').textContent, Q('[data-dc-ladder-tax="conv"]').textContent, s(Z), s(N)])); }
-    { const c = q => Q(`[data-dc-first-rmd="${q}"]`).textContent; T("G-4 the RMD cards, and the reduction is the difference of the figures printed", c("A-noConv") === "$66,575" && c("B-noConv") === "$13,053" && c("A-amount") === "$37,896" && c("B-amount") === "$6,413" && /Combined RMDs reduced by \$ ?35,319 ?\/yr/.test(tx) && 66575 + 13053 - 37896 - 6413 === 35319, J([c("A-noConv"), c("B-noConv"), c("A-amount"), c("B-amount"), (/Combined RMDs.{40}/.exec(tx) || [""])[0]])); }
+      T("G-3 the tax card: the federal tax on all income in those years, the same in today's dollars, and how much comes from converting", Q('[data-dc-ladder-tax="all"]').textContent === us(s(Z)) && Q('[data-dc-today-ladder="tax"]').textContent.startsWith(us(s(Z, r => r.dollarFactor))) && Q('[data-dc-ladder-tax="conv"]').textContent === `${us(s(Z) - s(N))} of it comes from converting` && us(s(Z)) === (countsMonths(VER) ? "$162,713" : "$162,901") && us(s(Z) - s(N)) === (countsMonths(VER) ? "$113,157" : "$113,163") && !/Total tax cost/.test(tx), J([Q('[data-dc-ladder-tax="all"]').textContent, Q('[data-dc-ladder-tax="conv"]').textContent, s(Z), s(N)])); }
+    { const c = q => Q(`[data-dc-first-rmd="${q}"]`).textContent; T("G-4 the RMD cards, and the reduction is the difference of the figures printed", J(["A-noConv", "B-noConv", "A-amount", "B-amount"].map(c)) === J(RMD1.map(usD)) && new RegExp(`Combined RMDs reduced by \\$ ?${usD(RMD1[0] + RMD1[1] - RMD1[2] - RMD1[3]).slice(1)} ?/yr`).test(tx), J([c("A-noConv"), c("B-noConv"), c("A-amount"), c("B-amount"), (/Combined RMDs.{40}/.exec(tx) || [""])[0]])); }
     { const n = Q("[data-dc-ladder-sources]").textContent; T("G-5 the footnote names the tab behind each figure, the scenario on the page, the two known differences and the HSA", /The CONVERT, TAXABLE \(ordinary income after deductions\), RATE and MAGI columns are the Taxes tab's/.test(n) && /in the BULL-LEANING scenario/.test(n) && /grows at 4\.5% a year/.test(n) && /that tab counts the full year/.test(n) && /ROTH BAL includes your HSA/.test(n) && !/QCD set there/.test(n) && !/One term is still missing/.test(tx), n); }
     T("G-6 a couple's later years: the box carries no \"only\" tag; the note says Step 3 alone keeps each spouse's own year, and the table converts from both", ![...BD().querySelectorAll("[data-dc-roth-amounts] label")].some(l => /only/.test(l.textContent)) && /From 2039 ?, Step 3 converts only Spouse B 's Traditional money: there, Spouse A 's conversion years end in 2038/.test(tx) && /The table below and the Withdrawal, Taxes and IRMAA tabs convert from both spouses' Traditional money through 2040/.test(tx), (/From 2039.{330}/.exec(tx) || [""])[0]);
     T("G-7 on the example the two tabs convert the same dollars, so there is no note about it", !Q("[data-dc-roth-apart]"));
-    await open(plan(P0, 0)); await tab("roth"); T("G-8 with nothing converted the card gives the tax and says nothing of converting; both RMD cards agree", !Q('[data-dc-ladder-tax="conv"]') && Q('[data-dc-ladder-tax="all"]').textContent === "$49,738" && Q('[data-dc-first-rmd="A-noConv"]').textContent === Q('[data-dc-first-rmd="A-amount"]').textContent, Q('[data-dc-ladder-tax="all"]').textContent);
+    await open(plan(P0, 0)); await tab("roth"); T("G-8 with nothing converted the card gives the tax and says nothing of converting; both RMD cards agree", !Q('[data-dc-ladder-tax="conv"]') && Q('[data-dc-ladder-tax="all"]').textContent === (countsMonths(VER) ? "$49,557" : "$49,738") && Q('[data-dc-first-rmd="A-noConv"]').textContent === Q('[data-dc-first-rmd="A-amount"]').textContent, Q('[data-dc-ladder-tax="all"]').textContent);
     // no HSA; a home bought with cash at retirement; the spouse who has no required withdrawal
     { const p = plan(P0, 70000); p.otherAccounts = p.otherAccounts.filter(a => a.taxType !== "hsa"); p.lifeExpA = 72; p.lifeExpB = 90; p.homeMoveCash = -60000; await open(p); const t = await tab("roth");
       T("G-9 without an HSA the footnote does not mention one; a spouse whose projected life ends first reads \"none\"; and a plan that puts cash into a home says the cards come before it", !/includes your HSA/.test(t) && /none in this plan: their projected life ends in 2036, and the first would be in 2039/.test(Q('[data-dc-first-rmd="A-noConv"]').textContent) && /before any one-time cost ahead of retirement or cash put into a home/.test(Q('[data-dc-ladder-start-note="trad"]').textContent), J([Q('[data-dc-first-rmd="A-noConv"]').textContent, Q('[data-dc-ladder-start-note="trad"]').textContent])); }

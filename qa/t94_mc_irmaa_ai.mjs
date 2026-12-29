@@ -19,6 +19,7 @@
 // the DOM run in this process (the module first, Math.random seeded before either loads — t83's trap); the claude.ai route runs in a child
 // process (`--claude`: without a `location` the bundle takes the claude.ai branch, decided once at load — t36's, t66's and t89's trap).
 // Controls: qa/tools/controls_v631_mc_irmaa_ai.py (repo-only). Exits with process.exit (the app leaves timers).
+import { countsMonths } from "./months_v669.mjs";   // v6.69 (D-103): the planned contributions counted by the month
 import { window, dom } from "./env_dom.mjs";
 import { createRequire } from "module";
 import { existsSync, readFileSync } from "fs";
@@ -36,20 +37,20 @@ console.error = () => {}; console.warn = () => {};
 const HERE = dirname(fileURLToPath(import.meta.url));
 const VER = process.argv[2] || "v631";
 const CLAUDE = process.argv.includes("--claude");
-const KNOWN_VERSIONS = ["v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668"];
+const KNOWN_VERSIONS = ["v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669"];
 if (!KNOWN_VERSIONS.includes(VER)) {
   console.log(`\n  ✗ FATAL: version tag "${VER}" is not registered in this suite.`);
   console.log("    Registered: " + KNOWN_VERSIONS.join(", "));
   process.exit(1);
 }
-const POST = ["v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668"].includes(VER);   // an array, so the next registration widens it
-const U636 = ["v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668"].includes(VER);   // v6.36 (D-66): What Breaks reads the Monte Carlo's schedule, not Engine A (t100); an array, so the registrar widens it
+const POST = ["v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669"].includes(VER);   // an array, so the next registration widens it
+const U636 = ["v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669"].includes(VER);   // v6.36 (D-66): What Breaks reads the Monte Carlo's schedule, not Engine A (t100); an array, so the registrar widens it
 // v6.43 (D-64): Engine D opens with the planned contributions, so withdrawalPlanSeries's draws move and Engine A (fed them) moves with it.
-const U643 = ["v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668"].includes(VER);   // an array, so the next registration widens it
-const U635 = ["v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668"].includes(VER);   // v6.35 (D-65): the copy names the My Data field — the blank-field wording; an array, so the registrar widens it
+const U643 = ["v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669"].includes(VER);   // an array, so the next registration widens it
+const U635 = ["v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669"].includes(VER);   // v6.35 (D-65): the copy names the My Data field — the blank-field wording; an array, so the registrar widens it
 // v6.65 (D-93): the schedule has a third part, the marketplace credit a year's income loses (`acaByYr`; t128 holds its figures). Here it is taken from the
 // schedule and added to the independent expectation, so this suite stays about the surcharges. An array, so the next registration widens it.
-const U665 = ["v665", "v666", "v667", "v668"].includes(VER);
+const U665 = ["v665", "v666", "v667", "v668", "v669"].includes(VER);
 const KD = "[KNOWN DEFECT 2026-10-24, D-51 — flips at v6.31]";
 const KA = "[KNOWN DEFECT 2026-10-24, AI-6 — flips at v6.31]";
 // Typed here from Anthropic's pricing page (platform.claude.com, read 2026-10-24), NOT read from the app: Claude Opus 4.8, $ per million tokens.
@@ -99,7 +100,7 @@ if (CLAUDE) {
 console.log(`t94 — THE MONTE CARLO PAYS IRMAA; ASK AI ASKS CLAUDE OPUS 4.8 AT MEDIUM EFFORT (${VER})\n`);
 const M = await import(pathToFileURL(join(HERE, `app_${VER}.mjs`)).href);
 const g = M.__g, E = M.__engines;
-if (["v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668"].includes(VER)) g.PORTFOLIO().homeMoveCash = 0;   // v6.60 (D-39): the example's $130,000 of home-move cash now reaches these tabs; this suite's subject is not that cash, so it runs without it and every v6.59 pin must hold as it stood. t123 holds the cash. An array, so the next registration widens it
+if (["v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669"].includes(VER)) g.PORTFOLIO().homeMoveCash = 0;   // v6.60 (D-39): the example's $130,000 of home-move cash now reaches these tabs; this suite's subject is not that cash, so it runs without it and every v6.59 pin must hold as it stood. t123 holds the cash. An array, so the next registration widens it
 const BASE = clone(g.PORTFOLIO()), EX = clone(g.EXPENSES());
 const load = P => { g.applyLoadedData({ portfolio: clone(P), expenses: clone(EX) }); return g.PLAN_TIMELINE(); };
 const preset = k => g.applyScenarioProbs(g.PROB_PRESETS()[k].probs);
@@ -266,7 +267,8 @@ for (const r of [AvsC[0], AvsC[1]])
 // v6.49 (the 2027 tax figures): every surcharge from premium year 2027 comes from CMS's 2027 table, so all three move — MEASURED at the v6.49 build
 // (engine output, as before): the single example $12,176 / $12,176.37 / $12,176.37; New York ×3 $50,691 / $41,960.29 / $32,635.78; the example at $0
 // under BULL $6,963 / $0 / $0 (its Engine A surcharge falls under 2027's higher thresholds).
-const DISC = H27 ? [[2, 12176, 12176, 12176], [3, 50691, 41960, 32636], [4, 6963, 0, 0]] : [[2, U643 ? 12080 : 10930, 12080, 12080], [3, 50270, 41580, 32340], [4, 8050, 0, 0]];
+// v6.69 (D-103): New York ×3 opens with 33 months of the example's contributions, not 36; Engine C's surcharges fall one tier in one year (MEASURED at the build), Engine A's do not.
+const DISC = countsMonths(VER) ? [[2, 12176, 12176, 12176], [3, 50691, 40208, 30884], [4, 6963, 0, 0]] : H27 ? [[2, 12176, 12176, 12176], [3, 50691, 41960, 32636], [4, 6963, 0, 0]] : [[2, U643 ? 12080 : 10930, 12080, 12080], [3, 50270, 41580, 32340], [4, 8050, 0, 0]];
 for (const [k, a, cAll, cIn] of DISC) { const r = AvsC[k];
   console.log(`     ${r.lab}: Engine A $${r.a.toFixed(2)} · Engine C $${r.cAll.toFixed(2)} in all, $${r.cIn.toFixed(2)} inside the horizon`);
   T(`D-2 DISCLOSED${U636 ? " (the Roth tab's engine, D-68)" : ""} ${r.lab}: Engine A's lifetime IRMAA ($${a.toLocaleString()}) ${a === cAll ? (H27 ? "equals (v6.49, the 2027 tables; $12,080 at v6.43–v6.48) " : "equals (v6.43, D-64; $10,930 at v6.31–v6.42) ") : "is not "}Engine C's ($${cIn.toLocaleString()} inside the horizon, $${cAll.toLocaleString()} in all) — measured`,
@@ -319,7 +321,7 @@ async function domHarness(calls) {
   };
   const grab = b => "blob:t94"; window.URL.createObjectURL = grab; window.URL.revokeObjectURL = () => {}; globalThis.URL.createObjectURL = grab; globalThis.URL.revokeObjectURL = () => {};
   require(`./dom_${VER}.cjs`);
-  if (["v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668"].includes(VER)) window.__g.PORTFOLIO().homeMoveCash = 0;
+  if (["v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669"].includes(VER)) window.__g.PORTFOLIO().homeMoveCash = 0;
   const React = require("react");
   const DG = window.__g, K = DG.STORAGE_KEYS();
   const body = () => window.document.body;

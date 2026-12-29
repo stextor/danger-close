@@ -25,6 +25,7 @@
 // useMemo with no plan in its keys — the app remounts on every load) is recomputed by moving the slider off and back; a large dump goes
 // through a file, not a pipe; the page's text is read by a tree walk, not a clone (jsdom cannot re-parse a style React updated in place); fixture households are applied to a fresh copy of the example each time
 // (`households.mjs`'s `build` copies the CURRENT portfolio and compounds in a loop).
+import { countsMonths, exampleMonths } from "./months_v669.mjs";   // v6.69 (D-103): the planned contributions counted by the month
 import { createRequire } from "module";
 import { existsSync, readFileSync, writeFileSync, unlinkSync } from "fs";
 import { tmpdir } from "os";
@@ -43,19 +44,19 @@ console.error = () => {}; console.warn = () => {};
 const HERE = dirname(fileURLToPath(import.meta.url));
 const VER = process.argv[2] || "v645";
 const DUMP = process.argv[3] === "--dumpdom";
-const KNOWN_VERSIONS = ["v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668"];
+const KNOWN_VERSIONS = ["v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669"];
 if (!KNOWN_VERSIONS.includes(VER)) {
   console.log(`\n  ✗ FATAL: version tag "${VER}" is not registered in this suite.`);
   console.log("    Registered: " + KNOWN_VERSIONS.join(", "));
   process.exit(1);
 }
-const POST = ["v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668"].includes(VER);   // an array, so the next registration widens it
-const U662 = ["v662", "v663", "v664", "v665", "v666", "v667", "v668"].includes(VER);   // v6.62 (D-92): the Roth amounts by year, not a slider; an array, so the next registration widens it
-const CARDS648 = ["v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668"].includes(VER);   // v6.48 (F-34): the parameter cards print the ladder's carried start — an array, so the registrar widens it
+const POST = ["v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669"].includes(VER);   // an array, so the next registration widens it
+const U662 = ["v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669"].includes(VER);   // v6.62 (D-92): the Roth amounts by year, not a slider; an array, so the next registration widens it
+const CARDS648 = ["v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669"].includes(VER);   // v6.48 (F-34): the parameter cards print the ladder's carried start — an array, so the registrar widens it
 // v6.66 (D-99 — docs/SCOPE_INCOME_VIEW.md): the ladder's own seeds are gone; its table and cards are the other tabs' figures. What this suite holds, that no
 // money the plan does not have appears there, is asked of the same page. It is asked of a plan that spends nothing, and without the example's HSA, which the
 // Withdrawal tab keeps in the Roth column's pool. Both spouses' money converts through the couple's last year there (FB-3 (a)), so pastA converts.
-const TABS = ["v666", "v667", "v668"].includes(VER);   // an array, so the next registration widens it
+const TABS = ["v666", "v667", "v668", "v669"].includes(VER);   // an array, so the next registration widens it
 const C_PRIOR = "v644";                // §C's prior module — a constant, so the registrar cannot widen it
 const KD = "[KNOWN DEFECT 2026-11-04, D-76 — flips at v6.45]";
 const require = createRequire(import.meta.url);
@@ -344,17 +345,18 @@ console.log("  D — hand pins");
 {
   // The example, both legs: first-year RMD cards, no conversion and with $70K a year (t23's household; unchanged by this release). The
   // no-conversion figures, by hand from the example's own fields (the build review's working): spouse A holds $1,090,000 of Traditional today
-  // ($1,000,000 in holdings, $90,000 in two IRAs), carried to 2029 at 1.02535³, plus $90,000 of planned contributions at face ($2,500 × 36);
+  // ($1,000,000 in holdings, $90,000 in two IRAs), carried to 2029 at 1.02535³, plus $90,000 of planned contributions at face ($2,500 × 36; × 33 = $82,500 from v6.69, D-103);
   // grown 4.5% for the ten years to 31 December 2038 and ÷ 24.6 (age 75). Spouse B holds $206,000 ($185,000, a $14,000 state plan and a
-  // $7,000 annuity), carried, plus $12,600 at face; less the annuity's carried share; grown twelve years to 31 December 2040, ÷ 24.6.
-  { const k = Math.pow(1.02535, 3), a0 = 1090000 * k + 90000, b0 = 206000 * k + 12600, ann = 7000 * k;
+  // $7,000 annuity), carried, plus $12,600 at face ($11,550 from v6.69); less the annuity's carried share; grown twelve years to 31 December 2040, ÷ 24.6.
+  const NM = exampleMonths(VER), [NOA, NOB] = countsMonths(VER) ? [79385, 15585] : [79859, 15657];
+  { const k = Math.pow(1.02535, 3), a0 = 1090000 * k + 2500 * NM, b0 = 206000 * k + 350 * NM, ann = 7000 * k;
     const hA = Math.round(a0 * Math.pow(1.045, 10) / 24.6), hB = Math.round((b0 - ann) * Math.pow(1.045, 12) / 24.6);
-    T(`D-0 the example's no-conversion cards by hand: A $${hA.toLocaleString("en-US")}, B $${hB.toLocaleString("en-US")}`, hA === 79859 && hB === 15657); }
+    T(`D-0 the example's no-conversion cards by hand: A $${hA.toLocaleString("en-US")}, B $${hB.toLocaleString("en-US")}`, hA === NOA && hB === NOB); }
   // v6.66: the no-conversion pair is D-0's, by hand; the other is the year order of the Taxes tab (ladder_v666.mjs) on the same opening balances
-  if (TABS) { const { tabsYear } = await import("./ladder_v666.mjs"), k = Math.pow(1.02535, 3); let y = { a: 1090000 * k + 90000, b: 206000 * k + 12600, nA: 0, nB: 7000 * k }, wA = 0;
+  if (TABS) { const { tabsYear } = await import("./ladder_v666.mjs"), k = Math.pow(1.02535, 3); let y = { a: 1090000 * k + 2500 * NM, b: 206000 * k + 350 * NM, nA: 0, nB: 7000 * k }, wA = 0;
     for (let q = 2029; q <= 2040; q++) { const rA = q >= 2039 ? y.a / (q === 2039 ? 24.6 : 23.7) : 0; if (q === 2039) wA = Math.round(rA); y = tabsYear({ ...y, rA, amount: 70000 }); } const wB = Math.round((y.b - y.nB) / 24.6);
-    T(`D-1 (v6.66) the example's cards with nothing spent: $79,859 / $15,657 with no conversion, $${wA.toLocaleString("en-US")} / $${wB.toLocaleString("en-US")} with $70K a year, and the reduction is their difference (got ${R.example.noConvA} / ${R.example.noConvB}, ${R.example.withConvA} / ${R.example.withConvB}, ${R.example.red})`,
-      R.example.noConvA === 79859 && R.example.noConvB === 15657 && R.example.withConvA === wA && R.example.withConvB === wB && R.example.red === (79859 + 15657 - wA - wB).toLocaleString("en-US")); }
+    T(`D-1 (v6.66) the example's cards with nothing spent: $${NOA.toLocaleString("en-US")} / $${NOB.toLocaleString("en-US")} with no conversion, $${wA.toLocaleString("en-US")} / $${wB.toLocaleString("en-US")} with $70K a year, and the reduction is their difference (got ${R.example.noConvA} / ${R.example.noConvB}, ${R.example.withConvA} / ${R.example.withConvB}, ${R.example.red})`,
+      R.example.noConvA === NOA && R.example.noConvB === NOB && R.example.withConvA === wA && R.example.withConvB === wB && R.example.red === (NOA + NOB - wA - wB).toLocaleString("en-US")); }
   else T(`D-1 the example's first-year RMD cards, both legs: $79,859 / $15,657 with no conversion, $50,215 / $4,026 with $70K a year, reduced by $41,275/yr (got ${R.example.noConvA} / ${R.example.noConvB}, ${R.example.withConvA} / ${R.example.withConvB}, ${R.example.red})`,
     R.example.noConvA === 79859 && R.example.noConvB === 15657 && R.example.withConvA === 50215 && R.example.withConvB === 4026 && R.example.red === "41,275");
   // noTrad's with-conversion card. By hand (the scope's review, recomputed here): the plan's inflation in this render is 2.535%/yr, so the

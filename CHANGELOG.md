@@ -1,5 +1,62 @@
 # Changelog
 
+## v6.69 — contributions counted by the month, on every tab (D-103)
+
+**A modelling fix. It moves figures on most plans that have contributions.** `docs/SCOPE_D103_CONTRIB_MONTHS.md`: FD-1 (a) and FD-2 (a), as Steve decided on 2026-12-28. Built on v6.68 (source `046e3b2a…`).
+
+**What was wrong.** What you plan to save before you retire is added to the money the projections start from. The Monte Carlo counted the months left, from the month the plan is dated. Every other tab counted whole years, the retirement year less the plan's year. So a plan saved in December counted that whole year's contributions again: up to eleven months too many. It made plans look better than they are.
+
+| The example ($2,850 a month, retiring January 2029), dated | Added through v6.68 | Added now |
+|---|---|---|
+| January 2026 | $102,600 | $102,600 |
+| April 2026 (as it opens) | $102,600 | $94,050 |
+| December 2026 | $102,600 | $71,250 |
+| January 2027 | $68,400 | $68,400 |
+
+**What changed.**
+- **Every tab counts by the month,** from the plan's own month (included) to January of the retirement year, as the Monte Carlo does.
+- **A yearly bonus** counts in the first quarter of each year, as the Monte Carlo pays it. In the plan's own year, a plan dated February counts two thirds of it, March one third, and April or later none.
+- **A spouse who goes on working after the first has retired** has the plan's own year counted by the months left in it, not as twelve.
+- **My Data's line, *Projected added by retirement*,** gives months and says where they start: *33 months*, *counted from Apr 2026*. It uses the engines' own formula, so it can no longer drift from them. Save & Apply dates the plan again, and the line follows.
+
+**What it does to the figures,** in today's dollars, under BULL-LEANING with $70,000 a year converted, all dated December 31, 2026:
+
+| Plan | What Breaks and Backtest start from | Withdrawal tab, end of plan | Lifetime tax |
+|---|---|---|---|
+| The example | $1,863K, now $1,834K | $1,996K, now $1,943K | $201K, now $195K |
+| Retiring 2033, larger savings and a bonus | $2,091K, now $2,043K | $2,520K, now $2,439K | $232K, now $226K |
+| A third of the example's money, retiring 2031, $5,000 a month | $813K, now $765K | $305K, now $218K | $106K, now $101K |
+
+- The Monte Carlo reads the same or slightly better: 0.4 of a point or less above $500K on the plans measured. Its own count was right, but its tax comes from the Withdrawal tab, which was drawing on too much money.
+- The example as it opens: the Withdrawal tab ends at $1,982K (it said $1,996K), and lifetime tax is $199,744 (it said $201,370).
+- **A plan dated in January, or with no contributions, does not move.** Every engine is v6.68's to the bit on all 21 test households.
+
+METHODOLOGY gains *Contributions counted by the month (v6.69)*, and *Contribution accrual* is corrected. The Field Manual's §13 has a note. The four version sites read v6.69.
+
+**MC parity:** ten of ten as expected. Two move by design (`extMC` and `stress`, through the tax they pay) and eight are identical.
+
+**Tests.**
+- **`t132_contrib_months.mjs` (new, both legs;** the v6.68 leg pins the fault). **§A:** twelve plan dates by hand, with and without a bonus. **§B:** EXTINCTION — every tab's contributions equal the ones the Monte Carlo itself adds, read back from its planned path, to the cent, on 528 plans. **§C:** EXTINCTION, by parser — one count, one formula, no difference of years. **§D:** a later spouse. **§E:** December 31 against January 1. **§F:** nothing else moves, to the bit. **§G:** My Data's line before and after a save, and every tab of a January plan, word for word, against v6.68's.
+- **Re-gated, each for this change:** `t8`, `t9`, `t19`, `t23`, `t24`, `t26`, `t28`, `t29`, `t40`, `t42`, `t57`, `t58`, `t71`, `t72`, `t81`, `t93`, `t94`, `t95`, `t97`, `t100`, `t107`, `t108`, `t109`, `t112`, `t121`, `t123`, `t124`, `t125`, `t128`, `t129` and `t130`. Each keeps its v6.68 figure on that leg. A helper, `qa/months_v669.mjs`, holds the count for the suites' own models.
+- **Registered.** `v669` by an AST registration, and by hand in `t1`, `t4`, `t33`, `t45`, `t47`, `t48`, `t93` and `t124` to `t131`. `runsuite.sh` lists `t132`; `qa-baseline/dom_entry_v669.jsx` is new, `qa-baseline/shim.txt` exposes the new functions, and `domdiff` and `t2` have an arm for the figures that move by design.
+
+**Counts**, from the full suite run from the packaged copies:
+- **14,515 app checks across 131 app suites, 0 failed, 0 DIED**: 7,842 current-leg, 6,188 prior-leg (v6.68), 236 and 239 in the two attribution runs, MC parity 10/10 as expected.
+- Tooling: `t21` 64, `domdiff` 39, `sets` 12 + 12. GRAND **14,642**, 0 failed.
+- Against v6.68, the current leg (+30): `t132` +34 (new) and `t131` −4 (its comparison with v6.67 runs only beside that build). The prior leg (+104): `t132` +15 (new) and `t131` +89 (v6.68 is now the prior build, and answers all of it but the comparisons and the built page; v6.67 had 15 checks).
+- `t45` (the app on a phone) first failed 8 of its checks: the machine running the suite restarted while it ran, and one page of its many came up empty. Run again alone from the same folder, all 446 passed. That is the count used here.
+
+**Controls.** `qa/tools/controls_v669_months.py`, run on a copy of the run folder: **25 of 25 as expected**, files restored. On the first run the fault in a later spouse's first year was missed by the Monte Carlo comparison, because no household had one person already retired; one was added. Two checks had no fault behind them, and gained one each.
+
+**Disclosed.**
+- Contributions still go in at face value, with no growth and no raises. HSA money still counts only in the Monte Carlo.
+- **D-105, filed and open:** a plan whose retirement year has passed starts over from that year on every tab but the Monte Carlo, and three of the stress tests lose their crash. It gets its own scope next.
+- TESTING gave `t42` as 33 in the two attribution runs at v6.68. The run says 34, and the totals there were right.
+
+**Not tested:** Safari, Firefox and a real phone.
+
+**Provenance.** Source `0d7cf348072b2b93ad010823be7a5a06` · built `index.html` `012413209590f6886af85ddedd142958` (vite 5.4.21, `npm ci`) · `smoke_built` 22 of 22 on the packaged page.
+
 ## v6.68 — blank ages, a plan's own date, and plans that end before they retire (D-48, D-88, D-89, D-102, D-104)
 
 **Fixes to how a plan is read and dated. No engine changes.** `docs/SCOPE_D48_D88_D89.md`: FC-1 to FC-4 (a), as Steve decided on 2026-12-28. Built on v6.67 (source `1600d660…`).

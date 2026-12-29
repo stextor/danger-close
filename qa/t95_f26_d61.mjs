@@ -25,6 +25,7 @@
 // METHODOLOGY are repo documents, not builds: they are read on the v6.32 leg only. The Stress tab is rendered on the v6.32 leg only (each
 // render runs the stress set — the v6.31 leg's copy is pinned by AST instead). Controls: qa/tools/controls_v632_f26_d61.py (repo-only).
 // Exits with process.exit (the app leaves timers).
+import { countsMonths } from "./months_v669.mjs";   // v6.69 (D-103): the planned contributions counted by the month
 import { window, dom } from "./env_dom.mjs";
 import { createRequire } from "module";
 import { existsSync, readFileSync } from "fs";
@@ -42,13 +43,13 @@ console.error = () => {}; console.warn = () => {};
 const HERE = dirname(fileURLToPath(import.meta.url));
 const VER = process.argv[2] || "v632";
 const DUMP = process.argv.includes("--roth-dump");
-const KNOWN_VERSIONS = ["v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668"];
+const KNOWN_VERSIONS = ["v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669"];
 if (!KNOWN_VERSIONS.includes(VER)) {
   console.log(`\n  ✗ FATAL: version tag "${VER}" is not registered in this suite.`);
   console.log("    Registered: " + KNOWN_VERSIONS.join(", "));
   process.exit(1);
 }
-const POST = ["v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668"].includes(VER);   // an array, so the next registration widens it
+const POST = ["v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669"].includes(VER);   // an array, so the next registration widens it
 const KQ = "[KNOWN DEFECT 2026-10-25, D-61 — flips at v6.32]";
 const KF = "[KNOWN DEFECT 2026-10-25, F-26 — flips at v6.32]";
 dom.reconfigure({ url: "https://stextor.github.io/danger-close/" }); globalThis.location = window.location;   // the self-hosted branch
@@ -87,7 +88,7 @@ if (DUMP) {
 console.log(`t95 — QCDs AFTER A DEATH; FIVE TABS SAY WHAT THE MODEL DOES (${VER})\n`);
 const M = await import(pathToFileURL(join(HERE, `app_${VER}.mjs`)).href);
 const g = { ...M.__test, ...M.__g }, E = M.__engines;   // __g last: its getters (PORTFOLIO() …) win over __test's plain values
-if (["v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668"].includes(VER)) g.PORTFOLIO().homeMoveCash = 0;   // v6.60 (D-39): the example's $130,000 of home-move cash now reaches these tabs; this suite's subject is not that cash, so it runs without it and every v6.59 pin must hold as it stood. t123 holds the cash. An array, so the next registration widens it
+if (["v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669"].includes(VER)) g.PORTFOLIO().homeMoveCash = 0;   // v6.60 (D-39): the example's $130,000 of home-move cash now reaches these tabs; this suite's subject is not that cash, so it runs without it and every v6.59 pin must hold as it stood. t123 holds the cash. An array, so the next registration widens it
 const BASE = clone(g.PORTFOLIO()), EX = clone(g.EXPENSES());
 const load = P => { g.applyLoadedData({ portfolio: clone(P), expenses: clone(EX) }); return g.PLAN_TIMELINE(); };
 const mk = o => ({ ...clone(BASE), ...o });
@@ -177,7 +178,7 @@ for (const [lab, P, q] of QH) {
   const L = [["A 1958 dies at 76", QH[1][1], 20000, 174260, 182314], ["A 1955 dies at 75", QH[2][1], 30000, 151628, 166734],
              ["A 1955 dies at 72", QH[3][1], 20000, 206430, 231658], ["B 1954 dies at 74", QH[4][1], 25000, 179772, 206024]];
   // v6.49: every year from 2027 reads 2027's tables — MEASURED at the v6.49 build (the engine's own totals, as above): 181,380, 166,009, 230,503, 205,014
-  if (H27) { const NEW = [181380, 166009, 230503, 205014]; L.forEach((r, k) => { r[4] = NEW[k]; }); }
+  if (H27) { const NEW = countsMonths(VER) ? [179908, 164432, 228796, 203217] /* v6.69, D-103: 33 months of the example's contributions, not 36; MEASURED as the others were */ : [181380, 166009, 230503, 205014]; L.forEach((r, k) => { r[4] = NEW[k]; }); }
   for (const [lab, P, q, before, after] of L) {
     const t = Math.round(plan(P, q, 70000).B.today.totAll);
     T(`A-8 ${lab}: lifetime tax in today's dollars at a $70K conversion is $${(POST ? after : before).toLocaleString()} (the scope's measured figure)${POST ? "" : " " + KQ}`, t === (POST ? after : before), `$${t}`);
@@ -367,7 +368,7 @@ if (POST) {
       // v6.52 (D-81): the pension in today's dollars in the year the survivor is alone from — the plan's pension ÷ (1 + the plan's inflation)^(that
       // year − the as-of year), to the dollar, computed here from the plan; through v6.51 the sentence (which says "in today's dollars") gave it at face.
       const pen0 = (P.incomeSources.pension && P.incomeSources.pension.amount) || 0, _G = window.__g, _tl = _G.PLAN_TIMELINE();
-      const ss = Math.max(P.incomeSources.ssA.planned, P.incomeSources.ssB.planned), pen = ["v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668"].includes(VER) && pen0 > 0   // an array, so the next registration widens it
+      const ss = Math.max(P.incomeSources.ssA.planned, P.incomeSources.ssB.planned), pen = ["v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669"].includes(VER) && pen0 > 0   // an array, so the next registration widens it
         ? Math.round(pen0 / Math.pow(1 + _G.expectedInflation(), Math.max(e.from, _tl.asOfYear) - _tl.asOfYear)) : pen0;
       const str = Math.round(streamsAt(P, e.from, e.survivorIsA, !e.survivorIsA)), tot = ss + pen + str;
       const line = between(early, `${sv}'s income after ${dc}'s death`, "The rest of spending");
@@ -407,7 +408,7 @@ console.log("  C — the Roth ladder starts at the selected year");
   // v6.66 (D-99): the card is the Taxes tab's figure, after the plan's own spending: the same opening balances, rolled forward here with the Withdrawal
   // plan's draws from the selected year (ladder_v666.mjs). Spouse A's part of it, on the prior 31 December balance.
   const { isTabs, tabsYear } = await import("./ladder_v666.mjs");
-  const cardName = t => ["v667", "v668"].includes(VER) ? t.nameA || "Spouse A" : (t.nameA || "A").split(" ")[0];   // the RMD cards print the whole name from v6.67 (D-100), the first word before
+  const cardName = t => ["v667", "v668", "v669"].includes(VER) ? t.nameA || "Spouse A" : (t.nameA || "A").split(" ")[0];   // the RMD cards print the whole name from v6.67 (D-100), the first word before
   const noConvT = start => { const r = TC.retireStartBalances(start), c = TC.carryStartBalances(r, TC.planDollarFactor(start, tl.asOfYear)), age = TC.rmdStartAge(tl.dobA.year);
     let y = { a: c.tradInitA, b: c.tradInitB, nA: c.tradInitA * c.annShareA, nB: c.tradInitB * c.annShareB };
     for (const w of TC.computeWithdrawalPlan({ retireYear: start, rothAmount: 0, scenarioPreset: TC.DEFAULT_SCENARIO_PRESET || "bull", taxYield: 2 }).schedule) { if (w.yr === tl.dobA.year + age) break; y = tabsYear({ ...y, amount: 0, draw: w.ordDraw_y }); y.b += TC.laterBContribAt(w.yr, start).trad; }
@@ -507,7 +508,7 @@ async function domHarness() {
   };
   const grab = () => "blob:t95"; window.URL.createObjectURL = grab; window.URL.revokeObjectURL = () => {}; globalThis.URL.createObjectURL = grab; globalThis.URL.revokeObjectURL = () => {};
   require(`./dom_${VER}.cjs`);
-  if (["v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668"].includes(VER)) window.__g.PORTFOLIO().homeMoveCash = 0;
+  if (["v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669"].includes(VER)) window.__g.PORTFOLIO().homeMoveCash = 0;
   const React = require("react");
   const DG = window.__g, K = DG.STORAGE_KEYS();
   const body = () => window.document.body;

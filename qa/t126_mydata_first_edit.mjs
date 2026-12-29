@@ -12,12 +12,12 @@ import { spawnSync } from "child_process";
 import { dirname, join } from "path";
 import { fileURLToPath } from "url";
 console.error = () => {}; console.warn = () => {};
-const HERE = dirname(fileURLToPath(import.meta.url)), VER = process.argv[2] || "v668", require = createRequire(import.meta.url);
-const KNOWN_VERSIONS = ["v662", "v663", "v664", "v665", "v666", "v667", "v668"];
+const HERE = dirname(fileURLToPath(import.meta.url)), VER = process.argv[2] || "v669", require = createRequire(import.meta.url);
+const KNOWN_VERSIONS = ["v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669"];
 if (!KNOWN_VERSIONS.includes(VER)) { console.log(`\n  ✗ FATAL: version tag "${VER}" is not registered in this suite. Registered: ${KNOWN_VERSIONS.join(", ")}`); process.exit(1); }
-const POST = ["v663", "v664", "v665", "v666", "v667", "v668"].includes(VER);   // an array, so the next registration widens it
+const POST = ["v663", "v664", "v665", "v666", "v667", "v668", "v669"].includes(VER);   // an array, so the next registration widens it
 const C_PRIOR = "v" + "662";           // the prior build — spelled so the registrar cannot widen it
-const D97 = ["v664", "v665", "v666", "v667", "v668"].includes(VER);    // v6.64 (D-97): the buttons mark the form too, through the same `mark` — an array, so the next registration widens it
+const D97 = ["v664", "v665", "v666", "v667", "v668", "v669"].includes(VER);    // v6.64 (D-97): the buttons mark the form too, through the same `mark` — an array, so the next registration widens it
 const KD = "[KNOWN DEFECT 2026-12-26, D-95 — flips at v6.63]";
 const ON = x => !process.env.T126_SECTIONS || process.env.T126_SECTIONS.split(",").includes(x);   // the negative controls' switches only: which sections, and
 const EVERY = process.env.T126_EVERY || "1";                                                       // …to edit only each Nth box

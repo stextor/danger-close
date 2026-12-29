@@ -11,6 +11,7 @@
 //   §I  the Field Manual and METHODOLOGY
 // Every line in here is worked out from the published figures typed in tables_v649.mjs (IRS, CMS) and tools/aca_oracle.mjs (HHS), never read from the app.
 // usage: node t130_income_line.mjs v667   (the v6.66 leg has no line, and pins D-100)
+import { countsMonths } from "./months_v669.mjs";   // v6.69 (D-103): the planned contributions counted by the month
 import { existsSync, readFileSync, unlinkSync, writeFileSync } from "fs";
 import { createRequire } from "module";
 import { spawnSync } from "child_process";
@@ -19,10 +20,10 @@ import { fileURLToPath } from "url";
 import { fedModel, irmaaModel } from "./tables_v649.mjs";
 import { year as acaYear } from "./tools/aca_oracle.mjs";
 console.error = () => {}; console.warn = () => {};
-const HERE = dirname(fileURLToPath(import.meta.url)), VER = process.argv[2] || "v668", require = createRequire(import.meta.url);
-const KNOWN_VERSIONS = ["v666", "v667", "v668"];
+const HERE = dirname(fileURLToPath(import.meta.url)), VER = process.argv[2] || "v669", require = createRequire(import.meta.url);
+const KNOWN_VERSIONS = ["v666", "v667", "v668", "v669"];
 if (!KNOWN_VERSIONS.includes(VER)) { console.log(`\n  ✗ FATAL: version tag "${VER}" is not registered in this suite. Registered: ${KNOWN_VERSIONS.join(", ")}`); process.exit(1); }
-const POST = ["v667", "v668"].includes(VER);   // an array, so the next registration widens it
+const POST = ["v667", "v668", "v669"].includes(VER);   // an array, so the next registration widens it
 const C_PRIOR = "v" + "666";           // the prior build — spelled so the registrar cannot widen it
 const KD = "[KNOWN DEFECT 2026-12-27, D-100 — flips at v6.67]";
 const DUMP = process.argv[3] === "--dump" ? process.argv[4] : null;
@@ -216,7 +217,7 @@ if (ON("G") || DUMP) {
 
     await open(plan(P0, 70000)); let t = await tab("roth"); const L = () => text(Q("[data-dc-roth-line-says]")).trim();
     T("G-2 the headroom beside the bracket bar is what is left after the year's conversion, and says so (D-100)", /HEADROOM LEFT: \$ ?324 ?K to 24% cap/.test(t) && !/HEADROOM: /.test(t) && (() => { const tl = load(P0), i = g.expectedInflation(), b = runs(2029, 70000, "bull").B[0]; return Math.round((fedModel(VER, i).brackets(false, 2029)[3][1] - b.taxableOrdinary) / 1000) === 324; })(), (/HEADROOM.{40}/.exec(t) || [""])[0]);
-    T("G-3 the RMD cards name each person in full (D-100)", (t.match(/Spouse A ?: \$ ?66,575/g) || []).length === 1 && (t.match(/Spouse B ?: \$ ?13,053/g) || []).length === 1 && !/Spouse ?: \$/.test(t), (/NO CONVERSION \(each.{120}/.exec(t) || [""])[0]);
+    T("G-3 the RMD cards name each person in full (D-100)", (t.match(countsMonths(VER) ? /Spouse A ?: \$ ?66,113/g : /Spouse A ?: \$ ?66,575/g) || []).length === 1 && (t.match(countsMonths(VER) ? /Spouse B ?: \$ ?12,979/g : /Spouse B ?: \$ ?13,053/g) || []).length === 1 && !/Spouse ?: \$/.test(t), (/NO CONVERSION \(each.{120}/.exec(t) || [""])[0]);
     T("G-4 beside the boxes: the line, the cushion and where it is set, the marketplace years, the years over it and how many are under", /Each year's line is the top of the 12% bracket , less a \$ 2,500 cushion in today's dollars \(My Data sets it\)\. In 2029 and 2030 the marketplace line comes first\. With your amounts, over the line in 2029–2031 and 2037 ; under it in 8 years/.test(L()), L());
     T("G-5 the button says what it will do, that it is arithmetic and not advice, and what it leaves out", /replaces every year's amount with the most that stays under that year's line, working forward from 2029 ; Undo brings yours back\. It is the model's arithmetic on this plan, not advice\. State tax and the years after 2040 are not part of it/.test(t));
     T("G-6 the note under the table says what each line is read against and why the room is not a subtraction", /A bracket line is read against TAXABLE, the Medicare line against the IRMAA tab's MAGI, and the marketplace line against MAGI plus the untaxed part of Social Security/.test(text(Q("[data-dc-room-note]"))) && /not the line minus the income/.test(text(Q("[data-dc-room-note]"))));

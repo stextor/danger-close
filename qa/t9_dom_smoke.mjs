@@ -79,15 +79,15 @@ try {
   // stores monthly401k/contribPreTaxA=2500 but no per-paycheck fields. Through v6.33 the A-side
   // figure was the paycheck rollup alone and read $0 — this check pinned that ($0K), which was
   // MissingFeatures D-58. From v6.34 (docs/SCOPE_D58_CONTRIB_SAVE_V634.md) the form keeps the
-  // stored figure until the paycheck row is edited, so A shows 12 * contribPreTaxA * yearsA, the
-  // same convention as B's direct monthly field. Years count from the PLAN's as-of year, as the
-  // readout does (through v6.33 this suite read the clock, which would have broken it from 2027).
-  const asOfYear = tl.asOfYear;
-  const yearsA = Math.max(0, tl.targetRetireYear - asOfYear);
-  const yearsB = Math.max(0, (tl.targetRetireYearB || tl.targetRetireYear) - asOfYear);
+  // stored figure until the paycheck row is edited, so A shows contribPreTaxA × the months, the
+  // same convention as B's direct monthly field. The count runs from the PLAN's own date, as the
+  // readout's does (through v6.33 this suite read the clock, which would have broken it from 2027);
+  // by the month from v6.69 (D-103), in whole years through v6.68.
+  const toYear = y => Math.max(0, (y - tl.asOf.year) * 12 - (tl.asOf.month - 1));
+  const monthsA = toYear(tl.targetRetireYear), monthsB = toYear(tl.targetRetireYearB || tl.targetRetireYear);
   const c = T.PORTFOLIO.contributions;
-  const kA = `$${Math.round(12 * (c.contribPreTaxA || 0) * yearsA / 1000).toLocaleString()}K`;
-  const kB = `$${Math.round(12 * (c.contribPreTaxB || 0) * yearsB / 1000).toLocaleString()}K`;
+  const kA = `$${Math.round((c.contribPreTaxA || 0) * monthsA / 1000).toLocaleString()}K`;
+  const kB = `$${Math.round((c.contribPreTaxB || 0) * monthsB / 1000).toLocaleString()}K`;
   ck(`readout Trad-A shows the stored figure (${kA}; D-58 fixed at v6.34 — the demo has no paycheck breakdown)`, (c.contribPreTaxA || 0) > 0 && t.slice(t.indexOf("Projected added by retirement:"), t.indexOf("Projected added by retirement:") + 120).includes(`${kA} Trad`));
   ck(`readout Trad-B figure matches helper convention (${kB})`, t.includes(`${kB} Trad`), `expected "${kB} Trad" in page`);
   ck("hybrid pre-tax label renders", t.includes("Pre-tax (Traditional 401k/IRA)"));
