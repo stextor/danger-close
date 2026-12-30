@@ -1,5 +1,73 @@
 # Changelog
 
+## v6.72 — income above spending pays the year's tax (D-91)
+
+**A modelling fix. It raises results on plans with income above their spending in some year, and moves no other plan.** `docs/SCOPE_D91_UNSPENT_INCOME.md`: FG-1 to FG-4 (a), as Steve decided on 2026-12-30. Built on v6.71 (source `93ed4071…`).
+
+**What was wrong.** When Social Security, a pension and other income came to more than the household spends, the app dropped the difference. That is a choice, and it stays. But the Roth comparison and the Monte Carlo then took the tax on that income out of savings, as if the unspent income were not there to pay it. So past a point, more income made a plan look worse. One couple, spending $6,700 a month, in today's dollars:
+
+| Pension a month | Best estate in the Roth comparison, v6.71 | v6.72 | Monte Carlo, 30 years, BASE: chance of ending above $500K, v6.71 | v6.72 |
+|---|---|---|---|---|
+| $0 | $1,593K | $1,593K | 91.5% | 91.5% |
+| $1,000 | $1,790K | $1,790K | 92.2% | 92.2% |
+| $2,000 | $1,987K | $1,987K | 92.3% | 92.3% |
+| $3,000 | $2,042K | $2,188K | 91.6% | 93.9% |
+| $4,000 | $1,990K | $2,347K | 90.3% | 96.4% |
+| $6,000 | $1,876K | $2,432K | 87.5% | 97.1% |
+| $8,000 | $1,763K | $2,450K | 83.5% | 97.1% |
+
+**One year of it.** The $4,000 couple in 2027 has $103,200 coming in and spends $80,400, so $22,800 is left over. The tax is $4,842. v6.71 took it from their $1,647,000; now the $22,800 pays it.
+
+**What changed.**
+- **In the Roth comparison and its grid,** unspent income pays the year's tax, Medicare surcharge and any lost marketplace credit first. The accounts pay what is left, in the order they did.
+- **In the Monte Carlo** (6-year, 30-year and the stress tests), each quarter's unspent income pays that quarter's tax, then a one-time cost in the same quarter.
+- **A guardrail's spending cut is not counted as income.** In a bad run the cuts repeat year after year. Counting them would have lifted the example's 30-year success under BASE from 85.3% to 89.7% for nothing it did.
+- **Long-term-care costs and the mortgage what-if** still come from savings.
+- **What is left after those bills is still not saved,** and the app now says so. The Roth and Monte Carlo tabs show a line on a plan with such years: how many, what the extra pays, and that the rest is not counted.
+
+**What it does to six plans:**
+
+| Couple, retired in 2027 | Unspent income, whole plan | Estate at $70,000 a year | Best strategy | Success, BULL-LEANING | Success, BASE |
+|---|---|---|---|---|---|
+| Pension $4,000, spends $6,700 | $310K | $1,989K → $2,335K | $60K → $100K | 96.6% → 99.1% | 90.3% → 96.4% |
+| Pension $2,500, spends $6,700 | $24K | $2,051K → $2,084K | Fill 12% → the same | 97.4% → 97.6% | 92.1% → 92.5% |
+| Pension $6,000, spends $8,000 | $418K | $1,874K → $2,335K | Under IRMAA → $110K | 95.2% → 99.1% | 87.5% → 96.3% |
+| Rental $3,000 with a COLA, spends $6,700 | $166K | $1,873K → $2,073K | $60K → $70K | 97.6% → 98.8% | 92.6% → 95.5% |
+| Social Security $4,600, spends $4,000 | $195K | $2,164K → $2,363K | $180K → Fill 12% | 98.3% → 99.2% | 94.2% → 97.1% |
+| One person, pension $3,000, spends $4,500 | $205K | $1,674K → $1,905K | Under IRMAA → $70K | 99.5% → 99.9% | 98.6% → 99.5% |
+
+Over every strategy an estate rises by $17K to $484K on these six. The strategy that reads best changes on five of them, and v6.71's pick costs up to $69K. The 6-year success rate at the top of the app moves by about half a point at most.
+
+**A plan whose income never tops its spending does not move.** Every engine is v6.71's to the bit on 21 such plans, in two scenarios, with the tax paid from savings and withheld. On two of them every tab was read, and each is word for word as it was.
+
+**D-91 was filed as Low and for the Roth comparison alone.** It was wider, and Medium. **D-107 is filed** (Low): an unspent required withdrawal goes to savings at year end and does not pay that year's tax first. **D-108 is filed** (Low, rare, older than this release): in a marketplace year, the income the credit is figured on can count a sale larger than the after-tax account holds.
+
+METHODOLOGY gains *Income above spending (v6.72)*, and three older lines are corrected. The Field Manual says it in §7 and §13. The four version sites read v6.72.
+
+**MC parity:** ten of ten identical.
+
+**Tests.**
+- **`t135_unspent_income.mjs` (new, both legs;** the v6.71 leg pins the fault). **§A:** one couple's 2027 by hand, to the dollar, in the Roth comparison (all of the tax, part of it, a conversion with tax withheld, a plan dated in July) and on both Monte Carlos' planned path. **§B:** the books of every year of eleven plans, with what paid the bills as its own line. **§C:** EXTINCTION — more income never lowers a plan. **§D:** EXTINCTION — a tax or a cost the income covers takes nothing from savings on any path, and a guardrail's cut is not income. **§E:** *Stay under IRMAA* stays under, and its estimate is the year's income. **§F:** by parser, all eight charges are handed the same figure, from one function. **§G:** nothing else moves. **§H:** the rendered app, every tab against v6.71's. **§P:** the built page in Chromium (`qa/tools/unspent_income_page.py`). **§I:** the Field Manual and METHODOLOGY.
+- **Re-gated:** three suites. `t83` reads the source's new form of the charges. `t124`'s yearly books take off what unspent income paid. `t128` counts one more call of the Withdrawal plan.
+- **Registered.** `v672` by an AST registration, and by hand in the suites that pin a build pair. `runsuite.sh` lists `t135`; `qa-baseline/dom_entry_v672.jsx` is new, and `qa-baseline/shim.txt` exposes the new functions.
+
+**Counts**, from the full suite run from the packaged copies:
+- **14,758 app checks across 134 app suites, 0 failed, 0 DIED**: 7,970 current-leg, 6,303 prior-leg (v6.71), 236 and 239 in the two attribution runs, MC parity 10/10 identical.
+- Tooling: `t21` 64, `domdiff` 32, `sets` 12 + 12. GRAND **14,878**, 0 failed.
+- Against v6.71, the current leg (+32): `t135` +39 (new) and `t134` −7 (its comparisons with v6.70 run only beside that build). The prior leg (+42): `t134` +25 (v6.71 is now the prior build, and answers all of it but the comparisons and the built page; v6.70 had 19 checks) and `t135` +17 (new).
+
+**Controls.** `qa/tools/controls_v672_unspent_income.py`, run on a copy of the run folder: **37 of 37 as expected**, files restored. In the first pass two were silent, because `t135` was too weak: nothing checked the income a marketplace year's credit is figured on, and the mortgage check could not tell a payment out of savings from one out of income. One check was added (E-2) and one corrected (D-3b). Both faults then turned red. A third named a check its fault could not reach; its list was corrected.
+
+**Disclosed.**
+- **What is left is not saved.** On the six plans that is $0 to $59K over the whole retirement, in today's dollars.
+- **The tabs count years; the Monte Carlo works in quarters.** A year with a large one-time cost can be under water as a whole and still have quarters with income to spare. The Monte Carlo then uses them, and the line does not count that year. The same goes for a path where one spouse dies early, with *Stochastic longevity* on, and leaves the survivor with more income than spending.
+- **More income can still lower a result by a little** where it crosses a Medicare line: one step in 288, by $187 in the test. An approach that sizes its own conversion moves by up to $3,411 a step (76 steps in 288).
+- **The Monte Carlo's tax is the plan's, on every path.** A path whose spending has been raised has less unspent income to pay it with, and a path that has cut spending is not credited.
+
+**Not tested:** Safari, Firefox and a real phone.
+
+**Provenance.** Source `747ae611f47baf79cada9d51b19f732f` · built `index.html` `f403be2f1324b3f8115880da26474ad9` (vite 5.4.21, `npm ci`) · `smoke_built` 22 of 22 on the packaged page.
+
 ## v6.71 — the first projected year is counted by the month (D-106), and two display fixes (F-40, F-41)
 
 **A modelling fix. It moves figures only on plans in or past their retirement year and dated February to December.** `docs/SCOPE_D106_FIRST_YEAR.md`: FF-1 to FF-4 (a), as Steve decided on 2026-12-29. Built on v6.70 (source `228a7ba0…`).

@@ -6,7 +6,7 @@
 //   2. The order of a year (`tabsYear`): the required withdrawal leaves first, then the conversion, then what is left grows. Through v6.65 the balance grew
 //      first. And both spouses' money converts until the couple's last year, where the old table stopped each spouse at their own.
 // An array of tags, so the registration tool widens it each release.
-export const TABS_TAGS = ["v666", "v667", "v668", "v669", "v670", "v671"];
+export const TABS_TAGS = ["v666", "v667", "v668", "v669", "v670", "v671", "v672"];
 export const isTabs = VER => TABS_TAGS.includes(VER);
 export function noSpending(G) { for (const r of G.EXPENSES()) r.amount = 0; G.PORTFOLIO().homeMoveCash = 0; }
 // One year. a, b: each spouse's Traditional balance at the start of it (last 31 December's); nA, nB: the annuity money inside them, never converted and

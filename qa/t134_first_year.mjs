@@ -16,10 +16,10 @@ import { spawnSync } from "child_process";
 import { dirname, join } from "path";
 import { fileURLToPath } from "url";
 console.error = () => {}; console.warn = () => {};
-const HERE = dirname(fileURLToPath(import.meta.url)), VER = process.argv[2] || "v671", require = createRequire(import.meta.url);
-const KNOWN_VERSIONS = ["v670", "v671"];
+const HERE = dirname(fileURLToPath(import.meta.url)), VER = process.argv[2] || "v672", require = createRequire(import.meta.url);
+const KNOWN_VERSIONS = ["v670", "v671", "v672"];
 if (!KNOWN_VERSIONS.includes(VER)) { console.log(`\n  ✗ FATAL: version tag "${VER}" is not registered in this suite. Registered: ${KNOWN_VERSIONS.join(", ")}`); process.exit(1); }
-const POST = ["v671"].includes(VER);   // an array, so the next registration widens it
+const POST = ["v671", "v672"].includes(VER);   // an array, so the next registration widens it
 const C_PRIOR = "v" + "670";           // the prior build — spelled so the registrar cannot widen it
 const KD = "[KNOWN DEFECT 2026-12-29, D-106 — flips at v6.71]";
 const DUMP = process.argv[3] === "--dump" ? process.argv[4] : null;

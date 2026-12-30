@@ -633,6 +633,11 @@ TALLY_TIMEOUT=2400 tally "t133-$CUR"   node t133_past_retirement.mjs "$CUR"   # 
 # the next January, one-time costs already paid, the first tax rows, Backtest's and What Breaks' first bad year; nothing else moves; the page.
 tally "t134-$PRIOR" node t134_first_year.mjs "$PRIOR"
 TALLY_TIMEOUT=2400 tally "t134-$CUR"   node t134_first_year.mjs "$CUR"   # every tab of two plans on both builds, and the Verify tab at every width from 320 to 460 px
+
+# t135 (v6.72) — income above spending pays the year's tax, Medicare surcharge and lost marketplace credit before savings do (D-91): one couple by hand in the Roth
+# comparison and both Monte Carlos; every year's books; more income never lowers a plan; a guardrail's cut is not income; nothing else moves; the page.
+tally "t135-$PRIOR" node t135_unspent_income.mjs "$PRIOR"
+TALLY_TIMEOUT=2400 tally "t135-$CUR"   node t135_unspent_income.mjs "$CUR"   # every tab of two plans on both builds, and the built page in Chromium
 echo "== TOOLING (not counted in APP TOTAL) =="
 tally "t21" node t21_tools.mjs
 tally "domdiff" node domdiff_withdrawal.mjs "$PRIOR" "$CUR"

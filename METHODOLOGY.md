@@ -2766,7 +2766,8 @@ gains, NIIT, AMT, payroll tax on job income and state) for each year of the plan
 bridge (`withdrawalPlanSeries`) into Engine B (`computeTaxPlan`), at the **live Roth conversion amounts (one slider through v6.61), QCD and dividend-yield settings** and the
 selected scenario preset. In each retirement quarter an engine subtracts a quarter of that calendar year's tax, **times the quarter's
 inflator** — the planned inflation on the planned path, the path's own cumulative inflation on a simulated path — times the share of the
-quarter the plan lives through (a part first quarter pays a twelfth of the year's tax per counted month). Nothing is charged before
+quarter the plan lives through (a part first quarter pays a twelfth of the year's tax per counted month). *(From v6.72 the quarter's
+income above its spending pays it first, and savings the rest:* Income above spending (v6.72)*.)* Nothing is charged before
 retirement (pre-retirement income tax is withheld from pay, and the contributions the engines add are net of it). A year after the
 schedule's last row — a survivor who outlives the plan's horizon under stochastic longevity — pays the last row's tax, inflated; a retired
 year before the first row pays nothing. The app computes the schedule once per retirement year whenever a Roth amount, the QCD, the yield or the preset
@@ -4517,10 +4518,10 @@ Across 42 cases (21 households, two scenarios):
 **Still approximate, and disclosed.**
 - **The order in step 4 is a choice.** Spending all Traditional first keeps the same best cell in 29 of 42 cases and all Roth first in 32; the most the chosen order's pick would cost under either is $31,000 (measured at the scope).
 - **A tax bill the after-tax account cannot cover comes from Roth first**, as before v6.61. That now happens in most years on most plans. Paying it from Traditional keeps the same best cell in 28 of 42 cases, and costs $14,000 at most (scope).
-- **It does not match the Withdrawal tab's ending balance.** It grows every account at 4.5% a year in every scenario and pays each year's tax out of the accounts; the Withdrawal tab does neither.
+- **It does not match the Withdrawal tab's ending balance.** It grows every account at 4.5% a year in every scenario and pays each year's tax, from v6.72 out of the year's unspent income first and then the accounts; the Withdrawal tab does neither.
 - **Each spouse's conversions end at that spouse's own year (EA-3)**, the year before their own required distributions, as in the tab's ladder table through v6.65. The Taxes, IRMAA and Withdrawal tabs, and the ladder table from v6.66, use the couple's later year. The
   law allows either; the choice moves the best estate by $3,000 at most (scope).
-- **Income above spending is not saved**, as on the Withdrawal tab, and the tax on it is taken from the accounts while they last. That is conservative for a household whose income exceeds its spending (MissingFeatures D-91).
+- **Income above spending is not saved**, as on the Withdrawal tab. *(From v6.61 to v6.71 the tax on it was still taken from the accounts while they lasted, which was conservative; closed at v6.72, D-91: the last section.)*
 - **The Withdrawal tab's order is finer.** It spends everything under Other accounts first, a Traditional IRA or annuity there included, then the holdings sleeve by sleeve. So it draws Traditional money sooner than this
   engine does on a plan with such an account. The yearly need is the same.
 
@@ -4862,3 +4863,49 @@ The jump at New Year was as much as $82K. It is at most $9K here, and at most $7
 **The lifetime tax total on the Taxes tab (FF-4 (a))** includes the whole first-year return, so it matches the rows above it. It reads higher than the tax still to be paid: $138K dated December against $130K dated the next January, on a couple already taking required withdrawals. The line on the tab says so.
 
 **A plan still to retire, and one dated in January,** has no part year: the share is 1, the step is 1, and every figure is v6.70's to the bit.
+
+## Income above spending (v6.72)
+
+*(D-91 — `docs/SCOPE_D91_UNSPENT_INCOME.md`, decisions FG-1 to FG-4 (a), 2026-12-30.)*
+
+**The rule.** Some years a household's Social Security, pension and other income come to more than it spends. The app does not count the extra as saved. From v6.72 it pays the year's own bills before any account does: the tax, the Medicare surcharge and a lost marketplace credit. What is left after that is dropped, on every tab.
+
+**One year by hand.** A couple in 2027 with $55,200 of Social Security and a $48,000 pension spends $80,400, so $22,800 is over. The tax is $4,842. Their $1,647,000 grows 4.5% to $1,721,115. Through v6.71 savings paid the $4,842 and the $22,800 vanished: $1,716,055.
+
+| Tab | Who pays the year's tax |
+|---|---|
+| Roth comparison and grid | unspent income, then the accounts in their usual order. When tax is withheld from a conversion, only the part unspent income did not pay is withheld |
+| Monte Carlo and stress tests | each quarter's unspent income, then savings. What is left of it pays a one-time cost in the same quarter |
+| What Breaks | not changed. Its draw has been spending plus tax, less income, since v6.36 |
+| Withdrawal, Backtest | charge no tax, so there is nothing for it to pay |
+| Taxes, IRMAA | not involved: they work out the bill, not who pays it |
+
+**What it does.** The couple above with a larger and larger pension, spending $6,700 a month, in today's dollars:
+
+| Pension a month | Best estate in the Roth comparison, v6.71 | v6.72 | Monte Carlo, 30 years, BASE: chance of ending above $500K, v6.71 | v6.72 |
+|---|---|---|---|---|
+| $0 | $1,593K | $1,593K | 91.5% | 91.5% |
+| $1,000 | $1,790K | $1,790K | 92.2% | 92.2% |
+| $2,000 | $1,987K | $1,987K | 92.3% | 92.3% |
+| $3,000 | $2,042K | $2,188K | 91.6% | 93.9% |
+| $4,000 | $1,990K | $2,347K | 90.3% | 96.4% |
+| $6,000 | $1,876K | $2,432K | 87.5% | 97.1% |
+| $8,000 | $1,763K | $2,450K | 83.5% | 97.1% |
+
+Through v6.71 both columns rose to about $3,000 and then fell.
+
+**A guardrail's cut is not income (FG-2 (a)).** Unspent income is measured against the plan's own spending, before any cut. In a bad run the guardrails cut spending by 10% again and again, and each cut would otherwise read as income that pays the tax. That raised plans with no unspent income at all by up to 5 points of success: the example under BASE from 85.3% to 89.7%. A raise in spending does count against it. A path that has really cut its spending would have some of that money, so this is the cautious reading.
+
+**Still paid from savings:** long-term-care costs, and the payments of a what-if mortgage. One-time costs before retirement are as they were.
+
+**A first year already under way** counts the months left (the section before this one), so their unspent income pays those months' share of the year's bill.
+
+**Stay under IRMAA.** Selling an investment to pay tax can raise income, so this strategy estimates the sale before it settles on an amount. The estimate now takes off what unspent income pays. In `t135` §E it matches the year's income to $1.50, and no year is over its line.
+
+**What is left out.**
+- **What remains after the bills is not saved:** $0 to $59K over the whole retirement on the six plans measured, in today's dollars. Saving it would assume the household never spends its spare income.
+- **The tabs' line counts years, by the Withdrawal schedule.** The Monte Carlo works in quarters, so a year that is short as a whole, because of one large cost, can still have quarters with income to spare. So can a path where one spouse dies early, with *Stochastic longevity* on.
+- **An unspent required withdrawal** does not pay the year's tax first. It goes to after-tax savings at year end, and if those are empty the tax comes from Roth (MissingFeatures D-107; $7K at most on 27 plans).
+- **More income can still lower a result a little** where it crosses a Medicare line, which is a cliff in the law: one step in 288, by $187 in the test.
+
+**A plan whose income never tops its spending** is v6.71's to the bit in every engine. `t135` holds this section.

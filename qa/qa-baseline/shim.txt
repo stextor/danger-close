@@ -125,6 +125,7 @@ export const __g = {
   mcQuarterSeries: _g("mcQuarterSeries"),
   mcTaxCharge: _g("mcTaxCharge"),
   mcOneTimeCharge: _g("mcOneTimeCharge"),
+  mcUnspentIncome: _g("mcUnspentIncome"), unspentIncomeYears: _g("unspentIncomeYears"), unspentIncomeNote: _g("unspentIncomeNote"),   // v6.72 (D-91) — GUARDED, as every addition since v5.x is
   mcResolveTaxSchedule: _g("mcResolveTaxSchedule"),
   ROTH_TAX_DRAG_Q: () => _g("ROTH_TAX_DRAG_Q"),
   BASE_GROWTH: () => _g("BASE_GROWTH"),
