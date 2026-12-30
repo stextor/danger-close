@@ -628,6 +628,11 @@ TALLY_TIMEOUT=1800 tally "t132-$CUR"   node t132_contrib_months.mjs "$CUR"   # e
 # in each of the ten years after it retires; the same plan with the current year typed; a home move; the Medicare years; the stress tests' crash; the page.
 tally "t133-$PRIOR" node t133_past_retirement.mjs "$PRIOR"
 TALLY_TIMEOUT=2400 tally "t133-$CUR"   node t133_past_retirement.mjs "$CUR"   # every tab of a plan on both builds, and the built page in Chromium
+
+# t134 (v6.71) — the first projected year, counted by the month (D-106), and two display fixes (F-40, F-41): one plan by hand, every household dated December against
+# the next January, one-time costs already paid, the first tax rows, Backtest's and What Breaks' first bad year; nothing else moves; the page.
+tally "t134-$PRIOR" node t134_first_year.mjs "$PRIOR"
+TALLY_TIMEOUT=2400 tally "t134-$CUR"   node t134_first_year.mjs "$CUR"   # every tab of two plans on both builds, and the Verify tab at every width from 320 to 460 px
 echo "== TOOLING (not counted in APP TOTAL) =="
 tally "t21" node t21_tools.mjs
 tally "domdiff" node domdiff_withdrawal.mjs "$PRIOR" "$CUR"

@@ -3196,9 +3196,9 @@ re-measure that ranking beyond the suites' pins.
 - **The Monte Carlo scales the whole tax schedule by each path's inflation**, so on a high-inflation path the unindexed thresholds rise too
   (DC-3 (a), unchanged).
 - **Quarterly and annual compounding.** The Monte Carlo compounds from the as-of month by quarter, the deterministic engines from the as-of
-  year by year; they agree to the year, not the quarter.
+  year by year; they agree to the year, not the quarter. *(From v6.71 a projection that starts in the plan's own year counts that year by the month: the last section.)*
 - **The C-CPI-U gap is a fixed 0.25 point** under every preset; history has varied around it.
-- **A plan whose retirement year is already past** (the app allows it): the carry factor is then below 1, so today's holdings are
+- *(Closed at v6.70, D-105: such a plan now starts in its own year.)* **A plan whose retirement year is already past** (the app allows it): the carry factor was then below 1, so today's holdings are
   deflated to the retirement year — the same real value, as through v6.29, but undisclosed in the app and not separately tested.
 - **What Breaks values a fixed pension at its real worth on the retirement date** (it projects in real terms from there), and so does
   Backtest from v6.51. From v6.52 the display lines that add the pension to Social Security and set it against today's-dollar spending count
@@ -4814,6 +4814,51 @@ The guided setup no longer lets one through. A birth year that is not a whole ye
 - **A year already lived in retirement** has no figure anywhere in the plan. The first projected year's own income stands for it, taken back to that year's dollars at the plan's inflation. It is an estimate. For one person converting $150,000 a year it is about $4,800 in each of the two years; for most couples it is nothing.
 - The Monte Carlo is charged the same amounts. The Roth comparison charges every strategy the same ones, since what was earned then does not depend on what is converted now.
 
-**The first year is counted whole.** When the plan's own year is the first year projected, the yearly tabs charge and grow all twelve months of it, whatever month the plan is dated. The Monte Carlo counts only the months left. The difference is nothing in January and largest in December, and it goes both ways. A couple drawing $85,000 a year reads $82K low at the end of the plan ($1,589K for $1,671K), because it pays for months already lived. One drawing $20,000 reads $23K high ($2,181K for $2,158K), because the year's growth is worth more than its draw. The tabs say so (D-106, open).
+**The first year was counted whole at v6.70** *(closed at v6.71, D-106, the next section)*. When the plan's own year was the first year projected, the yearly tabs charged and grew all twelve months of it, whatever month the plan was dated. The Monte Carlo counted only the months left, as it always has. The difference was nothing in January and largest in December, and it went both ways. A couple drawing $85,000 a year read $82K low at the end of the plan ($1,589K for $1,671K), because it paid for months already lived. One drawing $20,000 read $23K high ($2,181K for $2,158K), because the year's growth was worth more than its draw.
 
 **The retirement-year buttons** offer one year earlier and one later while retirement is ahead. In the retirement year itself there is no earlier one. Once it has passed there is one button, the year they retired, because every choice would start in the same year.
+
+## The first year, by the month (v6.71)
+
+*(D-106 — `docs/SCOPE_D106_FIRST_YEAR.md`, decisions FF-1 to FF-4 (a), 2026-12-29.)*
+
+**The rule.** When a projection starts in the plan's own year, only the plan's month and the ones after it are still ahead (`firstYearPart`). Money moves for those months: spending, Social Security, pensions, other income, required withdrawals, Roth conversions and growth. The plan's own month counts as a whole month, as the Monte Carlo has it, so a plan dated in July counts six.
+
+**The tax return is still the whole year's.** Brackets, deductions and Medicare's tiers work on a year's income, not on six months of it. So the first rows on the Taxes and IRMAA tabs are the whole year's, and so are the first row's bracket and MAGI on the Withdrawal tab. Where a projection pays its tax out of the balance, it pays the share for the months left.
+
+| Tab | Its first year, when it is under way |
+|---|---|
+| Withdrawal | worked twice from the same balances: the whole year for the tax return, then the months left for the money. The average withdrawal rate leaves the part year out |
+| Taxes, IRMAA | the row is the whole year's. The Traditional balance loses the months' withdrawal and conversion, and grows for the months |
+| Roth comparison | each strategy pays the months' spending, then its months' share of the year's required withdrawal, conversion and tax |
+| Backtest, What Breaks | the months' spending and share of the average tax. Dated April or later, average returns for the months left, and the history or the crash from the next January |
+| Income, Social Security, Grade, Exit Plan | months to Social Security counted from the plan's month |
+| Monte Carlo, stress tests | not changed. They always counted the months left |
+
+**The first year's conversion (FF-2 (a)).** The app cannot know how much of it is done. The months gone are taken to have gone to plan: with $70,000 typed for the year, a July plan has $35,000 still to move and half the year's tax still to pay.
+
+**January's price step.** Every yearly tab raises prices by a whole year's inflation each January, whatever month the plan is dated. A balance typed in July is in July's dollars. So in January the balance is raised too, by the inflation of the months already gone: (1 + inflation) to the power (month − 1) ÷ 12. Nothing is earned by it, and the money keeps its real worth. Without it the second couple below, dated December, would read $2,080K in place of $2,141K. Cost basis is a historical figure and is not raised.
+
+**One-time costs** dated before the plan's month are not charged: the balance typed is already without that money. One still ahead is charged in full.
+
+**How close it comes.** A plan dated December 20 and the same money dated January 4 should read nearly the same. Withdrawal tab, end of plan, BULL-LEANING, retired in 2027:
+
+| Couple | v6.70, any month of 2027 | April | July | October | December | January 4, 2028 |
+|---|---|---|---|---|---|---|
+| Draws $85K a year before Social Security | $1,589K | $1,609K | $1,629K | $1,649K | $1,662K | $1,671K |
+| Draws $20K, converts $70K | $2,161K | $2,155K | $2,150K | $2,144K | $2,141K | $2,141K |
+| Draws $20K, no conversions | $2,181K | $2,174K | $2,168K | $2,161K | $2,157K | $2,158K |
+
+The jump at New Year was as much as $82K. It is at most $9K here, and at most $7K on 21 test households.
+
+**Where a bad year starts (FF-3 (a)).** Backtest plays market history a year at a time, and What Breaks opens with crash years. Cut to the months left, a crash that began in the first year mostly disappeared: dated December, the first couple's plan from 1973 ended at $5,048K. From April on, both now start the next January and it ends at $3,400K, against $3,405K for the plan dated January 4. The same rule gives the three stress tests their first bad year (`stressStartYear`).
+
+**What is left at New Year.**
+- December itself, which is in one plan and not in the other.
+- January's new tax tables. They are indexed by a whole year's inflation, and amounts typed in December's dollars are not. With no conversions, one couple's lifetime tax is $164.9K dated December and $161.8K dated January.
+- A pension or income stream with no cost-of-living raise loses a year's inflation in January.
+- In the Roth comparison these are worth at most $12K on most strategies and at most $38K on the 24% fill, and the December plan is mostly the lower one.
+
+**The lifetime tax total on the Taxes tab (FF-4 (a))** includes the whole first-year return, so it matches the rows above it. It reads higher than the tax still to be paid: $138K dated December against $130K dated the next January, on a couple already taking required withdrawals. The line on the tab says so.
+
+**A plan still to retire, and one dated in January,** has no part year: the share is 1, the step is 1, and every figure is v6.70's to the bit.

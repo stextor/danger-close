@@ -1,5 +1,74 @@
 # Changelog
 
+## v6.71 — the first projected year is counted by the month (D-106), and two display fixes (F-40, F-41)
+
+**A modelling fix. It moves figures only on plans in or past their retirement year and dated February to December.** `docs/SCOPE_D106_FIRST_YEAR.md`: FF-1 to FF-4 (a), as Steve decided on 2026-12-29. Built on v6.70 (source `228a7ba0…`).
+
+**What was wrong.** When a plan's own year was the first year projected, the yearly tabs counted all twelve months of it. A plan saved in December spent, converted and grew a whole year that was nearly over. My Data stamps the date at each save, so most saves were affected.
+- **It went both ways.** A household that draws a lot paid for months already lived. One that draws little was given growth that had already happened.
+- **A one-time cost already paid was charged again.** A $40,000 roof in March took $69K off the end of a plan dated in July.
+- **The Income tab counted its gap from January.** One couple dated December 2027 was told *65 months* and *$410,800* until Social Security. It is 54 months and $332,700.
+
+**The test for it** is New Year. A plan dated December 20 and the same money dated January 4 should read nearly the same. Withdrawal tab, end of plan, BULL-LEANING, retired in 2027, in today's dollars:
+
+| Couple | v6.70, any month of 2027 | April | July | October | December | January 4, 2028 |
+|---|---|---|---|---|---|---|
+| Draws $85K a year before Social Security | $1,589K | $1,609K | $1,629K | $1,649K | $1,662K | $1,671K |
+| Draws $20K, converts $70K | $2,161K | $2,155K | $2,150K | $2,144K | $2,141K | $2,141K |
+| Draws $20K, no conversions | $2,181K | $2,174K | $2,168K | $2,161K | $2,157K | $2,158K |
+
+On 21 test households the jump at New Year was as much as $57K. It is now at most $7K.
+
+**What changed.**
+- **Money moves for the months left:** spending, Social Security, pensions, other income, required withdrawals, Roth conversions and growth. The plan's own month counts whole, as the Monte Carlo has it.
+- **The tax return stays the whole year's,** because brackets, deductions and Medicare's tiers work on a year's income. The first rows on the Taxes and IRMAA tabs do not move. Where a tab pays that tax out of the balance (the Roth comparison and What Breaks), it pays the share for the months left.
+- **The first year's conversion:** the months gone are taken to have gone to plan. A July plan with $70,000 typed for 2027 has $35,000 still to move.
+- **January's price step.** The app raises every price by a whole year's inflation each January. The balance is now raised then too, by the inflation of the months already gone. Nothing is earned by it.
+- **A one-time cost dated before the plan's month** is not charged. One still ahead is charged in full.
+- **Backtest and What Breaks,** for a plan dated April or later: the months left earn average returns, and the market history or the crash starts the next January. Cut to the months left, a crash that began in the first year mostly disappeared.
+- **Months to Social Security** on the Income, Social Security, Grade and Exit Plan tabs count from the plan's month.
+- **The tabs say so.** The first Withdrawal row reads *2027* with *Jul–Dec* under it, the average withdrawal rate leaves the part year out, and the line on seven tabs says what that tab counts by the month and what it does not.
+- **F-40:** the Verify tab no longer scrolls sideways on phones from 360 to 371 px. The cause filed with it was wrong; it was four formulas typed without spaces.
+- **F-41:** two sentences have their missing space, on Taxes and Backtest.
+
+**The Monte Carlo was not edited,** and it always counted the months left. The tax it pays comes from the yearly tabs, so it moves a little. Chance of ending above $500K, dated December, four runs of 20,000 paths each:
+
+| Couple | Preset | v6.70 | v6.71 | January 4, 2028 |
+|---|---|---|---|---|
+| Draws $20K, converts $70K | BULL-LEANING | 97.6% | 97.5% | 97.6% |
+| | BASE | 92.9% | 92.6% | 92.9% |
+| Draws $85K | BULL-LEANING | 89.7% | 89.0% | 89.3% |
+| | BASE | 74.5% | 73.1% | 73.8% |
+
+**A plan still to retire, or dated in January, does not move.** Every engine, both Monte Carlos, Backtest and What Breaks are v6.70's to the bit on 105 plans. Every tab reads word for word as it did, but for F-40's formulas and F-41's spaces.
+
+METHODOLOGY gains *The first year, by the month (v6.71)*. The Field Manual's §13 note is brought up to date. The four version sites read v6.71.
+
+**MC parity:** ten of ten identical.
+
+**Tests.**
+- **`t134_first_year.mjs` (new, both legs;** the v6.70 leg pins each fault). **§A:** one July plan's first year by hand, to the dollar: spending, income, conversion, growth, tax and the price step. **§B:** the New Year test, on 21 households and the three couples above. **§C:** EXTINCTION — no one-time cost already paid is charged on any tab, and none still ahead is missed. **§D:** the first tax and Medicare rows are the whole year's in every month. **§E:** Backtest's and What Breaks' first bad year is a whole one. **§F:** a year held under the marketplace limit. **§G:** nothing else moves, and by parser every use of the Taxes and IRMAA engines is handed the whole of the Withdrawal tab's figures. **§H:** the rendered app, every tab against v6.70's. **§P:** the built page in Chromium, the Verify tab at every pixel from 320 to 460 (`qa/tools/first_year_page.py`). **§I:** the Field Manual and METHODOLOGY.
+- **Re-gated:** ten suites. `t133` holds the first year counted whole on v6.70's leg and by the month on v6.71's. `t100`, `t108` and `t123` take the part year and January's step into their hand figures. `t93` dates the household it compares with the prior build in January. `t14`, `t91`, `t111`, `t125` and `t129` read the source's new form.
+- **Registered.** `v671` by an AST registration, and by hand in the suites that pin a build pair. `runsuite.sh` lists `t134`; `qa-baseline/dom_entry_v671.jsx` is new, and `qa-baseline/shim.txt` exposes the new functions.
+
+**Counts**, from the full suite run from the packaged copies:
+- **14,684 app checks across 133 app suites, 0 failed, 0 DIED**: 7,938 current-leg, 6,261 prior-leg (v6.70), 236 and 239 in the two attribution runs, MC parity 10/10 identical.
+- Tooling: `t21` 64, `domdiff` 32, `sets` 12 + 12. GRAND **14,804**, 0 failed.
+- Against v6.70, the current leg (+51): `t134` +56 (new) and `t133` −5 (its comparisons with v6.69 run only beside that build). The prior leg (+46): `t133` +27 (v6.70 is now the prior build, and answers all of it but the comparisons; v6.69 had 12 checks) and `t134` +19 (new).
+- In the full run `t91` and `t93` failed one check each on the v6.71 leg. One reads how the source writes the year's conversion, and the other compared a plan dated after January with v6.70's. Both checks were brought up to date and the two suites were run again alone, all passing.
+
+**Controls.** `qa/tools/controls_v671_first_year.py`, run on a copy of the run folder: **61 of 61 as expected**, files restored. In the first pass 55 were. Three of the other six showed that `t134` was too weak: its one-time costs were typed as monthly rows, nothing checked that only the months' draw leaves the balance, and the Social Security row's amount was not read. Those checks were corrected and one was added (A-8b). The other three were faults planted wrongly. All six then turned red.
+
+**Disclosed.**
+- **The app cannot know how much of this year's conversion is done.** It assumes the months gone went to plan. Someone who converts every December, or converted it all in the spring, is off by up to the year's amount, moved between two accounts. Measured in the Roth comparison, no strategy differed by more than $10K.
+- **The lifetime tax total on the Taxes tab** includes the whole first-year return, and says so. It reads higher than the tax still to be paid: $138K dated December against $130K dated the next January, on a couple already taking required withdrawals.
+- **What is left at New Year** is December itself, and January's new tax tables measured against amounts typed in December's dollars. In the Roth comparison it is worth at most $12K on most strategies and at most $38K on the 24% fill, and the December plan is mostly the lower one. On a couple who draws little, v6.70 was slightly high there and v6.71 is slightly low.
+- **The retirement year itself** is still taken as retired from January while it is ahead.
+
+**Not tested:** Safari, Firefox and a real phone.
+
+**Provenance.** Source `93ed40714988da803d7fa458687affb6` · built `index.html` `2503a3abcd0c0beff48a9523c5772d67` (vite 5.4.21, `npm ci`) · `smoke_built` 22 of 22 on the packaged page.
+
 ## v6.70 — a plan that has already retired starts from its own year (D-105), and the mortgage what-if opens at $0 (F-39)
 
 **A modelling fix. It moves figures only on plans whose retirement year has begun or passed.** `docs/SCOPE_D105_PAST_RETIREMENT.md`: FE-1 to FE-4 (a), as Steve decided on 2026-12-29. Built on v6.69 (source `0d7cf348…`).

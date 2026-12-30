@@ -25,14 +25,14 @@ import { spawnSync } from "child_process";
 const HERE = dirname(fileURLToPath(import.meta.url));
 const VER = process.argv[2] || "v639";
 const ENGINES = process.argv.includes("--engines");
-const KNOWN_VERSIONS = ["v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670"];
+const KNOWN_VERSIONS = ["v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671"];
 if (!KNOWN_VERSIONS.includes(VER)) {
   console.log(`\n  ✗ FATAL: version tag "${VER}" is not registered in this suite.`);
   console.log("    Registered: " + KNOWN_VERSIONS.join(", "));
   process.exit(1);
 }
-const POST = ["v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670"].includes(VER);   // an array, so the next registration widens it
-const U665 = ["v665", "v666", "v667", "v668", "v669", "v670"].includes(VER);   // v6.65 (D-94): the income limit is a saved field, told to Ask AI and named in the three lists; an array, so the next registration widens it
+const POST = ["v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671"].includes(VER);   // an array, so the next registration widens it
+const U665 = ["v665", "v666", "v667", "v668", "v669", "v670", "v671"].includes(VER);   // v6.65 (D-94): the income limit is a saved field, told to Ask AI and named in the three lists; an array, so the next registration widens it
 const PRIOR_OF = { v639: "v638", v640: "v639", v641: "v640", v642: "v641" };     // §F's comparison module, by tag (a map: give the next tag its own arm)
 // v6.43: no arm, deliberately — v6.43 moves Engine D's opening balances (D-64), so §F's "nothing moves" no longer holds against v6.42; §F skips.
 const KD = "[KNOWN DEFECT 2026-10-30, D-69 — flips at v6.39]";
@@ -285,7 +285,7 @@ const EXCLUDED = {
   "positions[].ticker": "a fund's name (DA-2 (a): never sent)", "positions[].name": "a fund's name (DA-2 (a): never sent)",
   "positions[].bucket": "reaches the text as the asset mix (bucketActuals)", "positions[].type": "an asset-class detail; the mix is sent",
   "otherAccounts[].name": "an account's name (DA-2 (a): never sent)",
-  ...(["v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670"].includes(VER) ? { noHoldingsMix: "v6.59 (D-87): read only with no holdings, where it reaches the text as the asset mix, marked as the user's entry (t122 G-15)" } : {}),   // an array, so the next registration widens it
+  ...(["v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671"].includes(VER) ? { noHoldingsMix: "v6.59 (D-87): read only with no holdings, where it reaches the text as the asset mix, marked as the user's entry (t122 G-15)" } : {}),   // an array, so the next registration widens it
 };
 // Reached: each key's own value on the fixture, typed here (the fixture's values are distinct)
 const MIX = `cash 0% / bonds ${Math.round(301234 / T401 * 100)}% / equity ${Math.round((699996 + 45678) / T401 * 100)}% / hedge 0%`;
