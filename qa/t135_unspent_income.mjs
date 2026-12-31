@@ -18,10 +18,10 @@ import { dirname, join } from "path";
 import { fileURLToPath } from "url";
 import { fedModel } from "./tables_v649.mjs";
 console.error = () => {}; console.warn = () => {};
-const HERE = dirname(fileURLToPath(import.meta.url)), VER = process.argv[2] || "v672", require = createRequire(import.meta.url);
-const KNOWN_VERSIONS = ["v671", "v672"];
+const HERE = dirname(fileURLToPath(import.meta.url)), VER = process.argv[2] || "v673", require = createRequire(import.meta.url);
+const KNOWN_VERSIONS = ["v671", "v672", "v673"];
 if (!KNOWN_VERSIONS.includes(VER)) { console.log(`\n  ✗ FATAL: version tag "${VER}" is not registered in this suite. Registered: ${KNOWN_VERSIONS.join(", ")}`); process.exit(1); }
-const POST = ["v672"].includes(VER);   // an array, so the next registration widens it
+const POST = ["v672", "v673"].includes(VER);   // an array, so the next registration widens it
 const C_PRIOR = "v" + "671";           // the prior build — spelled so the registrar cannot widen it
 const KD = "[KNOWN DEFECT 2026-12-30, D-91 — flips at v6.72]";
 const DUMP = process.argv[3] === "--dump" ? process.argv[4] : null;
@@ -147,8 +147,8 @@ if (ON("E") && POST) {
   console.log("  E — Stay under IRMAA");
   let n = 0, tight = 0, nA = 0, sold = 0; const bad = [], badA = [];
   // the marketplace couple again, before either spouse's Social Security, so all of its income is taxable: the income the credit is figured on is the year's own, with only the part of a lost credit still
-  // sold for in it. Where the after-tax account is emptied the estimate is not held to what was in it (MissingFeatures D-108, older than this release), so those years are left out
-  for (const m of [5000, 5500, 6000, 6500, 7000, 7500, 8000]) { load(COUPLE(2027, D27, and(YOUNG, PEN(m))), LIVE(4200)); for (const y of [2027, 2028]) for (const [j, r] of g.runRothStrategies(planP({ taxableGainFrac: .4, horizonYr: y }), MENU).entries()) { const a = r.acaByYr[y]; if (!a || r.endTaxable < 100) continue; nA++; const sale = r.magiByYr[y] - r.incomeByYr[y].pen - r.incomeByYr[y].otherOrd - (r.convByYr[y] || 0); if (r.spendByYr[y].sparePaid > 1 && a.ref - a.credit > 100 && sale > 500) sold++; if (!near(a.counted, r.magiByYr[y], 2)) badA.push(`${m} ${MENU[j].label || "none"} ${y}: ${Math.round(a.counted)} for ${Math.round(r.magiByYr[y])}`); } }
+  // sold for in it. On v6.72 a year whose after-tax account is emptied is left out: its estimate was not held to what was in it (D-108, closed at v6.73)
+  for (const m of [5000, 5500, 6000, 6500, 7000, 7500, 8000]) { load(COUPLE(2027, D27, and(YOUNG, PEN(m))), LIVE(4200)); for (const y of [2027, 2028]) for (const [j, r] of g.runRothStrategies(planP({ taxableGainFrac: .4, horizonYr: y }), MENU).entries()) { const a = r.acaByYr[y]; if (!a || (VER === "v672" && r.endTaxable < 100)) continue; nA++; const sale = r.magiByYr[y] - r.incomeByYr[y].pen - r.incomeByYr[y].otherOrd - (r.convByYr[y] || 0); if (r.spendByYr[y].sparePaid > 1 && a.ref - a.credit > 100 && sale > 500) sold++; if (!near(a.counted, r.magiByYr[y], 2)) badA.push(`${m} ${MENU[j].label || "none"} ${y}: ${Math.round(a.counted)} for ${Math.round(r.magiByYr[y])}`); } }
   T(`E-2 a marketplace year's credit is figured on the income that year ends with, to $2 (${nA} years, ${sold} of them selling for what is left of a lost credit)`, !badA.length && nA > 30 && sold > 8, J([badA.length, nA, sold]) + badA.slice(0, 5).join(" | "));
   for (const [nm, p, x] of PLANS) for (const gain of [0, .4]) for (const fund of ["taxable", "withhold"]) { load(p, x); const r = g.runRothStrategies(planP({ taxableGainFrac: gain, convTaxFunding: fund }), MENU)[5]; for (const y in r.irmaaSolveByYr) { const s = r.irmaaSolveByYr[y], magi = r.magiByYr[y]; if (!(s.conv > 0)) continue; n++; if (s.est1 > s.target) tight++; if (magi > s.target + 1 || !near(magi, s.est, 1.5)) bad.push(`${nm} ${gain} ${fund} ${y}: ${Math.round(magi - s.target)} over, ${Math.round(magi - s.est)} off`); } }
   T(`E-1 no year it converts in is over its line, its estimate is the year's income to $1.50, and where the line is what stops it a dollar more would cross (${n} years, ${tight} at the line)`, !bad.length && n > 150 && tight > 60, J([bad.length, n, tight]) + bad.slice(0, 5).join(" | "));

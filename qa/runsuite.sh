@@ -638,6 +638,11 @@ TALLY_TIMEOUT=2400 tally "t134-$CUR"   node t134_first_year.mjs "$CUR"   # every
 # comparison and both Monte Carlos; every year's books; more income never lowers a plan; a guardrail's cut is not income; nothing else moves; the page.
 tally "t135-$PRIOR" node t135_unspent_income.mjs "$PRIOR"
 TALLY_TIMEOUT=2400 tally "t135-$CUR"   node t135_unspent_income.mjs "$CUR"   # every tab of two plans on both builds, and the built page in Chromium
+
+# t136 (v6.73) — in the Roth comparison, a required withdrawal that spending leaves unspent pays the year's bills before anything is withheld or sold (D-107), and
+# the income a marketplace credit is figured on counts no sale larger than the after-tax account (D-108): both by hand; every account's books, year by year; nothing else moves.
+tally "t136-$PRIOR" node t136_rmd_pays_tax.mjs "$PRIOR"
+TALLY_TIMEOUT=2400 tally "t136-$CUR"   node t136_rmd_pays_tax.mjs "$CUR"   # every tab of a plan on both builds
 echo "== TOOLING (not counted in APP TOTAL) =="
 tally "t21" node t21_tools.mjs
 tally "domdiff" node domdiff_withdrawal.mjs "$PRIOR" "$CUR"

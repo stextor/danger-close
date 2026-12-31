@@ -4473,7 +4473,7 @@ twice too high, and nothing in the app said so. A plan that could not pay for it
 **What each strategy does now, each year, in this order:**
 1. **The need** is the expense table's year, in that year's dollars, with the survivor's lower spending from the first death, less Social Security, the pension and all other income. It is the
    Withdrawal tab's figure to the cent, and the same for every strategy.
-2. **The year's required distribution pays first.** Only what spending does not use goes to the after-tax account. Through v6.60 all of it did.
+2. **The year's required distribution pays first.** What spending does not use pays the year's bills (from v6.73), and the rest goes to the after-tax account. Through v6.60 all of it did.
 3. **Then after-tax money.** The gain on what is sold is taxed with the year's dividends and counts in MAGI, for IRMAA and the ACA subsidy too.
 4. **Then Traditional and Roth**, in proportion to what is left of each after the required distribution. The Traditional part is ordinary income, and takes annuity money in its share.
 5. **The conversion is sized after that**, so a bracket-filling strategy sees the year's real income.
@@ -4481,7 +4481,7 @@ twice too high, and nothing in the app said so. A plan that could not pay for it
 This answers what stopped v5.84. That release drained **one** shared series, the slider's own draws, from every strategy, and the choice of series decided the winner. Here nothing is shared
 but the need. No cell of the grid reads the slider any more, so the tab's statement that the 25 choices do not move with it, untrue from v5.84 to v6.60, is true again.
 
-**A lost ACA subsidy is always paid for.** What the after-tax account cannot cover comes from Roth, then Traditional, as a tax bill does. Through v6.60 the remainder was dropped; with spending paid
+**A lost ACA subsidy is always paid for.** What the year's own cash (from v6.72 and v6.73) and the after-tax account cannot cover comes from Roth, then Traditional, as a tax bill does. Through v6.60 the remainder was dropped; with spending paid
 from that account it is often empty on the bridge.
 
 **No dollar pays twice.** A required distribution that was spent cannot also pay tax, and Traditional money that paid a bill is neither converted nor saved.
@@ -4518,7 +4518,7 @@ Across 42 cases (21 households, two scenarios):
 **Still approximate, and disclosed.**
 - **The order in step 4 is a choice.** Spending all Traditional first keeps the same best cell in 29 of 42 cases and all Roth first in 32; the most the chosen order's pick would cost under either is $31,000 (measured at the scope).
 - **A tax bill the after-tax account cannot cover comes from Roth first**, as before v6.61. That now happens in most years on most plans. Paying it from Traditional keeps the same best cell in 28 of 42 cases, and costs $14,000 at most (scope).
-- **It does not match the Withdrawal tab's ending balance.** It grows every account at 4.5% a year in every scenario and pays each year's tax, from v6.72 out of the year's unspent income first and then the accounts; the Withdrawal tab does neither.
+- **It does not match the Withdrawal tab's ending balance.** It grows every account at 4.5% a year in every scenario and pays each year's tax, from v6.72 out of the year's unspent income first, from v6.73 an unspent required withdrawal next, and then the accounts; the Withdrawal tab does neither.
 - **Each spouse's conversions end at that spouse's own year (EA-3)**, the year before their own required distributions, as in the tab's ladder table through v6.65. The Taxes, IRMAA and Withdrawal tabs, and the ladder table from v6.66, use the couple's later year. The
   law allows either; the choice moves the best estate by $3,000 at most (scope).
 - **Income above spending is not saved**, as on the Withdrawal tab. *(From v6.61 to v6.71 the tax on it was still taken from the accounts while they lasted, which was conservative; closed at v6.72, D-91: the last section.)*
@@ -4874,7 +4874,7 @@ The jump at New Year was as much as $82K. It is at most $9K here, and at most $7
 
 | Tab | Who pays the year's tax |
 |---|---|
-| Roth comparison and grid | unspent income, then the accounts in their usual order. When tax is withheld from a conversion, only the part unspent income did not pay is withheld |
+| Roth comparison and grid | unspent income, then an unspent required withdrawal (from v6.73, the next section), then the accounts in their usual order. When tax is withheld from a conversion, only the part those two did not pay is withheld |
 | Monte Carlo and stress tests | each quarter's unspent income, then savings. What is left of it pays a one-time cost in the same quarter |
 | What Breaks | not changed. Its draw has been spending plus tax, less income, since v6.36 |
 | Withdrawal, Backtest | charge no tax, so there is nothing for it to pay |
@@ -4905,7 +4905,47 @@ Through v6.71 both columns rose to about $3,000 and then fell.
 **What is left out.**
 - **What remains after the bills is not saved:** $0 to $59K over the whole retirement on the six plans measured, in today's dollars. Saving it would assume the household never spends its spare income.
 - **The tabs' line counts years, by the Withdrawal schedule.** The Monte Carlo works in quarters, so a year that is short as a whole, because of one large cost, can still have quarters with income to spare. So can a path where one spouse dies early, with *Stochastic longevity* on.
-- **An unspent required withdrawal** does not pay the year's tax first. It goes to after-tax savings at year end, and if those are empty the tax comes from Roth (MissingFeatures D-107; $7K at most on 27 plans).
+- *(At v6.72 an unspent required withdrawal did not pay the year's tax. From v6.73 it does: D-107, the next section.)*
 - **More income can still lower a result a little** where it crosses a Medicare line, which is a cliff in the law: one step in 288, by $187 in the test.
 
 **A plan whose income never tops its spending** is v6.71's to the bit in every engine. `t135` holds this section.
+
+## An unspent required withdrawal (v6.73)
+
+*(D-107 and D-108 — `docs/SCOPE_D107_RMD_PAYS_TAX.md`, decision FH-1 (a), 2026-12-31.)*
+
+**The rule.** In the Roth comparison and its grid, a year's required withdrawal pays for spending first (v6.61). From v6.73 what is left pays the year's own bills: the tax, the Medicare surcharge and a lost marketplace credit. Only then is anything withheld from a conversion, sold or taken from Roth. What is left after that goes to the after-tax account at year end, at full basis, because it is already taxed.
+
+**The order, each year.** Unspent income, then the unspent withdrawal, then withholding from a conversion where the plan pays its tax that way, then after-tax money, then Roth, then Traditional.
+
+**One year by hand.** The example in 2039, converting nothing. The required withdrawal is $66,954 and spending takes $45,379 of it, leaving $21,575. The year's tax is $9,628, and there is no after-tax money. Growth is 4.5%.
+
+| End of 2039 | v6.72: Roth pays the tax | v6.73: the cash pays it |
+|---|---|---|
+| Roth | ($410,146 − $9,628) × 1.045 = $418,541 | $410,146 × 1.045 = $428,603 |
+| After-tax | $21,575 × 1.045 = $22,546 | ($21,575 − $9,628) × 1.045 = $12,484 |
+
+The total is the same that year. The difference comes later: the Roth money is never taxed again, and in a year with after-tax money there is no sale, so no gain to tax and none in that year's income for IRMAA or the marketplace credit.
+
+**What it does,** in today's dollars:
+
+| Plan, retired in 2027 | Converting nothing | Best strategy | Most any strategy gains |
+|---|---|---|---|
+| The example | $1,333K → $1,335K | Fill 12%, $1,389K, no change | $2.5K |
+| Pension $4,000, spends $6,700 | $2,223K → $2,227K | $100K, $2,347K → $2,348K | $4.7K |
+| Pension $2,500, spends $6,700 | $2,033K → $2,039K | Fill 12%, $2,087K → $2,092K | $10.7K |
+| Ages 74 and 73, pension $2,000, spends $6,700 | $1,792K → $1,800K | converts nothing | $7.3K |
+| Ages 74 and 61, pension $2,000, spends $6,700 | $2,042K → $2,057K | Under IRMAA → Fill 12% | $15.7K |
+| Ages 74 and 61, pension $4,000, spends $6,700 | $2,400K → $2,411K | Under IRMAA, $2,558K → $2,562K | $12.2K |
+
+It moves most plans with required withdrawals, by $10.7K at most on 27 plans and about $23K at most for a couple of 74 and 61, where one spouse has withdrawals while the other converts. A few results fall, by $3,286 at most: the cash that paid the tax is not there to spend the next year, so a little more comes from Traditional.
+
+**A first year already under way** uses the withdrawal of the months left, and pays those months' share of the year's bill.
+
+**Stay under IRMAA.** Its two estimates of a sale take this cash off, as they do unspent income. In `t136` §E no year is over its line and the estimate is the year's income to $1.50.
+
+**The credit's own estimate of a sale (D-108).** On a marketplace year the income the credit is figured on includes the gain on what is sold to replace a lost credit, and that depends on the credit. The app solves the two together. Through v6.72 the sale in that estimate was not held to what the after-tax account had in it. A couple with $24,000 of pension who convert $40,000 have $36,000 after tax, 60% of it gain, and spend $28,200 of it. Their income is $24,000 + $40,000 + $21,600 of gain + $420 of dividends = $86,020, under the $86,560 line for two, and their credit is $29,609. v6.72 counted gain on a sale larger than the $7,800 they had left, read $104,719, and gave them none. The sale itself was always held to the account, so the year's tax and Medicare income were right.
+
+**What is not covered.** The Withdrawal tab charges no tax, so its unspent withdrawals all go to savings. The Monte Carlo and What Breaks keep one pot, where the question does not arise.
+
+**A plan with no withdrawal left unspent and no marketplace year** is v6.72's to the bit, and so is every other engine on every plan. `t136` holds this section.

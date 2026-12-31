@@ -1,5 +1,65 @@
 # Changelog
 
+## v6.73 — an unspent required withdrawal pays the year's tax (D-107); a marketplace credit is no longer lost by mistake (D-108)
+
+**A modelling fix in the Roth tab's comparison and grid. No other tab moves.** `docs/SCOPE_D107_RMD_PAYS_TAX.md`: FH-1 (a), as Steve decided on 2026-12-31. Built on v6.72 (source `747ae611…`).
+
+**What was wrong (D-107).** From 73 or 75 the law makes a household take money out of its Traditional accounts each year. What it did not spend went into after-tax savings at the end of the year. The year's tax was paid before that, by selling investments or out of Roth, while the cash sat there.
+
+**One year of it.** The example in 2039, converting nothing, must take $66,954 and spends $45,379 of it. That leaves $21,575, and the year's tax is $9,628. v6.72 took the $9,628 from Roth and saved the $21,575. Now the cash pays it, and Roth ends the year $10,061 higher. The total is the same that year; more of it is in Roth, where it is never taxed again.
+
+**What was wrong (D-108).** In a year on a marketplace plan, a conversion can cost a household part of its premium credit, and the app works out what it must sell to make that up. The income the credit is figured on counted the gain on that whole sale, even when the after-tax account held less. One couple with $86,020 of real income, under the $86,560 line for two, read as $104,719 and lost a $29,609 credit. It happened to them again two years later.
+
+**What changed.**
+- **The withdrawal cash** pays the year's tax, the Medicare surcharge and a lost marketplace credit. Unspent income still goes first (v6.72). Nothing is sold, taken from Roth or withheld from a conversion until both are gone. What is left is saved, as before.
+- **The credit's income** counts a sale no larger than the after-tax account.
+- **The Roth tab and the Field Manual** say what pays first.
+
+**What it does,** in today's dollars:
+
+| Plan, retired in 2027 | Converting nothing | Best strategy | Most any strategy gains |
+|---|---|---|---|
+| The example | $1,333K → $1,335K | Fill 12%, $1,389K, no change | $2.5K |
+| Pension $4,000, spends $6,700 | $2,223K → $2,227K | $100K, $2,347K → $2,348K | $4.7K |
+| Pension $2,500, spends $6,700 | $2,033K → $2,039K | Fill 12%, $2,087K → $2,092K | $10.7K |
+| Ages 74 and 73, pension $2,000, spends $6,700 | $1,792K → $1,800K | converts nothing | $7.3K |
+| Ages 74 and 61, pension $2,000, spends $6,700 | $2,042K → $2,057K | Under IRMAA → Fill 12% | $15.7K |
+| Ages 74 and 61, pension $4,000, spends $6,700 | $2,400K → $2,411K | Under IRMAA, $2,558K → $2,562K | $12.2K |
+
+- **27 plans, 25 strategies each:** 299 of 675 results move, and the best strategy changes on one plan. The most any falls is $121.
+- **54 cases of a couple of 74 and 61:** 899 of 1,350 results move, by about $23K at most, and the best strategy changes in five.
+- **Some results fall,** by $3,286 at most. Money the cash paid out is not there to spend later, so a little more comes from Traditional; in the larger falls that crosses a Medicare line in one later year.
+- **D-108,** on 144 marketplace cases with tax paid from savings: 9 of 3,600 results move, by up to $51K, and none falls. A couple spending $50 a month more than the worst of them lost $102K to it.
+
+**A plan with no withdrawal left unspent and no marketplace year does not move.** Every other engine is v6.72's to the bit on 29 plans, in two scenarios. On one of them every tab was read, and the Roth tab alone differs.
+
+**D-107 was filed too small.** The register said $7K at most on 27 plans. That run covered 6 of the 25 strategies. Over all 25 it is $10.7K on the same plans.
+
+METHODOLOGY gains *An unspent required withdrawal (v6.73)*, and five older lines are corrected. The four version sites read v6.73.
+
+**MC parity:** ten of ten identical.
+
+**Tests.**
+- **`t136_rmd_pays_tax.mjs` (new, both legs;** the v6.72 leg pins both faults). **§A:** 2027 by hand, to the dollar: all of the tax, part of it, a sale that no longer happens, a conversion with tax withheld, a Medicare surcharge, a lost credit, a plan dated in July. **§B:** D-108's couple by hand. **§C:** EXTINCTION, from the balances — in a year that ends with withdrawal cash, no account paid a bill; and every year's books. **§D:** EXTINCTION, by parser — every gain counted as income comes from a sale held to its account. **§E:** *Stay under IRMAA* stays under, and the credit's income is the year's income. **§F:** four plans' estates. **§G:** nothing else moves. **§H:** the rendered app, every tab against v6.72's. **§I:** the Field Manual and METHODOLOGY.
+- **Re-gated:** three suites. `t124`: the example's no-conversion estate is $1,335K. `t76`: one break-even year goes from 2061 to 2063. `t135`: marketplace years with nothing left after tax are back in its check of the credit's income.
+- **Registered.** `v673` by an AST registration, and by hand in the suites that pin a build pair. `runsuite.sh` lists `t136`; `qa-baseline/dom_entry_v673.jsx` is new.
+
+**Counts**, from the full suite run from the packaged copies:
+- **14,819 app checks across 135 app suites, 0 failed, 0 DIED**: 7,997 current-leg, 6,337 prior-leg (v6.72), 236 and 239 in the two attribution runs, MC parity 10/10 identical.
+- Tooling: `t21` 64, `domdiff` 32, `sets` 12 + 12. GRAND **14,939**, 0 failed.
+- Against v6.72, the current leg (+27): `t136` +31 (new) and `t135` −4 (its comparisons with v6.71 run only beside that build). The prior leg (+34): `t136` +18 (new) and `t135` +16 (v6.72 is now the prior build, and answers all of it but the comparisons and the built page; v6.71 had 17 checks).
+
+**Controls.** `qa/tools/controls_v673_rmd_pays_tax.py`, run on a copy of the run folder: **22 of 22 as expected**, files restored. In the first pass two were silent. One showed a weak check in `t136`: the comparison for a run handed no spending skipped every plan that names a marketplace premium, which is all of them. It now runs on all 29 plans, and the fault turns red. The other changed a word its plan does not show, and was corrected.
+
+**Disclosed.**
+- **The order is the model's.** A household could pay the tax some other way and keep the cash. Cash first is the simplest reading and usually the best one.
+- **The Withdrawal tab** still puts what is unspent into savings and charges no tax, so its balances do not match the comparison's.
+- **A break-even year can move** where the two paths run side by side for years. On 27 plans 645 of 648 are the same, and three that had none now have one. In one test case, one spouse living to 100, 2061 becomes 2063.
+
+**Not tested:** Safari, Firefox and a real phone.
+
+**Provenance.** Source `4d8f028e862c26210a8b88a6f712fd7f` · built `index.html` `8a9c1be3e00ec3fcc6ac31ee9cc83b9b` (vite 5.4.21, `npm ci`) · `smoke_built` 22 of 22 on the packaged page.
+
 ## v6.72 — income above spending pays the year's tax (D-91)
 
 **A modelling fix. It raises results on plans with income above their spending in some year, and moves no other plan.** `docs/SCOPE_D91_UNSPENT_INCOME.md`: FG-1 to FG-4 (a), as Steve decided on 2026-12-30. Built on v6.71 (source `93ed4071…`).
