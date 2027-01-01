@@ -16,10 +16,10 @@ import { spawnSync } from "child_process";
 import { dirname, join } from "path";
 import { fileURLToPath } from "url";
 console.error = () => {}; console.warn = () => {};
-const HERE = dirname(fileURLToPath(import.meta.url)), VER = process.argv[2] || "v673", require = createRequire(import.meta.url);
-const KNOWN_VERSIONS = ["v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673"];
+const HERE = dirname(fileURLToPath(import.meta.url)), VER = process.argv[2] || "v674", require = createRequire(import.meta.url);
+const KNOWN_VERSIONS = ["v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673", "v674"];
 if (!KNOWN_VERSIONS.includes(VER)) { console.log(`\n  ✗ FATAL: version tag "${VER}" is not registered in this suite. Registered: ${KNOWN_VERSIONS.join(", ")}`); process.exit(1); }
-const POST = ["v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673"].includes(VER);   // an array, so the next registration widens it
+const POST = ["v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673", "v674"].includes(VER);   // an array, so the next registration widens it
 const C_PRIOR = "v" + "665";           // the prior build — spelled so the registrar cannot widen it
 const KD = "[KNOWN DEFECT 2026-12-27, D-99 — flips at v6.66]";
 const DUMP = process.argv[3] === "--dump" ? process.argv[4] : null;
@@ -147,7 +147,7 @@ if (ON("E")) {
     const args = f => { const o = []; walk(ast, n => { if (n.type === "CallExpression" && n.callee.name === f && n.arguments[0]) o.push(S.slice(n.arguments[0].start, n.arguments[0].end).replace(/\s+/g, " ")); }); return o; };
     T("E-5 the page hands it the same settings it hands the Taxes and IRMAA tabs: the year, the amounts, the QCD, the yield and the scenario", J(args("rothYearTable")) === J(["{ retireYear, rothAmount, qcdAnnual, taxYield, scenarioPreset }"])
       // v6.71 (D-106): the two pages spread the whole bridge, which carries a third series. An array, so the next registration widens it.
-      && (["v671", "v672", "v673"].includes(VER) ? [["computeTaxPlan", "_bridge"], ["computeIrmaaPlan", "_bridgeI"]].every(([f, v]) => args(f).includes(`{ retireYear, rothAmount, qcdAnnual, taxYield, ...${v} }`))
+      && (["v671", "v672", "v673", "v674"].includes(VER) ? [["computeTaxPlan", "_bridge"], ["computeIrmaaPlan", "_bridgeI"]].every(([f, v]) => args(f).includes(`{ retireYear, rothAmount, qcdAnnual, taxYield, ...${v} }`))
         : args("computeTaxPlan").includes("{ retireYear, rothAmount, qcdAnnual, taxYield, gainByYr: _gainByYr, ordDrawByYr: _ordDrawByYr }") && args("computeIrmaaPlan").includes("{ retireYear, rothAmount, qcdAnnual, taxYield, gainByYr: _gainByYrI, ordDrawByYr: _ordDrawByYrI }")) && args("withdrawalPlanSeries").filter(x => x === "{ retireYear, rothAmount, scenarioPreset, taxYield }").length >= 2, J([args("rothYearTable"), args("computeTaxPlan")]));
   } else T(`E-1 ${KD}: the tab works out Social Security, withdrawals and balances itself`, own.includes("taxableSS86") && own.includes("rmdDivisor") && maths.includes("tradGrowth"), J([own, maths]));
 }
@@ -186,7 +186,7 @@ if (ON("G") || DUMP) {
   const settle = async n => { let a = n ? await tab(n) : text(), b; for (let q = 0; q < 40; q++) { await flush(500); b = text(); if (a === b && !/recalculat|computing|running/i.test(a)) break; a = b; } return text(); };
   if (DUMP) { await open(P0); await flush(2500); const o = {}; await showAll(); for (const n of tabNames()) if (!/^(docs|my data|skins)$/.test(n)) o[n] = await settle(n); writeFileSync(DUMP, J(o)); finished = true; process.exit(0); }
 
-  const YW = ["v667", "v668", "v669", "v670", "v671", "v672", "v673"].includes(VER) ? 12 : 9;   // cells a row of the year table: v6.67 adds LINE, ROOM LEFT and STATUS after the nine
+  const YW = ["v667", "v668", "v669", "v670", "v671", "v672", "v673", "v674"].includes(VER) ? 12 : 9;   // cells a row of the year table: v6.67 adds LINE, ROOM LEFT and STATUS after the nine
   const grid = (head, w) => { const h = [...BD().querySelectorAll("div")].find(d => d.children.length === 0 && d.textContent.trim() === head); if (!h) return []; const c = [...h.parentElement.children].map(x => x.textContent.replace(/\s+/g, " ").trim()), o = []; for (let n = w; n + w - 1 < c.length; n += w) o.push(c.slice(n, n + w)); return o; };
   const kd = v => `$${(v / 1000).toFixed(0)}K`, first = s => (/^\$[\d,]+K?/.exec(s) || ["—"])[0];
   const plan = (p, amt) => ({ ...clone(p), rothPlan: { all: amt, byYear: {} } });

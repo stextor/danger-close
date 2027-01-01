@@ -3736,13 +3736,13 @@ in it there. On a single plan with a $1,500/mo rental stored under B (the exampl
 with the rental counted.
 
 **Not changed, stated.**
-- **Spouse B's wages in the years between the two retirements are not modeled** (MissingFeatures D-75). No projection takes a salary;
-  the example's built-in part-time wages (v6.23) are the one exception. With the work entered as a job row, the row is taxed whole — the
-  pre-tax contribution is not deducted from it — so that tax runs high by the contribution × the marginal rate (conservative). Without
-  one, B's paycheck never offsets spending.
+- *(At v6.44 spouse B's wages in the years between the two retirements were not modeled, and this line said that a job row for them ran
+  conservative. It did not: B's contributions were spent and saved with the same dollars. From v6.74 the pay counts and the contributions
+  come out of it: D-75, "The pay of a spouse who retires later (v6.74)", below.)*
 - **The Monte Carlo adds B's contributions in today's dollars,** quarterly, scaled by its contribution rate; the deterministic projections
   add face value at the end of the year. They agree on which years carry the contributions, not on the amounts — the face-value rule
-  (DU-7 (a)) at work. The Monte Carlo also adds them to B's retirement even when B's projected death comes first (an edge, unchanged).
+  (DU-7 (a)) at work. Through v6.73 the Monte Carlo also
+  added them to B's retirement even when B died first; from v6.74 they stop with B's pay.
 
 ## The Roth ladder starts from the plan's own balances (v6.45)
 
@@ -4949,3 +4949,51 @@ It moves most plans with required withdrawals, by $10.7K at most on 27 plans and
 **What is not covered.** The Withdrawal tab charges no tax, so its unspent withdrawals all go to savings. The Monte Carlo and What Breaks keep one pot, where the question does not arise.
 
 **A plan with no withdrawal left unspent and no marketplace year** is v6.72's to the bit, and so is every other engine on every plan. `t136` holds this section.
+
+## The pay of a spouse who retires later (v6.74)
+
+*(D-75 — `docs/SCOPE_D75_LATER_SPOUSE_PAY.md`, decisions FI-1 to FI-4 all (a), 2026-12-31.)*
+
+**The rule.** Every projection starts when spouse A retires. If spouse B retires later, B's salary from My Data counts as B's pay from the projection's first year to the year before B retires. It is a paycheck: ordinary income, with payroll tax, in the income that sets IRMAA and a marketplace credit. Through v6.73 no projection read the salary.
+
+**What comes out of it.** B's own contributions, in the years B makes them. Both kinds come out of the cash. The pre-tax kind leaves the wages income tax is charged on; the Roth kind does not. Neither leaves the wages payroll tax is charged on (26 U.S.C. §3121(v)(1)(A); IRS Topic 424). Never more than the pay: if B puts in more than B earns, all of the pay goes, and the rest of the contribution is added as if it cost nothing, which My Data points out. With no pay entered nothing comes out, as through v6.73, and My Data says that too.
+
+**One year by hand.** A has retired. B earns $60,000 and puts $500 a month into a pre-tax 401(k). They have a $4,800 pension, spend $80,400 and convert nothing.
+
+| 2027 | v6.73, salary on My Data | v6.73, pay in a job row | v6.74, either way |
+|---|---|---|---|
+| Pay counted toward spending | $0 | $60,000 | $54,000 |
+| Drawn from savings | $75,600 | $15,600 | $21,600 |
+| B's contributions added to savings | $6,000 | $6,000 | $6,000 |
+| Pay in taxable income | $0 | $60,000 | $54,000 |
+| Payroll tax | $0 | $4,590 | $4,590 |
+
+$80,400 − $4,800 − ($60,000 − $6,000) = $21,600. Payroll tax is 7.65% of all $60,000.
+
+**No raises (FI-3 (a)).** The pay is the same number of dollars every year, as B's contributions are. In real terms it shrinks, which is the cautious choice. On the $60,000 couple below it costs $5K at the end and 0.4 of a point of success against pay that keeps up with inflation. A job row can keep up.
+
+**Job rows (FI-4 (a)).** Each year the salary only makes up what B's job rows do not reach, at the amounts typed. A joint job row counts as B's here. Pay entered both ways is counted once. A second job on top of the salary is left out unless both are entered as rows. B's contributions come out of a job row in the same way.
+
+**When it stops.** At B's retirement year, B's projected death, or B's death on a Monte Carlo path, whichever is first. The contributions stop with it. A first year already under way counts the months left of both, and the tax return is the whole year's.
+
+**The example's built-in part-time wages** (v6.23) are not paid beside a salary.
+
+**State tax.** The pre-tax contribution leaves the state's wages as it leaves the federal ones, except in Pennsylvania, whose Department of Revenue lists employee contributions to a retirement plan among the items it always taxes. New Jersey leaves out only a 401(k)'s: contributions to an IRA, a 403(b) or a 457 plan are taxed there, and the app does not ask which B's is, so New Jersey's tax can read low by the contribution × its rate.
+
+**What it does.** The couple above, retiring in 2027 and 2033, B claiming at 67. 30-year success in the base scenario, 3,000 paths, and what is left with nothing converted, in today's dollars:
+
+| B's pay | v6.73, salary only | v6.73, pay in a job row | v6.74 |
+|---|---|---|---|
+| $40,000 | 86.1%, $1,518K | 91.3%, $1,782K | 90.9%, $1,738K |
+| $60,000 | 86.1%, $1,518K | 93.0%, $1,882K | 92.6%, $1,858K |
+| $90,000 | 86.1%, $1,518K | 94.0%, $1,959K | 93.7%, $1,945K |
+| $140,000 | 86.1%, $1,518K | 94.5%, $1,960K | 94.5%, $1,960K |
+
+With the pay left out, *Fill 12%* was the best Roth strategy for all four. With it counted, that holds at $40,000 and $60,000. At $90,000 the best is $120K a year and the old pick costs $94K; at $140,000 it is $200K, the top of the range tested, and the old pick costs $284K.
+
+**What is not modeled.**
+- **Social Security's limit on earnings** (D-110). Before full retirement age, SSA holds back $1 of benefit for every $2 earned over a yearly limit, $25,560 for 2027. The app pays the benefit in full. Optimistic. My Data warns when it applies.
+- **An employer match** in B's contribution box. It does not come out of pay, and the app takes it out. Pessimistic, by the match less the tax on it.
+- More Social Security from the extra years of work; saving pay that is left over; whether B's job offers cover that would bar A from a marketplace credit.
+
+**Couples who stop together, couples where B stops first, one person, a plan with no pay entered for B, and the example** are v6.73's to the bit. `t137` holds this section.

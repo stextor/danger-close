@@ -23,13 +23,14 @@ import { ROWS_2026 } from "./state_rows_2026.mjs";
 console.error = () => {}; console.warn = () => {};
 const HERE = dirname(fileURLToPath(import.meta.url));
 const VER = process.argv[2] || "v657";
-const KNOWN_VERSIONS = ["v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673"];
+const KNOWN_VERSIONS = ["v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673", "v674"];
 if (!KNOWN_VERSIONS.includes(VER)) {
   console.log(`\n  ✗ FATAL: version tag "${VER}" is not registered in this suite.`);
   console.log("    Registered: " + KNOWN_VERSIONS.join(", "));
   process.exit(1);
 }
-const POST = ["v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673"].includes(VER);   // an array, so the next registration widens it
+const POST = ["v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673", "v674"].includes(VER);   // an array, so the next registration widens it
+const U674 = ["v674"].includes(VER);   // v6.74 (D-75): the pay of a spouse who retires later counts
 const C_PRIOR = "v656";                // §F's prior leg — a constant, so the registrar cannot widen it
 const KD = "[KNOWN DEFECT 2026-12-23, D-18 — flips at v6.57]";
 const ON = x => !process.env.T120_SECTIONS || process.env.T120_SECTIONS.split(",").includes(x);   // the negative controls' switch only
@@ -92,8 +93,8 @@ if (!ON("A")) SKIP("A"); else {
       S(SR.RI.ssRule.threshold) === S({ single: 110500, joint: 138100 }) && !("ageMin" in SR.RI.ssRule) && SR.RI.exclAge === 67
       && SR.RI.exclTest.rows.joint[0].upTo === 138100 && SR.RI.exclTest.rows.single[0].upTo === 110500 && SR.RI.excl65 === 50000, S(SR.RI.ssRule));
     T("A-9 New York's recapture moves to the new flat rates, 5.8 % / 5.3 %; its lines do not", canon(SR.NY.recapture) === canon({ start: 107650, width: 50000, flat: { single: .058, joint: .053 }, flatUpTo: { single: 215400, joint: 161550 } }), S(SR.NY.recapture));
-    const others = Object.keys(ROWS_2026).filter(c => !CHANGED.includes(c) && !DATED_ONLY.includes(c)), off = others.filter(c => canon(SR[c]) !== canon(ROWS_2026[c]));
-    T(`A-10 the ${others.length} rows not touched are v6.56's, bit for bit (UT and ID among them)`, others.length === 25 && off.length === 0 && others.includes("UT") && others.includes("ID"), off.join(","));
+    const others = Object.keys(ROWS_2026).filter(c => !CHANGED.includes(c) && !DATED_ONLY.includes(c)), off = others.filter(c => canon(SR[c]) !== canon(U674 && c === "PA" ? { ...ROWS_2026[c], taxesDeferrals: true } : ROWS_2026[c]));   // v6.74: Pennsylvania's row says it taxes a pre-tax contribution
+    T(`A-10 the ${others.length} rows not touched are v6.56's, bit for bit (UT and ID among them)${U674 ? ", but for Pennsylvania's new mark" : ""}`, others.length === 25 && off.length === 0 && others.includes("UT") && others.includes("ID"), off.join(","));
     const same = CHANGED.filter(c => { const { note: a, years: b, ...x } = SR[c], { note: d, years: e, ...y } = ROWS_2026[c]; return canon(x) === canon(y); });
     T("A-11 every row named as changed did change, and D.C.'s figures did not", same.length === 0 && (() => { const { note: a, years: b, ...x } = SR.DC, { note: d, years: e, ...y } = ROWS_2026.DC; return canon(x) === canon(y); })(), same.join(","));
     // the fields that must NOT have moved on a changed row (each a kind this release did not mean to touch)

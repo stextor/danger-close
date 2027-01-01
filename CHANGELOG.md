@@ -1,5 +1,78 @@
 # Changelog
 
+## v6.74 — the pay of a spouse who retires later counts (D-75)
+
+**A modelling change, for couples where the second spouse works on after the first retires.** `docs/SCOPE_D75_LATER_SPOUSE_PAY.md`: FI-1 to FI-4, all (a), as Steve decided on 2026-12-31. Built on v6.73 (source `4d8f028e…`).
+
+**What was wrong.** Every projection starts when the first person in the plan (A) retires. If the second (B) works on, My Data already held B's salary and the year B stops. No projection used the salary.
+- **With only the salary entered,** the plan read worse than it was. The Roth, Taxes, IRMAA and marketplace pages worked from too little income, which could change the best Roth amount.
+- **With the pay typed in as a job row,** B's contributions were counted twice: the same dollars paid for spending and went into savings. The plan read better than it was.
+
+**One year of it.** B earns $60,000 and puts $500 a month into a pre-tax 401(k). The couple has a $4,800 pension and spends $80,400.
+
+| 2027 | v6.73, salary on My Data | v6.73, pay in a job row | v6.74, either way |
+|---|---|---|---|
+| Pay counted toward spending | $0 | $60,000 | $54,000 |
+| Drawn from savings | $75,600 | $15,600 | $21,600 |
+| B's contributions added to savings | $6,000 | $6,000 | $6,000 |
+| Pay in taxable income | $0 | $60,000 | $54,000 |
+| Payroll tax | $0 | $4,590 | $4,590 |
+
+**What changed.**
+- **B's salary counts as income** in every projection until the year before B retires, at the same amount every year. Nothing new to type.
+- **B's contributions come out of it.** Both kinds come out of the cash. The pre-tax kind comes out of taxable income too. Neither comes out of payroll tax. Never more than the pay.
+- **Job rows are counted once.** The salary only makes up what B's job rows do not reach. A second job on top of the salary needs both entered as rows.
+- **The pay stops** when B retires or dies, on a Monte Carlo path too, and the contributions stop with it. Before, a path on which B died early kept adding them.
+- **Pennsylvania** taxes the contribution, so it stays in that state's tax.
+- **My Data** says which years the salary counts. It warns when B puts money in with no pay entered to take it from, and when B claims Social Security before 67 while earning over the yearly limit ($25,560 for 2027).
+- **The Income tab** has a phase for B still working, prices a gap that outlasts B's job in two parts, and leaves the pay out of the steady state.
+- **A plan saved before v6.74** that moves says so once, on My Data, Roth and Monte Carlo, until Save & Apply.
+
+**What it does.** A couple who retire in 2027 and 2033 and spend $6,700 a month, with $500 a month contributed. 30-year success in the base scenario, and what is left with nothing converted, in today's dollars:
+
+| B's pay | v6.73, salary only | v6.73, pay in a job row | v6.74 |
+|---|---|---|---|
+| $40,000 | 86.1%, $1,518K | 91.3%, $1,782K | 90.9%, $1,738K |
+| $60,000 | 86.1%, $1,518K | 93.0%, $1,882K | 92.6%, $1,858K |
+| $90,000 | 86.1%, $1,518K | 94.0%, $1,959K | 93.7%, $1,945K |
+| $140,000 | 86.1%, $1,518K | 94.5%, $1,960K | 94.5%, $1,960K |
+
+- **The best Roth amount can change.** v6.73 picks *Fill 12%* for all four couples. With the pay counted, that is still best at $40,000 and $60,000. At $90,000 it is $120K a year, and the old pick would cost $94K. At $140,000 the old pick would cost $284K.
+- **The double count grows with the contribution.** At $1,500 a month it was worth $131K to the couple with $40,000 of pay.
+- **A marketplace credit can go.** A retires at 62 on a marketplace plan and B earns $90,000. v6.73 gave a $9,437 credit for 2027 on $48,714 of income. The income is $89,220, over the $86,560 line, and there is no credit.
+
+**Who does not move.** Couples who stop together, couples where B stops first, one person, a plan with no pay entered for B, and the example. Every engine is v6.73's to the bit on 28 such plans, in two scenarios, and for a couple who stop together every tab reads word for word the same.
+
+**The register was wrong.** D-75 said "conservative where a job row is entered". That looked at income tax alone. The contributions counted twice are larger, and optimistic.
+
+METHODOLOGY gains *The pay of a spouse who retires later (v6.74)*, and two older statements are corrected. The four version sites read v6.74.
+
+**MC parity:** ten of ten identical.
+
+**Tests.**
+- **`t137_later_spouse_pay.mjs` (new, both legs;** the v6.73 leg pins both faults). **§A:** 2027 by hand, to the dollar, in every engine. **§B:** what comes out of the pay. **§C:** beside job rows. **§D:** which years, with deaths, the ±1 year buttons and a plan dated in July. **§E:** state tax. **§F:** EXTINCTION — a salary is a fixed job row, bit for bit, in every engine; the same dollars are never spent and saved; every reader of the income rows is on a list. **§G:** nothing else moves. **§H:** the rendered app. **§I:** the Field Manual and METHODOLOGY. **§P:** the built page in Chromium at four widths.
+- **Re-gated:** seven suites, none for a figure. `t86`, `t109`, `t116` and `t119` read the source of functions that changed. `t103`: a new saved field. `t120`: Pennsylvania's row has a new mark. `t108`: three of its 65 pairs have a job row that now pays for the contribution and are `t137`'s, and the Field Manual's v6.44 note changed.
+- **Registered.** `v674` by an AST registration, and by hand in the suites that pin a build pair. `runsuite.sh` lists `t137`; `qa-baseline/dom_entry_v674.jsx` is new; the test shim exposes the new helpers.
+
+**Counts**, from the full suite run from the packaged copies:
+- **14,898 app checks across 136 app suites, 0 failed, 0 DIED**: 8,054 current-leg, 6,359 prior-leg (v6.73), 236 and 239 in the two attribution runs, MC parity 10/10 identical.
+- Tooling: `t21` 64, `domdiff` 32, `sets` 12 + 12. GRAND **15,018**, 0 failed.
+- Against v6.73, the current leg (+57): `t137` +61 (new) and `t136` −4 (its comparisons with v6.72 run only beside that build). The prior leg (+22): `t137` +13 (new) and `t136` +9 (v6.73 is now the prior build, and answers all of it but the comparisons; v6.72 had 18 checks).
+- **One check failed in the full run,** on the v6.73 leg of `t103`: its list of saved fields named the new one on both builds, and v6.73 does not have it. The list was corrected and `t103` was run again on both builds from freshly packaged copies, 38 of 38 each; the counts above include that rerun. No other file changed.
+
+**Controls.** `qa/tools/controls_v674_later_spouse_pay.py`, run on a copy of the run folder: **43 of 43 as expected**, files restored. Three of them missed at first: two checks were tightened and one expectation was corrected, and those three were run again.
+
+**Disclosed.**
+- **Social Security's limit on earnings** is not applied. My Data warns when it would be. Now filed as D-110; the app pays that benefit in full, which is optimistic.
+- **An employer match** in B's contribution box does not come out of pay in real life. The app takes it out, so such a plan reads slightly low. The text under the box says so.
+- **New Jersey** taxes contributions to an IRA, 403(b) or 457 plan, but not to a 401(k). The app treats B's as a 401(k)'s.
+- **Not modeled:** raises (a job row can have them), more Social Security from the extra years, saving pay that is left over, and whether B's job offers cover that would bar A from a marketplace credit.
+- **A plan whose salary was already allowed for another way,** such as a lower spending figure, now counts it twice until that is undone. The notice says so.
+
+**Not tested:** Safari, Firefox and a real phone.
+
+**Provenance.** Source `76c7ccbcaec885dfe0ab9980de94df51` · built `index.html` `e19f8d7e48d226db11a20363e9fe37f1` (vite 5.4.21, `npm ci`) · `smoke_built` 22 of 22 on the packaged page.
+
 ## v6.73 — an unspent required withdrawal pays the year's tax (D-107); a marketplace credit is no longer lost by mistake (D-108)
 
 **A modelling fix in the Roth tab's comparison and grid. No other tab moves.** `docs/SCOPE_D107_RMD_PAYS_TAX.md`: FH-1 (a), as Steve decided on 2026-12-31. Built on v6.72 (source `747ae611…`).

@@ -33,13 +33,14 @@ console.error = () => {}; console.warn = () => {};
 const HERE = dirname(fileURLToPath(import.meta.url));
 const VER = process.argv[2] || "v653";
 const DUMP = process.argv[3] === "--dumpdom";
-const KNOWN_VERSIONS = ["v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673"];
+const KNOWN_VERSIONS = ["v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673", "v674"];
 if (!KNOWN_VERSIONS.includes(VER)) {
   console.log(`\n  ✗ FATAL: version tag "${VER}" is not registered in this suite.`);
   console.log("    Registered: " + KNOWN_VERSIONS.join(", "));
   process.exit(1);
 }
-const POST = ["v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673"].includes(VER);   // an array, so the next registration widens it
+const POST = ["v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673", "v674"].includes(VER);   // an array, so the next registration widens it
+const U674 = ["v674"].includes(VER);   // v6.74 (D-75): the pay of a spouse who retires later counts
 const C_PRIOR = "v652";                // §C/§D's prior leg — a constant, so the registrar cannot widen it
 const KD = `[KNOWN DEFECT 2026-12-19, D-82 — flips at v6.53]`;
 const require = createRequire(import.meta.url);
@@ -159,8 +160,8 @@ if (!ON("A")) SKIP("A"); else {
   const one = comp ? atFactorOne(comp) : ["(no component)"];
   if (POST) {
     const hs = helper ? SRCOF(helper) : "";
-    T("A-1 `streamsTodayAt(yr, opts, tl)`: streamsMonthlyAt(yr, F, opts) ÷ F, F = planDollarFactor(the year, at least the as-of year)",
-      !!helper && /const y = Math\.max\(Number\(yr\) \|\| 0, tl\.asOfYear\)/.test(hs) && /const F = planDollarFactor\(y, tl\.asOfYear\)/.test(hs) && /return streamsMonthlyAt\(yr, F, opts\) \/ F/.test(hs));
+    T(`A-1 \`streamsTodayAt(yr, opts, tl)\`: streamsMonthlyAt(yr, F, opts)${U674 ? ", less what comes out of a working spouse B's pay," : ""} ÷ F, F = planDollarFactor(the year, at least the as-of year)`,
+      !!helper && /const y = Math\.max\(Number\(yr\) \|\| 0, tl\.asOfYear\)/.test(hs) && /const F = planDollarFactor\(y, tl\.asOfYear\)/.test(hs) && (U674 ? hs.includes("return (streamsMonthlyAt(yr, F, opts) - (opts.aliveB === false ? 0 : laterBOutAt(yr, F).all / 12)) / F") : /return streamsMonthlyAt\(yr, F, opts\) \/ F/.test(hs)));
     T(`A-2 EXTINCTION (D-82): no call in the component reads the streams at a COLA factor of 1 (${one.join(" ; ") || "none"})`, one.length === 0);
     const inc = blocksOf("income").reduce((s, b) => s + callsTo(b, "streamsTodayAt").length, 0), str = blocksOf("stress").reduce((s, b) => s + callsTo(b, "streamsTodayAt").length, 0);
     T(`A-3 the Income tab's _stAt and the Stress tab's survivor line read streamsTodayAt (Income ${inc}, Stress ${str})`, inc >= 1 && str >= 1
@@ -176,7 +177,7 @@ if (!ON("A")) SKIP("A"); else {
       fe.length === 1 && /_countedAt\(Math\.floor\(\(_steadyYM - 1\) \/ 12\)\)/.test(fe[0]) && /_countedAt\(Math\.floor\(\(ph3Start - 1\) \/ 12\)\)/.test(fe[0]));
     const sy = blocksOf("income").flatMap(b => all(b, n => n.type === "VariableDeclarator" && ["_steadyYM", "_steadyInc"].includes(n.id.name))).map(n => `${n.id.name}=${SRCOF(n.init).replace(/\s+/g, "")}`).sort();
     T(`A-5 DQ-3: the steady state reads the streams at the pension's date (${sy.join(" ; ")})`,
-      sy.join(" ; ") === "_steadyInc=_incAt(_steadyYM)+_stAt(_steadyYM) ; _steadyYM=Math.max(ph3Start,_allYrInc*12+1)");
+      sy.join(" ; ") === "_steadyInc=_incAt(_steadyYM)+_stAt(_steadyYM) ; _steadyYM=Math.max(ph3Start,_allYrInc*12+1" + (U674 ? ",_bStopYM||0)" : ")"));
   } else {
     T(`A-1 ${KD}: no helper`, !helper);
     T(`A-2 ${KD}: the component reads the streams at a COLA factor of 1 at two sites, the Income tab's and the Stress tab's (${one.join(" ; ")})`,

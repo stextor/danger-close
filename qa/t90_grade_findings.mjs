@@ -24,14 +24,14 @@ import { spawnSync } from "child_process";
 const HERE = dirname(fileURLToPath(import.meta.url));
 const VER = process.argv[2] || "v628";
 const DUMP = process.argv.includes("--dump");
-const KNOWN_VERSIONS = ["v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673"];
+const KNOWN_VERSIONS = ["v626", "v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673", "v674"];
 if (!KNOWN_VERSIONS.includes(VER)) {
   console.log(`\n  ✗ FATAL: version tag "${VER}" is not registered in this suite.`);
   console.log("    Registered: " + KNOWN_VERSIONS.join(", "));
   process.exit(1);
 }
-const POST = ["v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673"].includes(VER);   // an array, so the next registration widens it
-const U662 = ["v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673"].includes(VER);   // v6.62 (D-92): the Roth amounts by year, not a slider; an array, so the next registration widens it
+const POST = ["v627", "v628", "v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673", "v674"].includes(VER);   // an array, so the next registration widens it
+const U662 = ["v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673", "v674"].includes(VER);   // v6.62 (D-92): the Roth amounts by year, not a slider; an array, so the next registration widens it
 const KD = "[KNOWN DEFECT 2026-10-21, F-22 — flips at v6.27]";
 
 // ── TRAP 1 (t11's; do not "simplify" away): seed Math.random BEFORE the bundle loads — d3-random captures it at module load ──
@@ -161,7 +161,7 @@ if (POST) {
   T("A-9: the Roth line's $0 branch says no conversions are modeled", conv.length === 1 && conv[0].alternate.type === "Literal" && conv[0].alternate.value === (U662 ? "Roth amounts at $0 — no conversions modeled." : "Roth slider at $0 — no conversions modeled."),
     conv.map(c => c.alternate.value).join(" | "));
   T("A-10: the Roth line's years start at the selected retirement year (retireYear; from v6.70, D-105, startYear: that year or the plan's own), not the plan's target (rothLadderStart)",
-    conv.length === 1 && conv[0].consequent.type === "TemplateLiteral" && conv[0].consequent.expressions.some(e => e.type === "Identifier" && e.name === (["v670", "v671", "v672", "v673"].includes(VER) ? "startYear" : "retireYear"))
+    conv.length === 1 && conv[0].consequent.type === "TemplateLiteral" && conv[0].consequent.expressions.some(e => e.type === "Identifier" && e.name === (["v670", "v671", "v672", "v673", "v674"].includes(VER) ? "startYear" : "retireYear"))
       && !conv[0].consequent.expressions.some(e => e.type === "MemberExpression" && e.property.name === "rothLadderStart"));
 }
 T(`A-8: SETUP — the scoring's ceiling, derived from the source, is ${CEIL.toFixed(3)} (${ladder(CEIL)}) out of weight ${W}`, Number.isFinite(CEIL) && W === 78, `${CEIL} / ${W}`);
@@ -254,7 +254,7 @@ if (POST) {
       && ["Monte Carlo Success", "Income Floor", "Sequence Protection", "Cost Structure", "Estate Readiness"].every(n => !/Fixed in this build|Graded from two fixed/.test(r.cats[n].seg))));
   T(`B-5b: the ceiling is stated under the overall grade and in the footnote, and it is the source's own (${ladder(CEIL)})`,
     Object.values(R).every(r => r.text.includes(`Highest any plan can score here: ${ladder(CEIL)}`) && r.text.includes(`the highest overall grade any plan can reach is ${ladder(CEIL)}`)));
-  T("B-5c: the footnote explains both marks", Object.values(R).every(r => /† Fixed in this build — the same grade for every plan/.test(r.text) && (["v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673"].includes(VER) ? /‡ Graded from the first expense row labelled “golf” and the first labelled “Amazon” \(any case\)/ : /‡ Graded from expense rows labelled exactly “golf” and “Amazon”/).test(r.text)));
+  T("B-5c: the footnote explains both marks", Object.values(R).every(r => /† Fixed in this build — the same grade for every plan/.test(r.text) && (["v629", "v630", "v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673", "v674"].includes(VER) ? /‡ Graded from the first expense row labelled “golf” and the first labelled “Amazon” \(any case\)/ : /‡ Graded from expense rows labelled exactly “golf” and “Amazon”/).test(r.text)));
   T("B-9: the equity share stays, as a fact, and says what IS graded (Sequence Protection reads the cash-and-bond share)",
     Object.values(R).every(r => /Current equity share\d+\.\d%Of retirement accounts, as held\. The equity share is not graded on its own; Sequence Protection reads the cash-and-bond share\./.test(r.text)));
   T("B-10: no plan shows the false or example-only sentences", FALSE_TXT.every(re => allText.every(t => !re.test(t))), FALSE_TXT.filter(re => allText.some(t => re.test(t))).map(String).join(", "));
@@ -301,7 +301,7 @@ if (POST) {
     // is reported: the single plan (Ann's $2,800 at 67 from 2032 and a $900 pension against $6,000) — by hand, $900 ÷ 1.02535⁶ = $774.5 → $774, and
     // $3,574 ÷ $6,000 = 59.6%, below the 60% line (v6.51: $3,700, 61.7%) — Income Floor B (3.0) → B- (2.7), and the overall GPA falls by 0.3 × its
     // weight ÷ the weights' sum. The couple plans stay above their lines (the $8,500 plan: $5,137 ÷ $8,500 = 60.4%, B). Every other grade is equal.
-    const D81 = ["v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673"].includes(VER) && prior === "v651";   // an array, so the next registration widens it; the move is between these two legs only
+    const D81 = ["v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673", "v674"].includes(VER) && prior === "v651";   // an array, so the next registration widens it; the move is between these two legs only
     const wIF = (CATS.find(c => c.name === "Income Floor") || {}).weight;
     if (prev) for (const k of Object.keys(summary)) {
       if (D81 && k === "single") {

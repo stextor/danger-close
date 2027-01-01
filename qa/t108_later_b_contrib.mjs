@@ -56,14 +56,15 @@ console.error = () => {}; console.warn = () => {};
 const HERE = dirname(fileURLToPath(import.meta.url));
 const VER = process.argv[2] || "v644";
 const DUMP = process.argv[3] === "--dumpdom";
-const KNOWN_VERSIONS = ["v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673"];
+const KNOWN_VERSIONS = ["v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673", "v674"];
 if (!KNOWN_VERSIONS.includes(VER)) {
   console.log(`\n  ✗ FATAL: version tag "${VER}" is not registered in this suite.`);
   console.log("    Registered: " + KNOWN_VERSIONS.join(", "));
   process.exit(1);
 }
-const U671 = ["v671", "v672", "v673"].includes(VER);   // an array, so the next registration widens it
-const POST = ["v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673"].includes(VER);   // an array, so the next registration widens it
+const U671 = ["v671", "v672", "v673", "v674"].includes(VER);   // an array, so the next registration widens it
+const U674 = ["v674"].includes(VER);   // v6.74 (D-75): the pay of a spouse who retires later counts
+const POST = ["v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673", "v674"].includes(VER);   // an array, so the next registration widens it
 const C_PRIOR = "v643";                // §C's prior module — a constant, so the registrar cannot widen it
 const KD71 = "[KNOWN DEFECT 2026-11-03, D-71 — flips at v6.44]", KD72 = "[KNOWN DEFECT 2026-11-03, D-72 — flips at v6.44]",
   KD73 = "[KNOWN DEFECT 2026-11-03, D-73 — flips at v6.44]";
@@ -87,7 +88,7 @@ const mountApp = async ver => {
   const ex = [...body().querySelectorAll("button, [role=button], div")].filter(x => /use example data/i.test(x.textContent || "") && x.children.length === 0)[0];
   await click(ex); await flush(); await flush();
   const DG = window.__g;
-  if (["v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673"].includes(VER)) DG.PORTFOLIO().homeMoveCash = 0;   // v6.60 (D-39): see below
+  if (["v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673", "v674"].includes(VER)) DG.PORTFOLIO().homeMoveCash = 0;   // v6.60 (D-39): see below
   const DP0 = clone(DG.PORTFOLIO()), DX0 = clone(DG.EXPENSES());
   const visit = async (tab, P, X = DX0) => { await act(async () => { DG.applyLoadedData({ portfolio: clone(P), expenses: clone(X) }); }); await flush(); await flush();
     await click(tabBtn("dashboard")); await flush(100); await click(tabBtn(tab)); await flush(200); return text(); };
@@ -108,7 +109,7 @@ if (DUMP) {
 
 const M = await import(pathToFileURL(join(HERE, `app_${VER}.mjs`)).href);
 const g = M.__g, E = M.__engines;
-if (["v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673"].includes(VER)) g.PORTFOLIO().homeMoveCash = 0;   // v6.60 (D-39): the example's $130,000 of home-move cash now reaches these tabs; this suite's subject is not that cash, so it runs without it and every v6.59 pin must hold as it stood. t123 holds the cash. An array, so the next registration widens it
+if (["v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673", "v674"].includes(VER)) g.PORTFOLIO().homeMoveCash = 0;   // v6.60 (D-39): the example's $130,000 of home-move cash now reaches these tabs; this suite's subject is not that cash, so it runs without it and every v6.59 pin must hold as it stood. t123 holds the cash. An array, so the next registration widens it
 const SRC = readFileSync(join(HERE, "..", `${VER}.jsx`), "utf8");
 const { Parser } = require("acorn"); const jsx = require("acorn-jsx");
 const AST = Parser.extend(jsx()).parse(SRC, { ecmaVersion: 2022, sourceType: "module", locations: true, ranges: true });
@@ -186,10 +187,10 @@ console.log("  A — the source, by AST");
     const nW = calls.filter(c => inFn(W, c)).length, nB = calls.filter(c => inFn(Bf, c)).length, nC = calls.filter(c => inFn(Cf, c)).length;
     const nSeq = where.filter(x => x === "runSequence").length, nProj = where.filter(x => x === "project").length, nLb = where.filter(x => x === "_lbGrown").length;
     const ladder = calls.filter(c => { const blk = c.anc.slice().reverse().find(a => a.type === "BlockStatement"); return blk && /tradBalB \+= _lb\.trad;\s*rothBal \+= _lb\.roth/.test(SRCOF(blk)); });
-    const series = topFn("laterBContribSeries"), GONE = ["v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673"].includes(VER);   // an array, so the next registration widens it
-    T(`A-1 \`laterBContribAt\` is module-level and called by Engine D (1), Engine B (1), Engine C (1), Backtest's \`runSequence\` (1), What Breaks' \`project\` (1)${["v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673"].includes(VER) ? " and `projectWithCrash` (1, v6.60 DY-4)" : ""}, ${GONE ? "not from the Roth tab, whose table and cards read those engines (v6.66, D-99)," : "the Roth ladder's year loop (1), the RMD cards' `_lbGrown` (1)"} and \`laterBContribSeries\` (1) — ${calls.length} calls`,
+    const series = topFn("laterBContribSeries"), GONE = ["v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673", "v674"].includes(VER);   // an array, so the next registration widens it
+    T(`A-1 \`laterBContribAt\` is module-level and called by Engine D (1), Engine B (1), Engine C (1), Backtest's \`runSequence\` (1), What Breaks' \`project\` (1)${["v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673", "v674"].includes(VER) ? " and `projectWithCrash` (1, v6.60 DY-4)" : ""}, ${GONE ? "not from the Roth tab, whose table and cards read those engines (v6.66, D-99)," : "the Roth ladder's year loop (1), the RMD cards' `_lbGrown` (1)"} and \`laterBContribSeries\` (1) — ${calls.length} calls`,
       !!LB && nW === 1 && nB === 1 && nC === 1 && nSeq === 1 && nProj === 1 && ladder.length === (GONE ? 0 : 1) && nLb === (GONE ? 0 : 1) && !!series && callsOf(series, "laterBContribAt").length === 1
-      && calls.length === (["v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673"].includes(VER) ? 9 : 8) - (GONE ? 2 : 0) && (!["v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673"].includes(VER) || where.filter(x => x === "projectWithCrash").length === 1), JSON.stringify({ n: calls.length, nW, nB, nC, nSeq, nProj, ladder: ladder.length, nLb, where }));
+      && calls.length === (["v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673", "v674"].includes(VER) ? 9 : 8) - (GONE ? 2 : 0) && (!["v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673", "v674"].includes(VER) || where.filter(x => x === "projectWithCrash").length === 1), JSON.stringify({ n: calls.length, nW, nB, nC, nSeq, nProj, ladder: ladder.length, nLb, where }));
     // Engine A reads P only: no call to the helper or its series inside it, and its step reads `P.laterB`
     const RR = topFn("runRothStrategies");
     const aStep = RR ? all(RR, n => n.type === "IfStatement" && /P\.laterB\s*&&\s*P\.laterB\[yr\]/.test(SRCOF(n.test))) : [];
@@ -291,7 +292,7 @@ const prep = (G, f) => { const P = f(clone(P0)); const tl = load(G, P); const R 
   }
 
   // (2) the twin pairs: B's retirement year y+1 against y — only year y's contribution differs
-  let nTw = 0, nTwCase = 0; const bad = { pre: [], D: [], A: [], BC: [], rmd: [], agree: [], mc: [], shares: [] }; let rmdHits = 0, mcN = 0, agreeNZ = 0;
+  let nTw = 0, nTwCase = 0, nPaid = 0; const bad = { pre: [], D: [], A: [], BC: [], rmd: [], agree: [], mc: [], shares: [] }; let rmdHits = 0, mcN = 0, agreeNZ = 0;
   const twinYears = (P, R) => { const ks = Object.keys(orc(P, R)).map(Number); return [...new Set([ks[0], ks[1], ks[ks.length - 1]].filter(Number.isFinite))]; };
   const kd = []; // v6.43 leg: what the twin shows
   for (const [nm, f] of LATER) {
@@ -302,6 +303,7 @@ const prep = (G, f) => { const P = f(clone(P0)); const tl = load(G, P); const R 
     for (const y of (POST ? ys : [2031])) {
       const PX = { ...clone(P), retireYearB: y + 1 }, PY = { ...clone(P), retireYearB: y };
       const c = orc(P, R)[y] || { trad: 0, roth: 0 };
+      if (U674 && (load(g, PX, X), g.laterBOutAt(y).all > 0)) { nPaid++; continue; }   // the year's contribution comes out of a job row, so it moves the cash and the tax as well: t137 §F
       nTw++;
       for (const [roth, pre] of (POST ? COMBOS : [[0, "base"]])) {
         load(g, PX, X); const x = runAll(g, E, roth, pre, R); load(g, PY, X); const yy = runAll(g, E, roth, pre, R); nTwCase++;
@@ -348,7 +350,7 @@ const prep = (G, f) => { const P = f(clone(P0)); const tl = load(G, P); const R 
     }
   }
   if (POST) {
-    T(`B-2 the twin pairs (${nTw} pairs on ${LATER.length} later-B plans, × $0/$70K/$250K BASE and $70K BULL — ${nTwCase} cases): every engine's rows before the year that differs are identical, and the retirement-start balances too (B stops at A's year)`, nTw >= LATER.length * 2 && bad.pre.length === 0, bad.pre.join(" | "));
+    T(`B-2 the twin pairs (${nTw} pairs on ${LATER.length} later-B plans, × $0/$70K/$250K BASE and $70K BULL — ${nTwCase} cases): every engine's rows before the year that differs are identical, and the retirement-start balances too (B stops at A's year)${nPaid ? `; ${nPaid} pairs with a job row that pays for the contribution are t137's` : ""}`, nTw >= LATER.length * 2 && nPaid === (U674 ? 3 : 0) && bad.pre.length === 0, bad.pre.join(" | "));
     T("B-3 …in that year Engine D's Traditional, Roth and buckets rise by exactly that year's contribution (face value, end of year)", bad.D.length === 0, bad.D.join(" | "));
     T("B-4 …and Engine A's wealth, for a fixed amount and for filling the 22% bracket, rises by exactly the contribution, to the dollar", bad.A.length === 0, bad.A.join(" | "));
     T(`B-5 …Engines B and C do not move in that year, and the next year B's RMD rises by exactly the Traditional part ÷ the IRS divisor at B's age — zero before B's RMD age (${rmdHits} cases with B at RMD age)`,
@@ -506,10 +508,10 @@ console.log("  F — rendered, the Field Manual and METHODOLOGY");
 {
   const FM = String(g.DOCS_HTML()).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
   if (POST) {
-    T("F-1 Field Manual §13: the v6.44 note comes first, before v6.43's, and names the three readings, the example unchanged, the $178,000, the selector, the wages not modeled, and D-72 / D-73",
+    T("F-1 Field Manual §13: the v6.44 note comes first, before v6.43's, and names the three readings, the example unchanged, the $178,000, the selector, that the wages were not modeled then, and D-72 / D-73",
       FM.includes("A spouse who retires later, and a single plan’s spouse-B data (v6.44).") && FM.includes("Every projection now adds them at the end of each year they are made, at their face value.")
       && FM.includes("The example is unchanged") && FM.includes("about $178,000 higher in today’s dollars") && FM.includes("Moving the retirement selector a year earlier")
-      && FM.includes("The wages of a spouse who works on are not modeled") && FM.includes("now counts as yours") && FM.includes("is no longer added by the Monte Carlo")
+      && FM.includes(U674 ? "Through v6.73 the wages of a spouse who works on were left out unless you entered that work as a job row; see v6.74 above." : "The wages of a spouse who works on are not modeled") && FM.includes("now counts as yours") && FM.includes("is no longer added by the Monte Carlo")
       && FM.indexOf("spouse-B data (v6.44).") < FM.indexOf("start from (v6.43)."));
     T("F-2 Field Manual: the Withdrawal sentence and the v6.43 note say a later spouse's contributions join in the years they are made",
       FM.includes("a spouse who retires later is counted to the first retirement here, and that spouse's later contributions join at the end of each year they are made, as in every other projection")
@@ -554,7 +556,7 @@ console.log("  F — rendered, the Field Manual and METHODOLOGY");
     // 2029 adds 2029–2031's $24,000, each grown at the module's BASE_GROWTH (4.5%) from the end of its year to the end of 2040, ÷ 24.6
     const rmdCard = t => { const m = t.match(/FIRST-YEAR RMDs — NO CONVERSION[^$]*\$[\d,]+ at \d+ \(\d+\)[^$]*\$([\d,]+) at 75 \(2041\)/); return m ? Number(m[1].replace(/,/g, "")) : NaN; };
     // v6.66 (D-99): the card counts the plan's spending, which is not this check's subject, so there the plan spends nothing
-    const X8 = clone(DG.EXPENSES()), XR = ["v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673"].includes(VER) ? X8.map(q => ({ ...q, amount: 0 })) : X8;
+    const X8 = clone(DG.EXPENSES()), XR = ["v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673", "v674"].includes(VER) ? X8.map(q => ({ ...q, amount: 0 })) : X8;
     const t32 = await visit("roth", mk(2032), XR), t31 = await visit("roth", mk(2031), XR), t29 = await visit("roth", mk(2029), XR);
     const r32 = rmdCard(t32), r29 = rmdCard(t29);
     const want = 24000 * (Math.pow(1.045, 11) + Math.pow(1.045, 10) + Math.pow(1.045, 9)) / 24.6;

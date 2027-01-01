@@ -13,9 +13,9 @@ import { dirname, join } from "path";
 import { fileURLToPath } from "url";
 console.error = () => {}; console.warn = () => {};
 const HERE = dirname(fileURLToPath(import.meta.url)), VER = process.argv[2] || "v659", require = createRequire(import.meta.url);
-const KNOWN_VERSIONS = ["v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673"];
+const KNOWN_VERSIONS = ["v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673", "v674"];
 if (!KNOWN_VERSIONS.includes(VER)) { console.log(`\n  ✗ FATAL: version tag "${VER}" is not registered in this suite. Registered: ${KNOWN_VERSIONS.join(", ")}`); process.exit(1); }
-const POST = ["v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673"].includes(VER);   // an array, so the next registration widens it
+const POST = ["v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673", "v674"].includes(VER);   // an array, so the next registration widens it
 const C_PRIOR = "v" + "658";           // §E's prior leg — spelled so the registrar cannot widen it
 const KD = id => `[KNOWN DEFECT 2026-12-24, ${id} — flips at v6.59]`;
 const ON = x => !process.env.T122_SECTIONS || process.env.T122_SECTIONS.split(",").includes(x);   // the negative controls' switch only
@@ -112,7 +112,7 @@ if (ON("C")) {
       T("C-10 new contributions with no holding to land in are invested at the mix in the Withdrawal plan too, not left in cash", r.b1 === 0 && near(b[1] / t, 0.4, 1e-9) && near(b[2] / t, 0.6, 1e-9), J(b)); }
     const old = withP(p => { delete p.positions; delete p.otherAccounts; delete p.total401k; p.household = 900000; p.bucketActuals = { 1: 0.1, 2: 0.3, 3: 0.6, 4: 0 }; }), O = load(g, old);
     T("C-6 an old plan with neither list keeps its own shares and the whole household as its retirement total", O.total401k === 900000 && J(shares(O)) === "[0.1,0.3,0.6,0]" && O._mixFrom === undefined, J([O.total401k, shares(O), O._mixFrom]));
-    const none = load(g, withP(p => { p.positions = []; p.otherAccounts = []; p.household = 0; p.total401k = 0; p.bucketActuals = clone(Z); })); const TO_COME = ["v668", "v669", "v670", "v671", "v672", "v673"].includes(VER);   // v6.68 (D-89 b): money still to come has a mix. The example contributes, so its emptied plan has one; t131 §E holds each kind of money
+    const none = load(g, withP(p => { p.positions = []; p.otherAccounts = []; p.household = 0; p.total401k = 0; p.bucketActuals = clone(Z); })); const TO_COME = ["v668", "v669", "v670", "v671", "v672", "v673", "v674"].includes(VER);   // v6.68 (D-89 b): money still to come has a mix. The example contributes, so its emptied plan has one; t131 §E holds each kind of money
     T(`C-7 a plan with no money ${TO_COME ? "yet, that contributes, has the assumed mix; one with none to come" : ""} has no mix`, TO_COME ? none._mixFrom === "assumed" && J(shares(none)) === "[0,0.4,0.6,0]" && (() => { const q = load(g, withP(p => { p.positions = []; p.otherAccounts = []; p.household = 0; p.total401k = 0; p.bucketActuals = clone(Z); p.contributions = {}; p.homeMoveCash = 0; })); return q._mixFrom === undefined && sum(shares(q)) === 0; })() : none._mixFrom === undefined && sum(shares(none)) === 0);
     load(g, NH("taxable")); const re = clone(g.PORTFOLIO()); re.positions = clone(P0.positions); const R = load(g, { ...clone(P0), _mixFrom: "assumed" }); T("C-8 a flag left in a backup does not outlive a holding", R._mixFrom === undefined && near(sum(shares(R)), 1));
     const again = load(g, clone(load(g, NH("trad")))); T("C-9 a second load is the same plan", again._mixFrom === "assumed" && J(shares(again)) === "[0,0.4,0.6,0]" && again.total401k === 0);

@@ -643,6 +643,10 @@ TALLY_TIMEOUT=2400 tally "t135-$CUR"   node t135_unspent_income.mjs "$CUR"   # e
 # the income a marketplace credit is figured on counts no sale larger than the after-tax account (D-108): both by hand; every account's books, year by year; nothing else moves.
 tally "t136-$PRIOR" node t136_rmd_pays_tax.mjs "$PRIOR"
 TALLY_TIMEOUT=2400 tally "t136-$CUR"   node t136_rmd_pays_tax.mjs "$CUR"   # every tab of a plan on both builds
+# t137 (v6.74) — the salary of a spouse B who works on after A retires counts in every projection, and B's contributions come out of B's pay (D-75). Hand cases, a salary against
+# the fixed job row it stands for in every engine, the rendered app, and the built page in Chromium. ⚠ The prior leg pins both faults; §G, W-1 and §P run on the current leg.
+tally "t137-$PRIOR" node t137_later_spouse_pay.mjs "$PRIOR"
+TALLY_TIMEOUT=2400 tally "t137-$CUR"   node t137_later_spouse_pay.mjs "$CUR"   # every tab of a plan on both builds
 echo "== TOOLING (not counted in APP TOTAL) =="
 tally "t21" node t21_tools.mjs
 tally "domdiff" node domdiff_withdrawal.mjs "$PRIOR" "$CUR"

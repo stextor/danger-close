@@ -43,13 +43,13 @@ console.error = () => {}; console.warn = () => {};
 const HERE = dirname(fileURLToPath(import.meta.url));
 const VER = process.argv[2] || "v632";
 const DUMP = process.argv.includes("--roth-dump");
-const KNOWN_VERSIONS = ["v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673"];
+const KNOWN_VERSIONS = ["v631", "v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673", "v674"];
 if (!KNOWN_VERSIONS.includes(VER)) {
   console.log(`\n  ✗ FATAL: version tag "${VER}" is not registered in this suite.`);
   console.log("    Registered: " + KNOWN_VERSIONS.join(", "));
   process.exit(1);
 }
-const POST = ["v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673"].includes(VER);   // an array, so the next registration widens it
+const POST = ["v632", "v633", "v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673", "v674"].includes(VER);   // an array, so the next registration widens it
 const KQ = "[KNOWN DEFECT 2026-10-25, D-61 — flips at v6.32]";
 const KF = "[KNOWN DEFECT 2026-10-25, F-26 — flips at v6.32]";
 dom.reconfigure({ url: "https://stextor.github.io/danger-close/" }); globalThis.location = window.location;   // the self-hosted branch
@@ -88,7 +88,7 @@ if (DUMP) {
 console.log(`t95 — QCDs AFTER A DEATH; FIVE TABS SAY WHAT THE MODEL DOES (${VER})\n`);
 const M = await import(pathToFileURL(join(HERE, `app_${VER}.mjs`)).href);
 const g = { ...M.__test, ...M.__g }, E = M.__engines;   // __g last: its getters (PORTFOLIO() …) win over __test's plain values
-if (["v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673"].includes(VER)) g.PORTFOLIO().homeMoveCash = 0;   // v6.60 (D-39): the example's $130,000 of home-move cash now reaches these tabs; this suite's subject is not that cash, so it runs without it and every v6.59 pin must hold as it stood. t123 holds the cash. An array, so the next registration widens it
+if (["v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673", "v674"].includes(VER)) g.PORTFOLIO().homeMoveCash = 0;   // v6.60 (D-39): the example's $130,000 of home-move cash now reaches these tabs; this suite's subject is not that cash, so it runs without it and every v6.59 pin must hold as it stood. t123 holds the cash. An array, so the next registration widens it
 const BASE = clone(g.PORTFOLIO()), EX = clone(g.EXPENSES());
 const load = P => { g.applyLoadedData({ portfolio: clone(P), expenses: clone(EX) }); return g.PLAN_TIMELINE(); };
 const mk = o => ({ ...clone(BASE), ...o });
@@ -305,7 +305,7 @@ console.log("  G — the copy");
     const MD = existsSync(MDP) ? readFileSync(MDP, "utf8") : "";
     T("G-11 METHODOLOGY has the section \"QCDs after a death (v6.32)\"", /^## QCDs after a death \(v6\.32\)$/m.test(MD));
     T("G-12 METHODOLOGY: the ladder's taper year is no longer \"the plan's own retirement year (`rothLadderStart`)\"", MD.length > 0 && !MD.includes("the plan's own retirement year (`rothLadderStart`)"));
-    T("G-13 Ask AI's context (AST): the conversion years run from the selected year", (["v670", "v671", "v672", "v673"].includes(VER) ? /Roth conversions \$\{startYear\}-\$\{_aiTL\.rothLadderEnd\}/ : /Roth conversions \$\{retireYear\}-\$\{_aiTL\.rothLadderEnd\}/).test(SRC) && !/Roth conversions \$\{_aiTL\.rothLadderStart\}/.test(SRC));
+    T("G-13 Ask AI's context (AST): the conversion years run from the selected year", (["v670", "v671", "v672", "v673", "v674"].includes(VER) ? /Roth conversions \$\{startYear\}-\$\{_aiTL\.rothLadderEnd\}/ : /Roth conversions \$\{retireYear\}-\$\{_aiTL\.rothLadderEnd\}/).test(SRC) && !/Roth conversions \$\{_aiTL\.rothLadderStart\}/.test(SRC));
   } else {
     T(`G-8 ${KQ}: the Taxes tab discloses the approximation (survivor years test the older age; the IRMAA tab allows both caps)`, anyStr("survivor years are approximated"));
     T(`G-13 ${KF}: Ask AI's context names the target year's window`, /Roth conversions \$\{_aiTL\.rothLadderStart\}/.test(SRC));
@@ -368,7 +368,7 @@ if (POST) {
       // v6.52 (D-81): the pension in today's dollars in the year the survivor is alone from — the plan's pension ÷ (1 + the plan's inflation)^(that
       // year − the as-of year), to the dollar, computed here from the plan; through v6.51 the sentence (which says "in today's dollars") gave it at face.
       const pen0 = (P.incomeSources.pension && P.incomeSources.pension.amount) || 0, _G = window.__g, _tl = _G.PLAN_TIMELINE();
-      const ss = Math.max(P.incomeSources.ssA.planned, P.incomeSources.ssB.planned), pen = ["v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673"].includes(VER) && pen0 > 0   // an array, so the next registration widens it
+      const ss = Math.max(P.incomeSources.ssA.planned, P.incomeSources.ssB.planned), pen = ["v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673", "v674"].includes(VER) && pen0 > 0   // an array, so the next registration widens it
         ? Math.round(pen0 / Math.pow(1 + _G.expectedInflation(), Math.max(e.from, _tl.asOfYear) - _tl.asOfYear)) : pen0;
       const str = Math.round(streamsAt(P, e.from, e.survivorIsA, !e.survivorIsA)), tot = ss + pen + str;
       const line = between(early, `${sv}'s income after ${dc}'s death`, "The rest of spending");
@@ -408,7 +408,7 @@ console.log("  C — the Roth ladder starts at the selected year");
   // v6.66 (D-99): the card is the Taxes tab's figure, after the plan's own spending: the same opening balances, rolled forward here with the Withdrawal
   // plan's draws from the selected year (ladder_v666.mjs). Spouse A's part of it, on the prior 31 December balance.
   const { isTabs, tabsYear } = await import("./ladder_v666.mjs");
-  const cardName = t => ["v667", "v668", "v669", "v670", "v671", "v672", "v673"].includes(VER) ? t.nameA || "Spouse A" : (t.nameA || "A").split(" ")[0];   // the RMD cards print the whole name from v6.67 (D-100), the first word before
+  const cardName = t => ["v667", "v668", "v669", "v670", "v671", "v672", "v673", "v674"].includes(VER) ? t.nameA || "Spouse A" : (t.nameA || "A").split(" ")[0];   // the RMD cards print the whole name from v6.67 (D-100), the first word before
   const noConvT = start => { const r = TC.retireStartBalances(start), c = TC.carryStartBalances(r, TC.planDollarFactor(start, tl.asOfYear)), age = TC.rmdStartAge(tl.dobA.year);
     let y = { a: c.tradInitA, b: c.tradInitB, nA: c.tradInitA * c.annShareA, nB: c.tradInitB * c.annShareB };
     for (const w of TC.computeWithdrawalPlan({ retireYear: start, rothAmount: 0, scenarioPreset: TC.DEFAULT_SCENARIO_PRESET || "bull", taxYield: 2 }).schedule) { if (w.yr === tl.dobA.year + age) break; y = tabsYear({ ...y, amount: 0, draw: w.ordDraw_y }); y.b += TC.laterBContribAt(w.yr, start).trad; }
@@ -508,7 +508,7 @@ async function domHarness() {
   };
   const grab = () => "blob:t95"; window.URL.createObjectURL = grab; window.URL.revokeObjectURL = () => {}; globalThis.URL.createObjectURL = grab; globalThis.URL.revokeObjectURL = () => {};
   require(`./dom_${VER}.cjs`);
-  if (["v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673"].includes(VER)) window.__g.PORTFOLIO().homeMoveCash = 0;
+  if (["v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673", "v674"].includes(VER)) window.__g.PORTFOLIO().homeMoveCash = 0;
   const React = require("react");
   const DG = window.__g, K = DG.STORAGE_KEYS();
   const body = () => window.document.body;
