@@ -1,5 +1,92 @@
 # Changelog
 
+## v6.75 — Social Security's limit on earnings (D-110), and a wrong start date in words (D-109)
+
+**A modelling change, for plans where someone claims Social Security before 67 and still works.** `docs/SCOPE_D110_EARNINGS_LIMIT.md`: FJ-1 to FJ-4, all (a), as Steve decided on 2027-01-01. Built on v6.74 (source `76c7ccbc…`).
+
+**What was wrong.** Before full retirement age, Social Security holds back $1 of benefit for every $2 a person earns over a yearly limit, $25,560 for 2027. At 67 it raises the check, for good, to make up for the months it held back. The app did neither.
+
+**One couple.** A has retired. B earns $60,000 until 2033, claims at 63 in March 2029, and is due $1,500 a month. B's checks are held back in 41 of the 48 months before 67, so from 67 the check is what a claim 7 months early would have brought: $1,922 a month.
+
+| B's Social Security, today's dollars | v6.74 | v6.75 |
+|---|---|---|
+| 2029 (from March) | $15,000 | $0 |
+| 2030 | $18,000 | $2,951 |
+| 2031 | $18,000 | $3,639 |
+| 2032 | $18,000 | $4,310 |
+| 2033 (67 in March) | $18,000 | $22,220 |
+| Every year after | $18,000 | $23,064 |
+
+**What changed.**
+- **Every projection holds back and raises:** Withdrawal, Taxes, IRMAA, the Roth comparison, both Monte Carlo runs, Backtest, What Breaks. Nothing new to type.
+- **Each person's own pay counts:** job rows, a salary on My Data, a self-employed person's profit. A joint job row is half each. Pensions, rent and investment income do not count.
+- **The year someone turns 67** has the higher limit, $67,920, and $1 for every $3, on what is earned before that month.
+- **A spouse paid on the worker's record** loses a share when the worker earns too much. A spouse's own job takes only from that spouse.
+- **A survivor** under 67 who works has it taken from the check the survivor keeps.
+- **A claim made before A retires** counts toward the raise, from the salaries on My Data.
+- **A benefit held back is not income** for tax or for the marketplace credit.
+- **The Social Security tab** counts it at each claim age: the sliders, the tables, both breakeven cards and the claiming grid.
+- **Grade, Ranking, Dashboard, Backtest, Survivor and Stress** count the raised check in the figures that say "once every check has started".
+- **The tabs say so.** My Data, Income, Social Security, Withdrawal, Roth, Taxes and Monte Carlo each have a line when it applies, and Ask AI is told.
+- **D-109:** the Income tab's list said spouse B's Social Security starts "At retirement" whatever date B claims. It now gives the month and the planned age.
+
+**What it does.** Spending $6,700 a month unless it says otherwise ($4,500 for the one person). Money left is at the end with nothing converted, in today's dollars; it and the amounts held back are in the app's default scenario. Success is the 30-year run in the base scenario, 4,000 paths.
+
+| Household | Held back | The raise at 67, a month | Money left, v6.74 → v6.75 | Success, v6.74 → v6.75 |
+|---|---|---|---|---|
+| B earns $40,000, claims at 63 | $22K | $156 | $1,727K → $1,738K | 89.3% → 89.0% |
+| B earns $60,000, claims at 63 | $58K | $422 | $1,788K → $1,833K | 90.3% → 90.3% |
+| The same, spending $9,000 a month | $58K | $422 | $1,019K → $998K | 78.5% → 77.6% |
+| B earns $90,000, claims at 62 | $81K | $578 | $1,844K → $1,917K | 91.5% → 91.6% |
+| A earns $120,000 until 2029, claimed at 62 in 2027 | $54K | $320 | $1,318K → $1,414K | 86.2% → 87.0% |
+| A earns $60,000, claims at 62; B is paid on A's record | $86K | $640 | $1,486K → $1,604K | 89.8% → 90.0% |
+| One person, part-time $36,000 for 5 years, claims at 62 | $26K | $200 | $1,655K → $1,689K | 98.2% → 98.3% |
+
+- **The two halves nearly cancel.** A plan that is short of money early reads a little worse, and most others the same or better.
+- **The marketplace credit was plainly wrong:**
+
+| 2027, a couple on a marketplace plan; A claims at 62 and earns $60,000 | v6.74 | v6.75 |
+|---|---|---|
+| Income counted for the credit | $92,100 | $74,880 |
+| The line | $86,560 | $86,560 |
+| Credit for the year | $0 | $18,747 |
+
+- **The claiming grid names another age.** For a B who earns $60,000 until 67 and lives to 90, it named 62 as B's best age. It now names 65.
+- **The best Roth amount can change.** For the $60,000 couple it was $130K a year and is $90K; the difference at the end is $3K.
+
+**Who does not move.** Anyone who earns under the limit, claims at 67 or later, or has stopped work before claiming, and the example. Every engine is v6.74's to the bit on 27 such plans, in two scenarios. For a couple whose B earns $25,000, and for the example, every tab reads word for word the same, D-109's words apart. One exception: where a stress test or a Monte Carlo path has one spouse die early, the other may be under 67, at work and living on the dead spouse's check, and then the limit applies to it whatever age they planned to claim.
+
+**The register was wrong.** D-110 said "optimistic". That looked at the early years alone. The raise at 67 is the other half.
+
+METHODOLOGY gains *Social Security's limit on earnings (v6.75)*, and two older statements are corrected. The four version sites read v6.75.
+
+**MC parity:** ten of ten identical.
+
+**Tests.**
+- **`t138_earnings_limit.mjs` (new, both legs;** the v6.74 leg pins both faults). **§A:** the couple above by hand, in every engine. **§B:** the rules one at a time, each against a separate month-by-month count in that year's own dollars. **§C:** the marketplace couple. **§D:** the limits held. **§F:** EXTINCTION — with every check before 67 held back, a claim at 63 comes to what a claim at 67 does, in every engine; every reader of a benefit is on a list. **§G:** nothing else moves. **§H:** the rendered app. **§W:** every tab of two plans, word for word against v6.74. **§I:** the Field Manual and METHODOLOGY. **§P:** the built page in Chromium at four widths.
+- **Re-gated:** eleven suites, none for a figure that was wrong. `t6`, `t86`, `t102`, `t109`, `t111`, `t113`, `t115` and `t119` read the source of functions that changed. `t137` A-7, H-2, H-13, H-14 and P-2 use a couple who work and claim early, so part of the benefit is now held back, and F-3 lists one more reader of the income rows. **Two began to fail because the year turned,** on v6.74 as well: `t92` had a hand figure that was right only for a plan saved in 2026, now worked out from the year it is saved in, and `t128` G-13 asked for more than two held years where a plan saved in 2027 has two.
+- **Registered.** `v675` by an AST registration, and by hand in the suites that pin a build pair. `runsuite.sh` lists `t138`; `qa-baseline/dom_entry_v675.jsx` is new; the test shim exposes the new helpers.
+
+**Counts**, from the full suite run from the packaged copies:
+- **15,007 app checks across 137 app suites, 0 failed, 0 DIED**: 8,110 current-leg, 6,412 prior-leg (v6.74), 236 and 239 in the two attribution runs, MC parity 10/10 identical.
+- Tooling: `t21` 64, `domdiff` 32, `sets` 12 + 12. GRAND **15,127**, 0 failed.
+- Against v6.74, the current leg (+56): `t138` +59 (new) and `t137` −3 (its comparisons with v6.73 run only beside that build). The prior leg (+53): `t138` +10 (new) and `t137` +43 (v6.74 is now the prior build, and answers all of it but the comparisons and the built page; v6.73 had 13 checks).
+- **Three checks failed in the full run, all on the v6.74 leg,** and none was a fault in the app. `t128` G-13 asked for more than two held years, and from January 1 there are two on both builds. `t137` P-1 and P-2 opened the built page in the run folder, which is v6.75's. Both suites were corrected, and `t138` the same way for the next release. The three were run again on both builds from freshly packaged copies, 0 failed; the counts above include that run. No other file changed.
+
+**Controls.** `qa/tools/controls_v675_earnings_limit.py`, run on a copy of the run folder: **45 of 45 as expected**, files restored. Three missed at first: two stopped the suite instead of failing a check, and one was listed against a card it cannot reach. The suite and the list were corrected, and those three, one new fault and the unmutated build were run again.
+
+**Disclosed.**
+- **Later years' limits** grow with the plan's inflation. The real ones follow wages, which usually rise faster, so the app holds back a little more than SSA would.
+- **SSA's monthly rule for the first year of retirement** is not modeled. Jobs in the app run for whole calendar years.
+- **Checks held back before the plan's own year** are not known to the app, so a plan reads slightly low for someone who claimed early years ago and still works.
+- **SSA can hold a whole check** for a partly held month and pay the difference the next January. The app keeps it in the year it belongs to.
+- **A bigger benefit from working longer** is not modeled. The benefit stays as entered.
+- **A Monte Carlo path** holds back the amount worked out at the plan's own inflation, as it pays the tax worked out at the plan's own.
+
+**Not tested:** Safari, Firefox and a real phone.
+
+**Provenance.** Source `eaf8a9e41c76def845c72e3bdf1f98ed` · built `index.html` `7fc432ef27bdecc5d181a96910deb9bb` (vite 5.4.21, `npm ci`) · `smoke_built` 22 of 22 on the packaged page.
+
 ## v6.74 — the pay of a spouse who retires later counts (D-75)
 
 **A modelling change, for couples where the second spouse works on after the first retires.** `docs/SCOPE_D75_LATER_SPOUSE_PAY.md`: FI-1 to FI-4, all (a), as Steve decided on 2026-12-31. Built on v6.73 (source `4d8f028e…`).

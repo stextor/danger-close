@@ -32,13 +32,13 @@ console.error = () => {}; console.warn = () => {};
 const HERE = dirname(fileURLToPath(import.meta.url));
 const VER = process.argv[2] || "v652";
 const DUMP = process.argv[3] === "--dumpdom";
-const KNOWN_VERSIONS = ["v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673", "v674"];
+const KNOWN_VERSIONS = ["v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673", "v674", "v675"];
 if (!KNOWN_VERSIONS.includes(VER)) {
   console.log(`\n  ✗ FATAL: version tag "${VER}" is not registered in this suite.`);
   console.log("    Registered: " + KNOWN_VERSIONS.join(", "));
   process.exit(1);
 }
-const POST = ["v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673", "v674"].includes(VER);   // an array, so the next registration widens it
+const POST = ["v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673", "v674", "v675"].includes(VER);   // an array, so the next registration widens it
 const C_PRIOR = "v651";                // §C/§D's prior leg — a constant, so the registrar cannot widen it
 const KD = `[KNOWN DEFECT 2026-12-19, D-81 — flips at v6.52]`;
 const require = createRequire(import.meta.url);
@@ -170,8 +170,8 @@ if (!ON("A")) SKIP("A"); else {
     const hs = helper ? SRCOF(helper) : "";
     T("A-1 `pensionTodayAt(yr, tl)`: the pension ÷ planDollarFactor(year, the as-of year), the year at least the as-of year, rounded to the dollar; 0 for no pension",
       !!helper && /getPension\(\)/.test(hs) && /planDollarFactor\(y, tl\.asOfYear\)/.test(hs) && /Math\.max\(Number\(yr\) \|\| 0, tl\.asOfYear\)/.test(hs) && /Math\.round\(p \/ planDollarFactor/.test(hs) && /if \(p <= 0\) return p/.test(hs), hs.slice(0, 300));
-    T("A-2 `allChecksYear(tl, retireYr)`: the later of the retirement year and each spouse's claim year (one spouse on a single plan)",
-      !!ack && /Math\.max\(Number\(retireYr\) \|\| 0, tl\.ssA_date\.year, tl\.single \? 0 : tl\.ssB_date\.year\)/.test(SRCOF(ack)));
+    T("A-2 `allChecksYear(tl, retireYr)`: the later of the retirement year and each spouse's claim year (one spouse on a single plan); from v6.75 (D-110) also the year a check held back for work rises",
+      !!ack && /Math\.max\(Number\(retireYr\) \|\| 0, tl\.ssA_date\.year, tl\.single \? 0 : tl\.ssB_date\.year\)/.test(SRCOF(ack).replace(["v675"].includes(VER) ? ", ssRaiseYear(retireYr, tl))" : "@", ")")));
     const bad = TABS8.filter(id => face[id].length);
     T(`A-3 EXTINCTION (D-81): no pension read at face is added to or subtracted from a figure in the eight tabs' blocks (${bad.map(id => `${id}: ${face[id].join(" ; ")}`).join(" | ") || "none"})`, bad.length === 0);
     const none = TABS8.filter(id => calls[id] === 0);

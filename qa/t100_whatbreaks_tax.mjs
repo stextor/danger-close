@@ -35,30 +35,30 @@ console.error = () => {}; console.warn = () => {};
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const VER = process.argv[2] || "v636";
-const KNOWN_VERSIONS = ["v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673", "v674"];
+const KNOWN_VERSIONS = ["v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673", "v674", "v675"];
 if (!KNOWN_VERSIONS.includes(VER)) {
   console.log(`\n  ✗ FATAL: version tag "${VER}" is not registered in this suite.`);
   console.log("    Registered: " + KNOWN_VERSIONS.join(", "));
   process.exit(1);
 }
 // v6.43 (D-64, D-70): the figures below move; MEASURED at the v6.43 build. An array, so the next registration widens it.
-const U643 = ["v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673", "v674"].includes(VER);
+const U643 = ["v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673", "v674", "v675"].includes(VER);
 // v6.65 (D-93): the schedule charges the marketplace credit a year loses, so What Breaks' average carries it: on the example $1,816.62 and $2,014.63 (2029, 2030)
 // over its 25 years, $153 a year. `t128` C holds the credit itself. An array, so the next registration widens it.
-const U665 = ["v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673", "v674"].includes(VER);
+const U665 = ["v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673", "v674", "v675"].includes(VER);
 const P43 = (v642, v643) => U643 ? v643 : v642;
 // v6.49 (the 2027 tax figures): every year from 2027 reads 2027's tables, so What Breaks' tax estimate and its answers move — MEASURED at the
 // v6.49 build (the helper's and the engines' own output, as at v6.43): the example $7,981 (Engine A $10,437), the single example $15,177,
 // New York ×3 $31,445; the shock answer $0.65M → $0.70M (spending, return and crash years unchanged). By tag (tables_v649.mjs).
 const { holds2027: _h27_100 } = await import("./tables_v649.mjs"); const H27 = _h27_100(VER);
 const P49 = (old, v649) => H27 ? v649 : old;
-const POST = ["v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673", "v674"].includes(VER);   // an array, so the next registration widens it
+const POST = ["v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673", "v674", "v675"].includes(VER);   // an array, so the next registration widens it
 const D_PRIOR = "v635";                // §D's prior module — a constant, so the registrar cannot widen it (t76 records why)
 const KD = "[KNOWN DEFECT 2026-10-28, D-66 — flips at v6.36]";
 const require = createRequire(import.meta.url);
 const M = await import(pathToFileURL(join(HERE, `app_${VER}.mjs`)).href);
 const g = M.__g, E = M.__engines;
-if (["v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673", "v674"].includes(VER)) g.PORTFOLIO().homeMoveCash = 0;   // v6.60 (D-39): the example's $130,000 of home-move cash now reaches these tabs; this suite's subject is not that cash, so it runs without it and every v6.59 pin must hold as it stood. t123 holds the cash. An array, so the next registration widens it
+if (["v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673", "v674", "v675"].includes(VER)) g.PORTFOLIO().homeMoveCash = 0;   // v6.60 (D-39): the example's $130,000 of home-move cash now reaches these tabs; this suite's subject is not that cash, so it runs without it and every v6.59 pin must hold as it stood. t123 holds the cash. An array, so the next registration widens it
 const SRC = readFileSync(join(HERE, "..", `${VER}.jsx`), "utf8");
 const { Parser } = require("acorn"); const jsx = require("acorn-jsx");
 const AST = Parser.extend(jsx()).parse(SRC, { ecmaVersion: 2022, sourceType: "module", locations: true, ranges: true });
@@ -104,10 +104,10 @@ if (POST) {
   const wbc = callsOf(AST, "whatBreaksAnnualTax");
   const ryDecl = WB ? all(WB, n => n.type === "VariableDeclarator" && n.id.type === "Identifier" && n.id.name === "_retireYr") : [];
   T("A-3 What Breaks calls it once, from its own render, with `_retireYr`, `_horizonYr` and exactly the Monte Carlo's four inputs, shorthand",
-    wbc.length === 1 && WB && inside(wbc[0], WB) && wbc[0].n.arguments[0].name === (["v670", "v671", "v672", "v673", "v674"].includes(VER) ? "retireYear" : "_retireYr")   /* v6.70 (D-105): the year they retired; `_retireYr` is where the tab starts */
+    wbc.length === 1 && WB && inside(wbc[0], WB) && wbc[0].n.arguments[0].name === (["v670", "v671", "v672", "v673", "v674", "v675"].includes(VER) ? "retireYear" : "_retireYr")   /* v6.70 (D-105): the year they retired; `_retireYr` is where the tab starts */
     && wbc[0].n.arguments[1].name === "_horizonYr"
     && canon(objKeys(wbc[0].n.arguments[2])) === canon(MC_KEYS) && shorthandOnly(wbc[0].n.arguments[2])
-    && ryDecl.length === 1 && ryDecl[0].n.init.type === "Identifier" && ryDecl[0].n.init.name === (["v670", "v671", "v672", "v673", "v674"].includes(VER) ? "startYear" : "retireYear"), String(wbc.length));
+    && ryDecl.length === 1 && ryDecl[0].n.init.type === "Identifier" && ryDecl[0].n.init.name === (["v670", "v671", "v672", "v673", "v674", "v675"].includes(VER) ? "startYear" : "retireYear"), String(wbc.length));
   const mcc = MAIN ? callsOf(MAIN, "mcIncomeTaxSchedule") : [];
   T(`A-4 the Monte Carlo's in-component schedule calls (${mcc.length}) pass that same key set — one schedule, one set of inputs (DB-2 (a))`,
     mcc.length === 3 && mcc.every(x => canon(objKeys(x.n.arguments[1])) === canon(MC_KEYS)), mcc.map(x => x.n.loc.start.line).join(","));
@@ -120,7 +120,7 @@ if (POST) {
   // A-8 (added at the build review): the Roth comparator's description no longer says it uses the Taxes tab's engine (D-68 found it does not)
   const JTXT = all(AST, n => n.type === "JSXText").map(x => x.n.value.replace(/\s+/g, " ")).join(" ");
   // v6.61 (D-68): each strategy pays for the spending itself, so the figures come close to those tabs' and the sentence says that
-  const S100 = ["v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673", "v674"].includes(VER) ? "Its projection is its own, built to compare strategies: each one pays for your spending from its own accounts" : "Its income projection is its own, built to compare strategies: it taxes your spending from Traditional without taking it out of the balance, so its lifetime tax and IRMAA run above the Taxes and IRMAA tabs' on most plans (from v6.36 What Breaks no longer uses it).";
+  const S100 = ["v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673", "v674", "v675"].includes(VER) ? "Its projection is its own, built to compare strategies: each one pays for your spending from its own accounts" : "Its income projection is its own, built to compare strategies: it taxes your spending from Traditional without taking it out of the balance, so its lifetime tax and IRMAA run above the Taxes and IRMAA tabs' on most plans (from v6.36 What Breaks no longer uses it).";
   T("A-8 the Roth comparator says its rules are the Taxes tab's but its projection is its own; \"same tax engine as the Taxes tab\" is gone",
     JTXT.includes("(the same tax rules as the Taxes tab: brackets,") && !JTXT.includes("same tax engine as the Taxes tab")
     && JTXT.includes(S100));
@@ -152,7 +152,7 @@ const engineA = (roth, pre) => { const tl = g.PLAN_TIMELINE(), P = g.PORTFOLIO()
     taxableInit: g.taxableInitAll(), workMagi: g.workMagi ? g.workMagi() : 0, taxYieldPct: 2.0, currentConv: roth,
     ordDrawByYr: g.withdrawalPlanSeries({ retireYear: R, rothAmount: roth, scenarioPreset: pre }).ordDrawByYr };
   return g.runRothStrategies(pT).find(r => r.key === "current"); };
-const U671 = ["v671", "v672", "v673", "v674"].includes(VER);   // v6.71 (D-106): a plan's own year counts for its months left, here the example's retirement typed as the as-of year; an array
+const U671 = ["v671", "v672", "v673", "v674", "v675"].includes(VER);   // v6.71 (D-106): a plan's own year counts for its months left, here the example's retirement typed as the as-of year; an array
 const cases = []; const bad = []; const badI = []; let reachTax = 0, reachIrm = 0, aDiffI = 0, aBelow = 0, spanBad = 0;
 for (const [lab, P, qcd] of HH) for (const pre of ["base", "bull"]) for (const roth of [0, 70000, 250000]) {
   const tl = load(P); preset(pre); const R = tl.targetRetireYear;
@@ -253,7 +253,7 @@ console.log("  C — What Breaks rendered, and the Field Manual");
       && FM.includes("that engine projects income its own way") && FM.includes("except for the tax estimate it takes from the Roth engine"));
   }
   require(`./dom_${VER}.cjs`);
-  if (["v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673", "v674"].includes(VER)) window.__g.PORTFOLIO().homeMoveCash = 0;
+  if (["v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673", "v674", "v675"].includes(VER)) window.__g.PORTFOLIO().homeMoveCash = 0;
   const React = require("react");
   const body = () => window.document.body;
   let root, act, DangerClose, el;

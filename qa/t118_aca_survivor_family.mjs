@@ -24,13 +24,13 @@ import { fileURLToPath, pathToFileURL } from "url";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const VER = process.argv[2] || "v655";
-const KNOWN_VERSIONS = ["v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673", "v674"];
+const KNOWN_VERSIONS = ["v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673", "v674", "v675"];
 if (!KNOWN_VERSIONS.includes(VER)) {
   console.log(`\n  ✗ FATAL: version tag "${VER}" is not registered in this suite.`);
   console.log("    Registered: " + KNOWN_VERSIONS.join(", "));
   process.exit(1);
 }
-const POST = ["v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673", "v674"].includes(VER);   // an array, so the next registration widens it
+const POST = ["v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673", "v674", "v675"].includes(VER);   // an array, so the next registration widens it
 const C_PRIOR = "v654";                // §C's prior leg — a constant, so the registrar cannot widen it
 const KD = `[KNOWN DEFECT 2026-12-21, D-83 — flips at v6.55]`;
 const ON = x => !process.env.T118_SECTIONS || process.env.T118_SECTIONS.split(",").includes(x);   // the negative controls' switch only
@@ -69,7 +69,7 @@ if (!ON("A")) SKIP("A"); else {
   const viaHelper = calls.filter(c => { const a = c.arguments[SIZE_ARG[c.callee.name]]; return a && a.type === "CallExpression" && a.callee.name === "acaFamilyAt" && a.arguments.length === 1 && a.arguments[0].name === "yr"; });
   // v6.65 (D-93): the comparison reads the marketplace context every engine reads (`acaContext`), so the rule and the entered size live there, once, under the
   // names `familyAt` and `size0`; here `acaFamilyAt` is that rule by another name. An array, so the next registration widens it.
-  const U665 = ["v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673", "v674"].includes(VER), cx = U665 ? topDecl("acaContext") : null, ruleOf = cx ? all(cx, n => n.type === "VariableDeclarator" && n.id.name === "familyAt") : [];
+  const U665 = ["v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673", "v674", "v675"].includes(VER), cx = U665 ? topDecl("acaContext") : null, ruleOf = cx ? all(cx, n => n.type === "VariableDeclarator" && n.id.name === "familyAt") : [];
   const helper = rr ? all(rr, n => n.type === "VariableDeclarator" && n.id.name === "acaFamilyAt") : [];
   if (POST) {
     T(`A-1 the helper: \`acaFamilyAt = yr => (!P.single && yr > P.deathYr1) ? Math.max(1, acaSize - 1) : acaSize\` (DH-1, DH-2 (a))`,

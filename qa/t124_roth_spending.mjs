@@ -14,15 +14,15 @@ import { spawnSync } from "child_process";
 import { dirname, join } from "path";
 import { fileURLToPath } from "url";
 console.error = () => {}; console.warn = () => {};
-const HERE = dirname(fileURLToPath(import.meta.url)), VER = process.argv[2] || "v674", require = createRequire(import.meta.url);
-const KNOWN_VERSIONS = ["v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673", "v674"];
+const HERE = dirname(fileURLToPath(import.meta.url)), VER = process.argv[2] || "v675", require = createRequire(import.meta.url);
+const KNOWN_VERSIONS = ["v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673", "v674", "v675"];
 if (!KNOWN_VERSIONS.includes(VER)) { console.log(`\n  ✗ FATAL: version tag "${VER}" is not registered in this suite. Registered: ${KNOWN_VERSIONS.join(", ")}`); process.exit(1); }
-const POST = ["v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673", "v674"].includes(VER);   // an array, so the next registration widens it
+const POST = ["v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673", "v674", "v675"].includes(VER);   // an array, so the next registration widens it
 const C_PRIOR = "v" + "660";           // the prior leg — spelled so the registrar cannot widen it
 const KD = id => `[KNOWN DEFECT 2026-12-25, ${id} — flips at v6.61]`;
 const DUMP = process.argv[3] === "--dump" ? process.argv[4] : null;
 const ON = x => !DUMP && (!process.env.T124_SECTIONS || process.env.T124_SECTIONS.split(",").includes(x));   // the negative controls' switch only
-const PAYS_FIRST = ["v672", "v673", "v674"].includes(VER);   // v6.72 (D-91): income above spending pays the year's tax before the accounts do; an array, so the next registration widens it
+const PAYS_FIRST = ["v672", "v673", "v674", "v675"].includes(VER);   // v6.72 (D-91): income above spending pays the year's tax before the accounts do; an array, so the next registration widens it
 let pass = 0, fail = 0, finished = false;
 process.on("exit", c => { if (!finished) { console.log("\n  ✗ SUITE ABORTED before its last section"); if (!c) process.exitCode = 1; } });
 const T = (n, ok, d = "") => { if (ok) pass++; else { fail++; console.log(`  ✗ ${n}${d ? " — " + String(d).slice(0, 600) : ""}`); } };
@@ -121,7 +121,7 @@ if (ON("B") && POST) {
   T(`B-2 each year's money is the last year's less spending, tax, IRMAA and lost subsidy, grown at 4.5%, from the first year through every year out of money, where what is unpaid makes up the difference (${nB} years; ${seenAca} with a subsidy change; ${seenOut} out of money)`, badB.length === 0 && nB > 1500 && seenAca > 20 && seenOut > 50, badB.slice(0, 5).join(" | "));
   T(`B-3 STAY UNDER IRMAA stays under its target with spending in (${nI} conversion years)`, badI.length === 0 && nI > 300, badI.slice(0, 5).join(" | "));
   load(P0); const r = g.runRothStrategies(planP()), k = v => Math.round(v / 1000);
-  const EST = ["v673", "v674"].includes(VER) ? [1335, 1389, 1297, 1197, 1327, 1375, 1210] /* v6.73, D-107 */ : countsMonths(VER) ? [1333, 1389, 1297, 1197, 1327, 1375, 1210] /* v6.69, D-103 */ : [1343, 1400, 1307, 1202, 1337, 1385, 1215];
+  const EST = ["v673", "v674", "v675"].includes(VER) ? [1335, 1389, 1297, 1197, 1327, 1375, 1210] /* v6.73, D-107 */ : countsMonths(VER) ? [1333, 1389, 1297, 1197, 1327, 1375, 1210] /* v6.69, D-103 */ : [1343, 1400, 1307, 1202, 1337, 1385, 1215];
   T(`B-4 the example at $70,000, as measured: estates ${["none", "fill 12%", "fill 22%", "fill 24%", "under IRMAA", "your slider", "ACA cliff"].map((q, i) => `$${EST[i].toLocaleString("en-US")}K ${q}`).join(", ")}`, J(r.map(x => k(x.estateToday))) === J(EST), J(r.map(x => [x.key, k(x.estateToday)])));
   const _s = g.mcIncomeTaxSchedule(planP().retireYr, { rothAmount: 70000, qcdAnnual: 0, taxYield: 2, scenarioPreset: "bull" }), sumOf = o => Object.values(o || {}).reduce((a, b) => a + b, 0);   // v6.65: the schedule also carries the marketplace credit lost, which is neither
   const tab = sumOf(_s.byYr) - sumOf(_s.acaByYr), cur = r.find(x => x.key === "current");
@@ -151,7 +151,7 @@ if (ON("D") && POST) {
   // v6.65 (D-93): at this spending the example is over the marketplace line with nothing converted, so every cell is charged the credit at the limit: $1,999 more in
   // today's dollars than v6.64 charged, and five more run out in the last years. With no premium entered v6.64 and v6.65 agree (t128 B-1). An array, so the next registration widens it.
   // v6.69 (D-103): with 33 months of contributions, not 36, every cell runs out at half as high again; 1.49 times leaves some that last, which is what this checks (`UP`).
-  const [nOut, nLast] = countsMonths(VER) ? [11, 14] : ["v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673", "v674"].includes(VER) ? [23, 2] : [18, 7];
+  const [nOut, nLast] = countsMonths(VER) ? [11, 14] : ["v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673", "v674", "v675"].includes(VER) ? [23, 2] : [18, 7];
   T(`D-4 the example with monthly spending ${UP} times as high: ${nOut} of the 25 cells run out, in 2051 or 2053, and all rank below the ${nLast} that last`, outs.length === nOut && outs.every(q => q.outYr === 2051 || q.outYr === 2053) && firstOut === nLast && r.slice(nLast).every((q, i, a) => !i || q.unpaidToday >= a[i - 1].unpaidToday), J([outs.length, firstOut, [...new Set(outs.map(q => q.outYr))]]));
 }
 
@@ -166,7 +166,7 @@ if (ON("E")) {
     T("E-1 the three plans built for the engine pass the spending, and none passes a shared draw series", J(objs) === J([[true, false], [true, false], [true, false]]), J(objs));
     const at = f => all.filter(f).map(n => n.start), P = memo[0].start, main = all.find(n => n.type === "FunctionDeclaration" && n.id.name === "DangerCloseMain");
     const inMain = p => p > main.start && p < main.end, asg = nm => at(n => n.type === "AssignmentExpression" && n.left.name === nm).filter(inMain), app = at(n => n.type === "CallExpression" && n.callee.name === "applyScenarioProbs").filter(inMain);
-    T("E-2 [EXTINCTION] the scenario, the ACA law and the Social Security cut are all in force before the grid is computed, and each is in its dependencies; the slider is not", deps === (["v670", "v671", "v672", "v673", "v674"].includes(VER) ? "acaRegime,livedMagi,retireYear,rothGainPct,rothTaxFunding,scenarioPreset,ssCut,taxYield" : "acaRegime,retireYear,rothGainPct,rothTaxFunding,scenarioPreset,ssCut,taxYield")   /* v6.70 (D-105): livedMagi is 0 for a plan still to retire */
+    T("E-2 [EXTINCTION] the scenario, the ACA law and the Social Security cut are all in force before the grid is computed, and each is in its dependencies; the slider is not", deps === (["v670", "v671", "v672", "v673", "v674", "v675"].includes(VER) ? "acaRegime,livedMagi,retireYear,rothGainPct,rothTaxFunding,scenarioPreset,ssCut,taxYield" : "acaRegime,retireYear,rothGainPct,rothTaxFunding,scenarioPreset,ssCut,taxYield")   /* v6.70 (D-105): livedMagi is 0 for a plan still to retire */
       && asg("SS_HAIRCUT").length === 1 && asg("ACA_REGIME").length === 1 && asg("SS_HAIRCUT")[0] < P && asg("ACA_REGIME")[0] < P && Math.min(...app) < P, deps);
   } else T(`E-2 ${KD("D-90")}: the ACA law and the Social Security cut are not in the grid's dependencies`, !/acaRegime|ssCut/.test(deps) && J(objs) === J([[false, true], [false, true], [false, true]]), deps);
   if (POST && existsSync(join(HERE, `app_${C_PRIOR}.mjs`))) {

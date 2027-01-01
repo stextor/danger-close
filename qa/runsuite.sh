@@ -647,6 +647,10 @@ TALLY_TIMEOUT=2400 tally "t136-$CUR"   node t136_rmd_pays_tax.mjs "$CUR"   # eve
 # the fixed job row it stands for in every engine, the rendered app, and the built page in Chromium. ⚠ The prior leg pins both faults; §G, W-1 and §P run on the current leg.
 tally "t137-$PRIOR" node t137_later_spouse_pay.mjs "$PRIOR"
 TALLY_TIMEOUT=2400 tally "t137-$CUR"   node t137_later_spouse_pay.mjs "$CUR"   # every tab of a plan on both builds
+# t138 (v6.75) — Social Security's limit on earnings (D-110) and the Income tab's start date for spouse B (D-109). Hand cases month by month in each year's own dollars,
+#   a claim at 63 with every check held back against a claim at 67 in every engine, every tab of two plans word for word against the prior build, and the built page in Chromium
+tally "t138-$PRIOR" node t138_earnings_limit.mjs "$PRIOR"
+TALLY_TIMEOUT=2400 tally "t138-$CUR"   node t138_earnings_limit.mjs "$CUR"   # every tab of two plans on both builds
 echo "== TOOLING (not counted in APP TOTAL) =="
 tally "t21" node t21_tools.mjs
 tally "domdiff" node domdiff_withdrawal.mjs "$PRIOR" "$CUR"

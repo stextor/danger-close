@@ -31,14 +31,15 @@ console.error = () => {}; console.warn = () => {};
 const HERE = dirname(fileURLToPath(import.meta.url));
 const VER = process.argv[2] || "v656";
 const DUMP = process.argv[3] === "--dumpdom";
-const KNOWN_VERSIONS = ["v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673", "v674"];
+const KNOWN_VERSIONS = ["v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673", "v674", "v675"];
 if (!KNOWN_VERSIONS.includes(VER)) {
   console.log(`\n  ✗ FATAL: version tag "${VER}" is not registered in this suite.`);
   console.log("    Registered: " + KNOWN_VERSIONS.join(", "));
   process.exit(1);
 }
-const POST = ["v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673", "v674"].includes(VER);   // an array, so the next registration widens it
-const U674 = ["v674"].includes(VER);   // v6.74 (D-75): the pay of a spouse who retires later counts
+const POST = ["v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673", "v674", "v675"].includes(VER);   // an array, so the next registration widens it
+const U674 = ["v674", "v675"].includes(VER);   // v6.74 (D-75): the pay of a spouse who retires later counts
+const U675 = ["v675"].includes(VER);   // v6.75 (D-110): Social Security's limit on earnings; an array, so the next registration widens it
 const C_PRIOR = "v655";                // §B/§C's prior leg — a constant, so the registrar cannot widen it
 const KD = `[KNOWN DEFECT 2026-12-21, D-84 — flips at v6.56]`;
 const require = createRequire(import.meta.url);
@@ -143,15 +144,16 @@ if (!ON("A")) SKIP("A"); else {
   // every call of `_incAt` and the declarator it sits in
   const incCalls = B ? allA(B, n => n.type === "CallExpression" && n.callee.type === "Identifier" && n.callee.name === "_incAt") : [];
   const owners = incCalls.map(([, anc]) => { const d = [...anc].reverse().find(a => a.type === "VariableDeclarator"); return d ? d.id.name : "(none)"; });
+  const ownersOf = nm => B ? allA(B, n => n.type === "CallExpression" && n.callee.type === "Identifier" && n.callee.name === nm).map(([, anc]) => { const d = [...anc].reverse().find(a => a.type === "VariableDeclarator"); return d ? d.id.name : "(none)"; }) : [], baseOwners = ownersOf("_incBase").sort(), J119 = JSON.stringify;
   if (POST) {
     const ev = decl("_phEvents");
-    T(`A-1 DP-1 (a): the events are retirement, each claim, the last Medicare month${U674 ? " and the month a spouse B still working stops" : ""}, each at least retirement, distinct and in order`,
-      ev.length === 1 && SRCOF(ev[0].init).replace(/\s+/g, "") === "[...newSet([retireYM,ssAYM,ssBYM,medLastYM" + (U674 ? ",...(_bStopYM?[_bStopYM]:[])" : "") + "].filter(Number.isFinite).map(e=>Math.max(retireYM,e)))].sort((x,y)=>x-y)");
+    T(`A-1 DP-1 (a): the events are retirement, each claim, the last Medicare month${U674 ? " and the month a spouse B still working stops" : ""}${U675 ? ", and the months checks stop being held back for work and rise" : ""}, each at least retirement, distinct and in order`,
+      ev.length === 1 && SRCOF(ev[0].init).replace(/\s+/g, "") === "[...newSet([retireYM,ssAYM,ssBYM,medLastYM" + (U674 ? ",...(_bStopYM?[_bStopYM]:[])" : "") + (U675 ? ",..._limEvents" : "") + "].filter(Number.isFinite).map(e=>Math.max(retireYM,e)))].sort((x,y)=>x-y)");
     const loop = B ? all(B, n => n.type === "CallExpression" && n.callee.type === "MemberExpression" && n.callee.object.name === "_phEvents" && n.callee.property.name === "forEach") : [];
     const pushes = B ? all(B, n => n.type === "CallExpression" && n.callee.type === "MemberExpression" && n.callee.object.name === "phases" && n.callee.property.name === "push") : [];
     T(`A-2 the cards are pushed only inside the walk over the events (${pushes.length} push, ${loop.length} walk)`, loop.length === 1 && pushes.length === 1 && loop[0].range[0] < pushes[0].range[0] && pushes[0].range[1] < loop[0].range[1]);
     T(`A-3 EXTINCTION (D-84): \`_incAt\` — every check, started or not — is read only by the steady state and the after-payments figure (${owners.join(", ")})`,
-      owners.length >= 2 && owners.every(o => o === "_steadyInc" || o === "_ppInc"));
+      U675 ? J119(owners) === '["_steadyInc"]' && J119(baseOwners) === '["_incAt","_ppInc"]' : owners.length >= 2 && owners.every(o => o === "_steadyInc" || o === "_ppInc"));   // v6.75: `_incAt` is `_incBase` and the raise at 67; the after-payments figure takes the base and that month's own change
     const si = decl("_incStartedAt");
     T("A-4 a card's income counts each check from its own claim month and the spousal top-ups from theirs",
       si.length === 1 && SRCOF(si[0].init).replace(/\s+/g, "") === "(ym)=>(ssAYM<=ym?spouseASS:0)+(ssBYM<=ym?spouseBSS:0)+spousalTopUpsAt(ym)+_penAt(ym)+_stAt(ym)");

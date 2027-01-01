@@ -17,11 +17,12 @@ import { dirname, join } from "path";
 import { fileURLToPath } from "url";
 import { fedModel } from "./tables_v649.mjs";
 console.error = () => {}; console.warn = () => {};
-const HERE = dirname(fileURLToPath(import.meta.url)), VER = process.argv[2] || "v674", require = createRequire(import.meta.url);
-const KNOWN_VERSIONS = ["v673", "v674"];
+const HERE = dirname(fileURLToPath(import.meta.url)), VER = process.argv[2] || "v675", require = createRequire(import.meta.url);
+const KNOWN_VERSIONS = ["v673", "v674", "v675"];
 if (!KNOWN_VERSIONS.includes(VER)) { console.log(`\n  ✗ FATAL: version tag "${VER}" is not registered in this suite. Registered: ${KNOWN_VERSIONS.join(", ")}`); process.exit(1); }
-const POST = ["v674"].includes(VER);   // an array, so the next registration widens it
+const POST = ["v674", "v675"].includes(VER);   // an array, so the next registration widens it
 const C_PRIOR = "v" + "673";           // the prior build — spelled so the registrar cannot widen it
+const U675 = ["v675"].includes(VER);   // v6.75 (D-110): with this pay and a claim at 63, part of B's Social Security is held back to 67 and the check rises there (t138)
 const KD = "[KNOWN DEFECT 2026-12-31, D-75 — flips at v6.74]";
 const DUMP = process.argv[3] === "--dump" ? process.argv[4] : null;
 const ON = x => !DUMP && (!process.env.T137_SECTIONS || process.env.T137_SECTIONS.split(",").includes(x));
@@ -77,7 +78,8 @@ if (ON("A")) {
   load(SIXTY); const s = [2026, 2027, 2032, 2033].map(y => g.streamPartsAt(y)); load(ROWED); const t = g.streamPartsAt(2027);
   T(`A-6 Backtest and What Breaks: ${POST ? "$54,000 a year of fixed dollars to 2032; a job row that keeps up with inflation, less a fixed $6,000" : KD + " nothing for the salary, and the whole of a job row"}`, J(s.slice(1, 3)) === J(POST ? [{ cola: 0, flat: 54000 }, { cola: 0, flat: 54000 }] : [{ cola: 0, flat: 0 }, { cola: 0, flat: 0 }]) && s[0].flat === 0 && s[3].flat === 0 && J(t) === J({ cola: 60000, flat: POST ? -6000 : 0 }), J([s, t]));
   // the Monte Carlo: the salary less the contribution is $4,500 a month of fixed income, whatever it is called
-  const S = FLAT(SIXTY), RENT = PAIR(ROWS({ ...NONE, label: "Rent", owner: "B", monthly: 4500, startYear: 2027, endYear: 2032 })), m = [thirty(SIXTY, S), thirty(RENT, S), six(SIXTY, S), six(RENT, S)];
+  // (B claims at 67 here: before that, from v6.75, pay holds back Social Security and rent does not)
+  const AT67 = p => { p.incomeSources = { ...p.incomeSources, ssB: { ...p.incomeSources.ssB, planned: 1800, plannedAge: 67 } }; }, PAID = PAIR(PAY(60000), AT67), S = FLAT(PAID), RENT = PAIR(AT67, ROWS({ ...NONE, label: "Rent", owner: "B", monthly: 4500, startYear: 2027, endYear: 2032 })), m = [thirty(PAID, S), thirty(RENT, S), six(PAID, S), six(RENT, S)];
   T(`A-7 both Monte Carlos, on one tax bill: ${POST ? "every path ends as with $4,500 a month of fixed income of B's" : KD + " the pay is not there"}`, (m[0] === m[1]) === POST && (m[2] === m[3]) === POST, J(m.map(q => q.slice(0, 90))));
 }
 
@@ -172,6 +174,7 @@ if (ON("F") && POST) {
   for (const st of AST.body) { const d = st.declaration || st, k = (d.id && d.id.name) || (d.declarations && d.declarations[0].id.name) || d.type; (function w(x) { if (!x || typeof x !== "object") return; if (Array.isArray(x)) return x.forEach(w); if (x.type === "CallExpression" && NAMES.includes(x.callee.name)) { got[k] = got[k] || {}; got[k][x.callee.name] = (got[k][x.callee.name] || 0) + 1; } for (const q of Object.keys(x)) if (!["loc", "start", "end"].includes(q)) w(x[q]); })(d); }
   const WANT = { streamsAnnualAt: { streamsMonthlyAt: 1 }, streamPartsAt: { streamsMonthlyAt: 2, laterBOutAt: 1 }, laterBJobMonthlyAt: { streamsMonthlyAt: 2 }, laterBOutYears: { laterBOutAt: 1 }, streamsTodayAt: { streamsMonthlyAt: 1, laterBOutAt: 1 }, workEarners: { streamsAnnualAt: 3 }, runMonteCarlo: { streamsMonthlyAt: 2, mcLaterBOut: 2 }, runExtendedMC: { streamsMonthlyAt: 2, mcLaterBOut: 2 },
     runRothStrategies: { laterBOutAt: 1, streamsAnnualAt: 2, streamsMonthlyAt: 1 }, computeIrmaaPlan: { streamsAnnualAt: 1, laterBOutAt: 1 }, computeWithdrawalPlan: { laterBOutAt: 1, streamsMonthlyAt: 3 }, computeTaxPlan: { streamsAnnualAt: 2, laterBOutAt: 1 }, DangerCloseMain: { streamsTodayAt: 3, laterBOutAt: 3, streamPartsAt: 3 } };
+  if (U675) WANT.ssEarnedIn = { streamsMonthlyAt: 1 };   // v6.75: what A earns before A retires, for Social Security's limit; B's contributions do not lower it
   const sort = o => J(Object.keys(o).sort().map(k => [k, Object.entries(o[k]).sort()]));
   T(`F-3 [EXTINCTION] every reader of the income rows is one of these ${Object.keys(WANT).length}, and each takes B's contributions out`, sort(got) === sort(WANT), J(got));
 }
@@ -225,7 +228,8 @@ if (["H", "N", "K", "W"].some(ON) || DUMP) {
     const a = await mine(PAY(60000), SS63), match = say("[data-dc-later-pay-match]");
     T(`H-1 My Data says ${POST ? "the years and the amount the salary counts, that contributions come out, and to leave an employer match out" : KD + " nothing about it"}`, POST ? a.counted === "ⓘ Bo works 6 years longer than Ann, so Bo's salary counts as income in every projection: $60,000 a year in 2027–2032, with no raises, less Bo's contributions below. If it will rise, or change, enter it as a job row above instead." && /An employer match does not: if this includes one, the plan reads slightly low\./.test(match[0]) : !Object.keys(a).length && !match.length, J([a, match]));
     if (POST) {
-      T("H-2 …and, claiming at 63 on $60,000 of pay, that Social Security would hold some back and the projections do not", /^⚠ Bo plans to claim Social Security at 63, in 2029, while still earning \$60,000 a year\. Until full retirement age, 67, Social Security holds back \$1 for every \$2 earned over \$25,560 \(2027\)\. The projections do not hold it back/.test(a.ssa || "") && J(g.SS_EARNINGS_LIMIT()) === J({ year: 2027, amount: 25560 }), J(a.ssa));
+      if (U675) T("H-2 …and no longer that the projections leave Social Security's limit on earnings out: they apply it from v6.75, and the line that says so is t138's", !a.ssa && QA("[data-dc-ss-limit-mydata]").length === 1, J(a));
+      else T("H-2 …and, claiming at 63 on $60,000 of pay, that Social Security would hold some back and the projections do not", /^⚠ Bo plans to claim Social Security at 63, in 2029, while still earning \$60,000 a year\. Until full retirement age, 67, Social Security holds back \$1 for every \$2 earned over \$25,560 \(2027\)\. The projections do not hold it back/.test(a.ssa || "") && J(g.SS_EARNINGS_LIMIT()) === J({ year: 2027, amount: 25560 }), J(a.ssa));
       const held = Math.max(...(SRC.match(/const WAGE_BASE_TABLES = \{([^}]*)\}/)[1].match(/\b20\d\d(?=:)/g) || []).map(Number));
       T("H-2b [EXTINCTION] the earnings limit is for the newest year the Social Security wage base is held for, so one cannot be refreshed without the other", held === g.SS_EARNINGS_LIMIT().year, J([held, g.SS_EARNINGS_LIMIT()]));
       const boxes = QA("input").filter(x => x.placeholder === "e.g. 24,000"); await type(boxes[0], "20000"); const typed = say("[data-dc-later-pay-mydata]");
@@ -253,8 +257,8 @@ if (["H", "N", "K", "W"].some(ON) || DUMP) {
   }
   if (ON("K") && POST) {   // the Income tab, and each tab's words
       let t; await open(PAIR(PAY(60000), NEWP, SS63), LIVE(6700)); t = await settle("income"); const cards = [...t.matchAll(/PHASE — ([A-Z ,—]+?)([A-Z][a-z]{2} \d{4})( – [A-Z][a-z]{2} \d{4}| onward)/g)].map(m => [m[1].trim(), m[2] + m[3]]);
-      T("H-13 Income: each card to December 2032 says Bo is still working, and a card starts in January 2033", cards.length === 5 && cards.slice(0, 4).every(c => / — BO STILL WORKING$/.test(c[0])) && cards[3][1].endsWith("Dec 2032") && J(cards[4]) === J(["ALL INCOME ACTIVE", "Jan 2033 onward"]), J(cards));
-      T("H-14 …the first counts $4,900: $400 of pension and $4,500 of the pay; the last does not count it, nor does the steady state", /INCOME \$4,900/.test(t) && /and Bo has stopped work \(Jan 2033\+\)/.test(t) && /Bo's salary2027–2032/.test(t) && !/figures above count Bo's salary/.test(t) && !/other income streams still active then/.test(t), (t.match(/INCOME \$[\d,]+/g) || []).join(" "));
+      T("H-13 Income: each card to December 2032 says Bo is still working, and a card starts in January 2033", cards.length === (U675 ? 6 : 5) && cards.slice(0, 4).every(c => / — BO STILL WORKING$/.test(c[0])) && cards[3][1].endsWith("Dec 2032") && J(cards[4]) === J(["ALL INCOME ACTIVE", U675 ? "Jan 2033 – Jan 2033" : "Jan 2033 onward"]), J(cards));
+      T("H-14 …the first counts $4,900: $400 of pension and $4,500 of the pay; the last does not count it, nor does the steady state", /INCOME \$4,900/.test(t) && (U675 ? /income is flowing \(Feb 2033\+\)/ : /and Bo has stopped work \(Jan 2033\+\)/).test(t) && /Bo's salary2027–2032/.test(t) && !/figures above count Bo's salary/.test(t) && !/other income streams still active then/.test(t), (t.match(/INCOME \$[\d,]+/g) || []).join(" "));
       // Ann claims in June 2032 and Bo stops at the start of 2030, so the gap outlasts the pay: 36 months at $1,800 and 29 at $6,300
       await open(PAIR(PAY(60000), NEWP, SS67, WHEN(2027, 2030), p => { p.incomeSources = { ...p.incomeSources, ssA: { ...p.incomeSources.ssA, plannedAge: 70, planned: 4100 } }; }), LIVE(6700)); t = await settle("income");
       T("H-15 …a gap before Social Security that outlasts the pay is priced in two parts, $247,500", /\$247,500/.test(t) && /\$1,800\/mo × 36 months, then \$6,300\/mo × 29 months from Bo's retirement/.test(t), (t.match(/PORTFOLIO DRAW DURING GAP.{0,160}/i) || [""])[0]);
@@ -287,10 +291,14 @@ if (ON("I") && POST) {
 if (ON("P") && POST) {
   console.log("  P — the built page, in Chromium");
   const page = [join(HERE, "..", "index.html"), join(HERE, "index.html")].find(existsSync), py = join(HERE, "tools", "later_pay_page.py");
+  // the folder holds one page, the newest build's: an older leg leaves it alone, and the newest always runs, so a missing or wrong page still fails there (as t128 does it)
+  const MINE = VER === KNOWN_VERSIONS[KNOWN_VERSIONS.length - 1] || (page && readFileSync(page, "utf8").includes(`DANGER CLOSE v${VER[1]}.${VER.slice(2)} `));
+  if (!MINE) console.log("    (P: the page in this run folder is a later build's; skipped on this leg)"); else {
   const r = page && existsSync(py) ? spawnSync("python3", [py, page], { encoding: "utf8", timeout: 900000 }) : { stdout: "" }; let o = null; try { o = JSON.parse(r.stdout.trim().split("\n").pop()); } catch (e) {}
   const w = o && o.at ? Object.entries(o.at) : [];
   T("P-1 the page is this version's, with no error on any tab at 1280, 390, 360 and 320 pixels", !!o && new RegExp(`DANGER CLOSE v6\\.${VER.slice(2)}`).test(o.footer || "") && w.length === 4 && w.every(([, x]) => x.tabs > 22 && !x.errors.length), J(o).slice(0, 600));
-  T("P-2 no tab scrolls sideways, and each new line is inside the screen", w.length === 4 && w.every(([, x]) => !x.sideways.length && !x.outside.length && x.lines === 11), J(w.map(([k, x]) => [k, x.lines, x.sideways, x.outside])));
+  T("P-2 no tab scrolls sideways, and each new line is inside the screen", w.length === 4 && w.every(([, x]) => !x.sideways.length && !x.outside.length && x.lines === (U675 ? 10 : 11)), J(w.map(([k, x]) => [k, x.lines, x.sideways, x.outside])));
+  }
 }
 
 finished = true; console.log(`\nt137 SUITE (${VER}): ${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);

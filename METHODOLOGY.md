@@ -3856,8 +3856,8 @@ $800,000: 61% → 74%). With spouse A's benefit removed instead: spouse A receiv
 unchanged in every engine the suite compares bit for bit, and on the fifteen tabs whose text it compares, but for three lines of copy on
 the Social Security tab.
 
-**What is not modeled.** The retirement earnings test (benefits withheld while someone under 67 still works — for anyone's own benefit
-too). Full retirement ages below 67: the app fixes 67 for everyone, so for a spouse born 1955–1959 the reduction runs a few months long
+**What is not modeled.** *(At v6.47 this list began with the retirement earnings test. From v6.75 it is modeled, for the own benefit and the
+spouse's: "Social Security's limit on earnings (v6.75)", below.)* Full retirement ages below 67: the app fixes 67 for everyone, so for a spouse born 1955–1959 the reduction runs a few months long
 (conservative), and for a worker born then the age-67 figure it reads carries up to ten months of delayed credits, so half of it runs up to
 about 6.7% high (optimistic). The family maximum (about 150–180% of the worker's PIA; a worker and one spouse at 50% do not reach it).
 Divorced-spouse, child-in-care and disability benefits; restricted applications (born before 2 January 1954). SSA's rounding to the dime at
@@ -4992,8 +4992,70 @@ $80,400 − $4,800 − ($60,000 − $6,000) = $21,600. Payroll tax is 7.65% of a
 With the pay left out, *Fill 12%* was the best Roth strategy for all four. With it counted, that holds at $40,000 and $60,000. At $90,000 the best is $120K a year and the old pick costs $94K; at $140,000 it is $200K, the top of the range tested, and the old pick costs $284K.
 
 **What is not modeled.**
-- **Social Security's limit on earnings** (D-110). Before full retirement age, SSA holds back $1 of benefit for every $2 earned over a yearly limit, $25,560 for 2027. The app pays the benefit in full. Optimistic. My Data warns when it applies.
+- *(At v6.74 Social Security's limit on earnings stood here, as optimistic. That was half right: the raise at 67 is the other half. Modeled from v6.75, the next section.)*
 - **An employer match** in B's contribution box. It does not come out of pay, and the app takes it out. Pessimistic, by the match less the tax on it.
 - More Social Security from the extra years of work; saving pay that is left over; whether B's job offers cover that would bar A from a marketplace credit.
 
 **Couples who stop together, couples where B stops first, one person, a plan with no pay entered for B, and the example** are v6.73's to the bit. `t137` holds this section.
+
+## Social Security's limit on earnings (v6.75)
+
+*(D-110 — `docs/SCOPE_D110_EARNINGS_LIMIT.md`, decisions FJ-1 to FJ-4 all (a), 2027-01-01.)*
+
+**The rule.** Before full retirement age, Social Security holds back $1 of benefit for every $2 a person earns over a yearly limit: $24,480 for 2026, $25,560 for 2027. In the year the person reaches full retirement age the limit is $65,160, then $67,920; $1 is held back for every $3, and only what is earned before that month counts. From that month on there is no limit (SSA, *Exempt Amounts Under the Earnings Test*; 20 CFR 404.430). At full retirement age the check rises for good: each month with anything held back, in full or in part, no longer counts as a month claimed early (20 CFR 404.412; POMS RS 00615.482). The app uses 67 for everyone, which is right for anyone still under full retirement age from 2027. Someone born on the 1st reaches it the month before (20 CFR 404.102).
+
+**One couple by hand.** A has retired. B was born on March 2, 1966, earns a fixed $60,000 until 2033 and claims at 63, in March 2029: $1,500 a month, 75% of $2,000. The plan's inflation is 2.535%.
+
+| B's Social Security, today's dollars | v6.74 | v6.75 |
+|---|---|---|
+| 2029 (from March) | $15,000 | $0 |
+| 2030 | $18,000 | $2,951 |
+| 2031 | $18,000 | $3,639 |
+| 2032 | $18,000 | $4,310 |
+| 2033 (67 in March) | $18,000 | $22,220 |
+| Every year after | $18,000 | $23,064 |
+
+2030: the limit is $25,560 × 1.02535³ = $27,554. ($60,000 − $27,554) ÷ 2 = $16,223, or $15,049 in today's dollars. $18,000 − $15,049 = $2,951. Over 2029–2032 $58,101 is held back, in 41 months. B claimed 48 months early, so at 67 the check is worked out at 7: $2,000 × (1 − 7 × 5/900) = $1,922.
+
+**What counts as earnings.** Each person's own job pay: job rows, a salary on My Data while that person is still at work, and a self-employed person's whole profit. Contributions to a 401(k) count, as part of gross pay (SSA publication 05-10069). A joint job row is half each, as payroll tax splits it. Pensions, annuities, rent and investment income do not count.
+
+**What it is taken from.** The year's checks from January on, or from the claim, until the amount is covered (20 CFR 404.434). What is left at the end of a year is not carried into the next. A worker's pay holds back the worker's own benefit and a spouse's benefit paid on that record, in proportion. Someone paid on a spouse's record who works loses only their own (20 CFR 404.415). A survivor under 67 who works has the year's amount taken evenly from the check the survivor keeps, with no raise later: the app has no reduced survivor's benefit to raise.
+
+**Claims made before A retires (FJ-4 (a)).** The projections start when A retires, so they pay none of those checks. The months still count toward the raise, from the salaries on My Data. On a $120,000 salary, a claim at 62 two years before retiring raises a $2,240 check by $320 at 67.
+
+**Tax.** A benefit held back is not income. The tax code counts benefits received (26 U.S.C. §86(d)(1)), and IRS Publication 915 nets what Form SSA-1099 shows as repaid from what it shows as paid. I found no one sentence from the IRS that says so outright; the app rests on those two together. It matters most on a marketplace plan, where untaxed Social Security counts as income:
+
+| 2027, a couple on a marketplace plan; A claims at 62 and earns $60,000 | v6.74 | v6.75 |
+|---|---|---|
+| Income counted for the credit | $92,100 | $74,880 |
+| The line | $86,560 | $86,560 |
+| Credit for the year | $0 | $18,747 |
+
+**Where it is read.** One function, `ssLimitFor`, works it out month by month in today's dollars. Engines A, B, C and D, both Monte Carlo runs, Backtest and What Breaks each add what it gives. The IRMAA tab and Backtest pay a claim's whole first year, so they hold back the same share of it. A Monte Carlo path grows the amounts with its own inflation. What is held back is worked out at the plan's inflation, as the tax a path pays is. With the Social Security cut scenario on, the Roth comparison, the Monte Carlo and the claiming grid take the same dollars out of smaller checks, so more checks are held back; the other tabs keep scheduled benefits (`ssLimitCut`, `ssLimitFor`).
+
+**The Social Security tab (FJ-2 (a)).** The sliders, the benefit tables, the cumulative totals, spouse A's breakeven card, the survivor figures and the claiming grid work it out at the ages they show. Spouse B's breakeven card works from the plan's ages, as it always has. For a B who earns $60,000 until 67 and lives to 90, the grid named 62 as B's best age and now names 65.
+
+**"Once every check has started" (FJ-3 (a)).** Grade, Ranking, Dashboard, Backtest, Survivor, Stress and the Income tab's steady state count the raised check, and read the pension in the year of the raise where that is the last thing to start.
+
+**What it does.** Spending $6,700 a month unless it says otherwise ($4,500 for the one person). Money left is at the end with nothing converted, in today's dollars; it and the amounts held back are in the app's default scenario. Success is the 30-year run in the base scenario, 4,000 paths.
+
+| Household | Held back | The raise at 67, a month | Money left, v6.74 → v6.75 | Success, v6.74 → v6.75 |
+|---|---|---|---|---|
+| B earns $40,000, claims at 63 | $22K | $156 | $1,727K → $1,738K | 89.3% → 89.0% |
+| B earns $60,000, claims at 63 | $58K | $422 | $1,788K → $1,833K | 90.3% → 90.3% |
+| The same, spending $9,000 a month | $58K | $422 | $1,019K → $998K | 78.5% → 77.6% |
+| B earns $90,000, claims at 62 | $81K | $578 | $1,844K → $1,917K | 91.5% → 91.6% |
+| A earns $120,000 until 2029, claimed at 62 in 2027 | $54K | $320 | $1,318K → $1,414K | 86.2% → 87.0% |
+| A earns $60,000, claims at 62; B is paid on A's record | $86K | $640 | $1,486K → $1,604K | 89.8% → 90.0% |
+| One person, part-time $36,000 for 5 years, claims at 62 | $26K | $200 | $1,655K → $1,689K | 98.2% → 98.3% |
+
+The two halves nearly cancel over a whole plan. A plan that is short of money early reads a little worse.
+
+**What is approximate or not modeled.**
+- **Later years' limits** are 2027's grown at the plan's inflation. SSA raises them with wages, which usually grow faster. The app holds back a little more than SSA would.
+- **SSA's monthly rule for the first year of retirement.** Jobs in the app run for whole calendar years.
+- **Checks held back before the plan's own year.** A plan reads slightly low for someone who claimed early years ago and still works.
+- **A month held back in part.** SSA can hold the whole check and pay the difference the next January. The app keeps it in the year it belongs to.
+- **A bigger benefit from working longer.** The benefit stays as entered.
+
+**Who does not move.** Anyone who earns under the limit, claims at 67 or later, or has stopped work before claiming, and the example: v6.74's to the bit. One exception: where a stress test or a Monte Carlo path has one spouse die early, a survivor under 67 who still works has part of the kept check held back, whatever age they planned to claim. `t138` holds this section. Each fall `SS_EARNINGS_LIMITS` takes the new year's pair with the wage base.

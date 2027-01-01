@@ -42,13 +42,13 @@ console.error = () => {}; console.warn = () => {};
 const HERE = dirname(fileURLToPath(import.meta.url));
 const VER = process.argv[2] || "v650";
 const DUMP = process.argv[3] === "--dumpdom";
-const KNOWN_VERSIONS = ["v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673", "v674"];
+const KNOWN_VERSIONS = ["v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673", "v674", "v675"];
 if (!KNOWN_VERSIONS.includes(VER)) {
   console.log(`\n  ✗ FATAL: version tag "${VER}" is not registered in this suite.`);
   console.log("    Registered: " + KNOWN_VERSIONS.join(", "));
   process.exit(1);
 }
-const POST = ["v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673", "v674"].includes(VER);   // an array, so the next registration widens it
+const POST = ["v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673", "v674", "v675"].includes(VER);   // an array, so the next registration widens it
 const C_PRIOR = "v649";                // §D's prior leg — a constant, so the registrar cannot widen it
 const KD = "[KNOWN DEFECT 2026-12-18, D-78 — flips at v6.50]";
 const require = createRequire(import.meta.url);
@@ -187,8 +187,9 @@ if (!ON("A")) SKIP("A"); else {
     T("A-3 the timeline builds both claim dates with `ssClaimDate`", viaHelper("ssA_date") && viaHelper("ssB_date"));
     const calls = all(AST, n => n.type === "CallExpression" && n.callee.type === "Identifier" && n.callee.name === "ssClaimDate").map(r => topOf(r.anc));
     const per = h => calls.filter(w => w === h).length;
-    T(`A-4 \`ssClaimDate\` is called by the timeline (2), the Social Security tab (its claim dates at the sliders' ages, 2, and spouse B's breakeven, 1) and \`spousalTopUpAtAges\` (2) — nothing else builds a claim date (got ${calls.join(", ")})`,
-      calls.length === 7 && per("buildPlanTimeline") === 2 && per("DangerCloseMain") === 3 && per("spousalTopUpAtAges") === 2);
+    const C675 = ["v675"].includes(VER) ? 2 : 0;   // v6.75 (D-110): the claiming grid dates both claims at each cell's ages, for what would be held back for work
+    T(`A-4 \`ssClaimDate\` is called by the timeline (2), the Social Security tab (its claim dates at the sliders' ages, 2, and spouse B's breakeven, 1${C675 ? "; from v6.75 its claiming grid, 2" : ""}) and \`spousalTopUpAtAges\` (2) — nothing else builds a claim date (got ${calls.join(", ")})`,
+      calls.length === 7 + C675 && per("buildPlanTimeline") === 2 && per("DangerCloseMain") === 3 + C675 && per("spousalTopUpAtAges") === 2);
     T(`A-5 EXTINCTION: no claim date or claim month is built from a birth year plus a claim age outside \`ssClaimDate\` (got ${built.join(", ") || "none"})`,
       built.length > 0 && built.every(w => w === "ssClaimDate"));
     T(`A-6 EXTINCTION: no claim age is a claim date's year less the birth year (got ${yearDiff.length}: ${yearDiff.map(r => `L${r.n.loc.start.line}`).join(", ")})`, yearDiff.length === 0);

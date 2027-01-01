@@ -80,6 +80,7 @@ export const __g = {
   // v6.44 (D-71): a later-retiring spouse B's contributions in the years she makes them
   laterBContribAt: _g("laterBContribAt"),
   laterBOutAt: _g("laterBOutAt"), streamPartsAt: _g("streamPartsAt"), laterBPayRuns: _g("laterBPayRuns"), laterBPaySay: _g("laterBPaySay"), laterPayNotice: _g("laterPayNotice"), SS_EARNINGS_LIMIT: () => _g("SS_EARNINGS_LIMIT"),   // v6.74 (D-75) — GUARDED
+  ssLimitFor: _g("ssLimitFor"), ssLimitYears: _g("ssLimitYears"), ssLimitYear: _g("ssLimitYear"), ssLimitMonth: _g("ssLimitMonth"), ssLimitWholeYear: _g("ssLimitWholeYear"), ssLimitQuarters: _g("ssLimitQuarters"), ssEarnedIn: _g("ssEarnedIn"), ssLimitSay: _g("ssLimitSay"), ssRaiseOwn: _g("ssRaiseOwn"), ssRaiseSteady: _g("ssRaiseSteady"), ssRaiseYear: _g("ssRaiseYear"), ssEarningsLimitAt: _g("ssEarningsLimitAt"), SS_EARNINGS_LIMITS: () => _g("SS_EARNINGS_LIMITS"), ssLimitTyped: _g("ssLimitTyped"), ssLimitCut: _g("ssLimitCut"), setSSCut: o => { SS_HAIRCUT = { ...SS_HAIRCUT, ...o }; },   // v6.75 (D-110) — GUARDED
   laterBContribSeries: _g("laterBContribSeries"),
   laterBTotal: _g("laterBTotal"),
   // v6.46 (D-56) — the Social Security tab's one reading of a spouse's benefit at 67 (t110). GUARDED: it does not exist on the v6.45 leg.
