@@ -18,10 +18,10 @@ import { dirname, join } from "path";
 import { fileURLToPath } from "url";
 import { fedModel } from "./tables_v649.mjs";
 console.error = () => {}; console.warn = () => {};
-const HERE = dirname(fileURLToPath(import.meta.url)), VER = process.argv[2] || "v675", require = createRequire(import.meta.url);
-const KNOWN_VERSIONS = ["v671", "v672", "v673", "v674", "v675"];
+const HERE = dirname(fileURLToPath(import.meta.url)), VER = process.argv[2] || "v676", require = createRequire(import.meta.url);
+const KNOWN_VERSIONS = ["v671", "v672", "v673", "v674", "v675", "v676"];
 if (!KNOWN_VERSIONS.includes(VER)) { console.log(`\n  ✗ FATAL: version tag "${VER}" is not registered in this suite. Registered: ${KNOWN_VERSIONS.join(", ")}`); process.exit(1); }
-const POST = ["v672", "v673", "v674", "v675"].includes(VER);   // an array, so the next registration widens it
+const POST = ["v672", "v673", "v674", "v675", "v676"].includes(VER);   // an array, so the next registration widens it
 const C_PRIOR = "v" + "671";           // the prior build — spelled so the registrar cannot widen it
 const KD = "[KNOWN DEFECT 2026-12-30, D-91 — flips at v6.72]";
 const DUMP = process.argv[3] === "--dump" ? process.argv[4] : null;

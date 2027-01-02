@@ -31,15 +31,15 @@ console.error = () => {}; console.warn = () => {};
 const HERE = dirname(fileURLToPath(import.meta.url));
 const VER = process.argv[2] || "v656";
 const DUMP = process.argv[3] === "--dumpdom";
-const KNOWN_VERSIONS = ["v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673", "v674", "v675"];
+const KNOWN_VERSIONS = ["v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673", "v674", "v675", "v676"];
 if (!KNOWN_VERSIONS.includes(VER)) {
   console.log(`\n  ✗ FATAL: version tag "${VER}" is not registered in this suite.`);
   console.log("    Registered: " + KNOWN_VERSIONS.join(", "));
   process.exit(1);
 }
-const POST = ["v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673", "v674", "v675"].includes(VER);   // an array, so the next registration widens it
-const U674 = ["v674", "v675"].includes(VER);   // v6.74 (D-75): the pay of a spouse who retires later counts
-const U675 = ["v675"].includes(VER);   // v6.75 (D-110): Social Security's limit on earnings; an array, so the next registration widens it
+const POST = ["v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673", "v674", "v675", "v676"].includes(VER);   // an array, so the next registration widens it
+const U674 = ["v674", "v675", "v676"].includes(VER);   // v6.74 (D-75): the pay of a spouse who retires later counts
+const U675 = ["v675", "v676"].includes(VER);   // v6.75 (D-110): Social Security's limit on earnings; an array, so the next registration widens it
 const C_PRIOR = "v655";                // §B/§C's prior leg — a constant, so the registrar cannot widen it
 const KD = `[KNOWN DEFECT 2026-12-21, D-84 — flips at v6.56]`;
 const require = createRequire(import.meta.url);
@@ -148,7 +148,7 @@ if (!ON("A")) SKIP("A"); else {
   if (POST) {
     const ev = decl("_phEvents");
     T(`A-1 DP-1 (a): the events are retirement, each claim, the last Medicare month${U674 ? " and the month a spouse B still working stops" : ""}${U675 ? ", and the months checks stop being held back for work and rise" : ""}, each at least retirement, distinct and in order`,
-      ev.length === 1 && SRCOF(ev[0].init).replace(/\s+/g, "") === "[...newSet([retireYM,ssAYM,ssBYM,medLastYM" + (U674 ? ",...(_bStopYM?[_bStopYM]:[])" : "") + (U675 ? ",..._limEvents" : "") + "].filter(Number.isFinite).map(e=>Math.max(retireYM,e)))].sort((x,y)=>x-y)");
+      ev.length === 1 && SRCOF(ev[0].init).replace(/\s+/g, "") === "[...newSet([retireYM,ssAYM,ssBYM,medLastYM" + (U674 ? ",...(_bStopYM?[_bStopYM]:[])" : "") + (U675 ? ",..._limEvents" : "") + (["v676"].includes(VER) ? ",...(_cutYM&&Math.min(ssAYM,ssBYM)<=Math.max(_cutYM,retireYM)?[_cutYM]:[])" : "") + "].filter(Number.isFinite).map(e=>Math.max(retireYM,e)))].sort((x,y)=>x-y)");
     const loop = B ? all(B, n => n.type === "CallExpression" && n.callee.type === "MemberExpression" && n.callee.object.name === "_phEvents" && n.callee.property.name === "forEach") : [];
     const pushes = B ? all(B, n => n.type === "CallExpression" && n.callee.type === "MemberExpression" && n.callee.object.name === "phases" && n.callee.property.name === "push") : [];
     T(`A-2 the cards are pushed only inside the walk over the events (${pushes.length} push, ${loop.length} walk)`, loop.length === 1 && pushes.length === 1 && loop[0].range[0] < pushes[0].range[0] && pushes[0].range[1] < loop[0].range[1]);
@@ -162,7 +162,7 @@ if (!ON("A")) SKIP("A"); else {
       gm.length === 1 && /m >= medLastYM \? \(m >= ssBYM \? _gapMoNetMed : _gapMoPreBMed\) : \(m >= ssBYM \? _gapMoNet : _gapMoPreB\)/.test(SRCOF(gm[0].init))
       && gc.length === 1 && /s \+= _gapMo\(m\)/.test(SRCOF(gc[0].init)) && decl("_gapMoNetMed").length === 1 && /POST_MONTHLY_FULL/.test(SRCOF(decl("_gapMoNetMed")[0].init)));
     T("A-6 the steady-state sentence is dated at the last card's start, not at spouse A's claim",
-      B && (U674 ? /Once all Social Security and pension income is flowing\{_bStopYM && _phEvents\[_phEvents\.length - 1\] === _bStopYM \? ` and \$\{nB\} has stopped work` : ""\} \(\{fmtYM\(_phEvents\[_phEvents\.length - 1\]\)\}\+\)/ : /Once all Social Security and pension income is flowing \(\{fmtYM\(_phEvents\[_phEvents\.length - 1\]\)\}\+\)/).test(SRCOF(B)) && !/flowing \(\{fmtMonYr\(_tlInc\.ssA_date\)\}\+\)/.test(SRCOF(B)));
+      B && (["v676"].includes(VER) ? /\? " and your Social Security cut has started" : ""\} \(\{fmtYM\(_phEvents\[_phEvents\.length - 1\]\)\}\+\)/ : U674 ? /Once all Social Security and pension income is flowing\{_bStopYM && _phEvents\[_phEvents\.length - 1\] === _bStopYM \? ` and \$\{nB\} has stopped work` : ""\} \(\{fmtYM\(_phEvents\[_phEvents\.length - 1\]\)\}\+\)/ : /Once all Social Security and pension income is flowing \(\{fmtYM\(_phEvents\[_phEvents\.length - 1\]\)\}\+\)/).test(SRCOF(B)) && !/flowing \(\{fmtMonYr\(_tlInc\.ssA_date\)\}\+\)/.test(SRCOF(B)));
   } else {
     T(`A-1 ${KD}: "ALL INCOME ACTIVE" reads \`_incAt\` at the last Medicare month (${owners.join(", ")})`, owners.includes("(none)") && decl("_phEvents").length === 0);
     T(`A-2 ${KD}: the steady sentence is dated at spouse A's claim`, B && /flowing \(\{fmtMonYr\(_tlInc\.ssA_date\)\}\+\)/.test(SRCOF(B)));

@@ -38,13 +38,13 @@ console.error = () => {}; console.warn = () => {};
 const HERE = dirname(fileURLToPath(import.meta.url));
 const VER = process.argv[2] || "v647";
 const DUMP = process.argv[3] === "--dumpdom";
-const KNOWN_VERSIONS = ["v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673", "v674", "v675"];
+const KNOWN_VERSIONS = ["v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673", "v674", "v675", "v676"];
 if (!KNOWN_VERSIONS.includes(VER)) {
   console.log(`\n  ✗ FATAL: version tag "${VER}" is not registered in this suite.`);
   console.log("    Registered: " + KNOWN_VERSIONS.join(", "));
   process.exit(1);
 }
-const POST = ["v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673", "v674", "v675"].includes(VER);   // an array, so the next registration widens it
+const POST = ["v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673", "v674", "v675", "v676"].includes(VER);   // an array, so the next registration widens it
 const C_PRIOR = "v646";                // §D's prior leg — a constant, so the registrar cannot widen it
 const KD = "[KNOWN DEFECT 2026-11-05, D-77 — flips at v6.47]";
 const require = createRequire(import.meta.url);
@@ -203,8 +203,10 @@ if (!ON("A")) SKIP("A"); else {
   // v6.47 adds three readers, each a spousal one: the plan's helper (own, for the delayed-credit offset), the tab's note, and My Data's line
   const R647 = { ...R646, "DangerCloseMain › ss": 5, spousalTopUp: 2, MyDataEditor: 2 };
   // v6.66 (D-99): the Roth tab's table is the Taxes tab's, so its ladder reads neither benefit; the comparison's plan still reads both, twice.
-  if (["v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673", "v674", "v675"].includes(VER)) { R647["DangerCloseMain › roth"] = 4; }
-  if (["v675"].includes(VER)) R647.ssLimitFor = 2;   // v6.75 (D-110): what Social Security's limit on earnings holds back reads both benefits, and the spousal one (below)
+  if (["v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673", "v674", "v675", "v676"].includes(VER)) { R647["DangerCloseMain › roth"] = 4; }
+  if (["v675", "v676"].includes(VER)) R647.ssLimitFor = 2;   // v6.75 (D-110): what Social Security's limit on earnings holds back reads both benefits, and the spousal one (below)
+  // v6.76 (D-111): Grade, Ranking and the Dashboard read one helper, `ssSteady`, for the household's checks once everything has started; an array, so the next registration widens it
+  if (["v676"].includes(VER)) { R647.ssSteady = 2; for (const k of ["grade", "ranking", "dashboard"]) delete R647["DangerCloseMain › " + k]; }
   const got = tally(reads);
   T(`A-2 EXTINCTION: the census of getSSA()/getSSB() reads, by site, is ${POST ? "v6.47's" : "v6.46's"} — a new reader of a spouse's benefit is a new site to decide (${reads.length})`,
     eqMap(got, POST ? R647 : R646), JSON.stringify(got));
@@ -219,8 +221,9 @@ if (!ON("A")) SKIP("A"); else {
     "DangerCloseMain › dashboard": 2, "DangerCloseMain › survivor": 1, "DangerCloseMain › taxes": 2,
     spousalTopUp: 1, spousalTopUpAtAges: 1, spousalTopUpsAt: 1, spousalTopUpsSteady: 2, spousalTopUpFields: 2, MyDataEditor: 1,
   };
-  if (["v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673", "v674", "v675"].includes(VER)) A647["DangerCloseMain › roth"] = 2;   // v6.66 (D-99): the ladder's four are gone; the comparison's plan keeps its two
-  if (["v675"].includes(VER)) A647.ssLimitFor = 1;
+  if (["v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673", "v674", "v675", "v676"].includes(VER)) A647["DangerCloseMain › roth"] = 2;   // v6.66 (D-99): the ladder's four are gone; the comparison's plan keeps its two
+  if (["v675", "v676"].includes(VER)) A647.ssLimitFor = 1;
+  if (["v676"].includes(VER)) { A647.ssSteady = 1; A647["DangerCloseMain › backtest"] = 2; A647["DangerCloseMain › income"] = 4; for (const k of ["grade", "ranking", "dashboard"]) delete A647["DangerCloseMain › " + k]; }   // Income: what the cut is taken from counts them too
   if (POST) T(`A-3 EXTINCTION: the spousal additions, counted per money path and display — a path whose addition is removed, or a new one, turns this red`,
     eqMap(tally(adds), A647), JSON.stringify(tally(adds)));
   else T(`A-3 ${KD}: no path adds a spousal top-up`, adds.length === 0);
@@ -402,7 +405,7 @@ if (!ON("F")) SKIP("F/G"); else if (POST) {
   // v6.52 (D-81, docs/SCOPE_D81_PENSION_TODAYS_DOLLARS.md): the $400 pension in today's dollars in the year each figure describes, at the rendered
   // app's BULL-LEANING inflation (2.535%; as-of 2026), by hand: every check started (2031) $400 ÷ 1.02535⁵ = $353; the payments' end (2034)
   // $400 ÷ 1.02535⁸ = $327. Through v6.51 every figure here counted the $400 at face.
-  const D81 = ["v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673", "v674", "v675"].includes(VER);   // an array, so the next registration widens it
+  const D81 = ["v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673", "v674", "v675", "v676"].includes(VER);   // an array, so the next registration widens it
   const P31 = D81 ? 353 : 400, P34 = D81 ? 327 : 400, fm = n => n.toLocaleString("en-US");
   T("F-1 noSSB: B's card carries the line \"+ $1,386/mo spousal benefit on Spouse A's record from Jan 2031 (when Spouse A files) │ total $1,386/mo\"",
     /SPOUSE B SS @ AGE 63 \$ ?0 ?\/mo[^|]*?\+ \$ ?1,386 ?\/mo spousal benefit on Spouse A ?'s record from Jan 2031 \(when Spouse A files\) │ total \$ ?1,386 ?\/mo/.test(ss));
@@ -458,7 +461,7 @@ if (!ON("H")) SKIP("H"); else {
     T("H-1 the Field Manual's §13 carries the v6.47 note, ahead of v6.46's, with its figures ($1,386; $1,480,888 → $2,012,969; 77% → 85%; $900; 36% → 56%)",
       DOCS.includes(NOTE) && DOCS.indexOf(NOTE) < DOCS.indexOf("Social Security for a spouse with no benefit of their own (v6.46).")
       && ["$1,386 a month from January 2031", "$1,480,888 to $2,012,969", "from 77% to 85%", "$900 a month", "from 36% to 56%"].every(x => DOCS.includes(x)));
-    const ET = ["v675"].includes(VER);   // from v6.75 (D-110) the earnings test is modeled, and the entry says how
+    const ET = ["v675", "v676"].includes(VER);   // from v6.75 (D-110) the earnings test is modeled, and the entry says how
     T("H-2 the Social Security entry states the rule and what is not modeled (the earnings test among it, to v6.74); the claiming grid's limits no longer say it is not modeled",
       DOCS.includes("SSA’s spousal benefit (from v6.47).") && DOCS.includes("the retirement earnings test") === !ET && DOCS.includes("Working and claiming before 67 (from v6.75).") === ET && DOCS.includes("Not modeled: full retirement ages below 67, the family maximum,") === ET && DOCS.includes("(no discounting; SSA’s spousal benefit counted from the year of the later filing)"));
     const meth = existsSync(join(HERE, "..", "METHODOLOGY.md")) ? readFileSync(join(HERE, "..", "METHODOLOGY.md"), "utf8") : null;

@@ -25,15 +25,19 @@ The operational half — sections §A–§N — lives here as **`OPERATIONS.md`*
 
 | Field | Value |
 |---|---|
-| Version | **v6.75** |
-| Source file in knowledge | `DangerClose-v6_75.jsx` |
-| Source md5 | `eaf8a9e41c76def845c72e3bdf1f98ed` |
-| Built `index.html` md5 | `7fc432ef27bdecc5d181a96910deb9bb` |
+| Version | **v6.76** |
+| Source file in knowledge | `DangerClose-v6_76.jsx` |
+| Source md5 | `b142b87d491702a5fd50dc57437ef392` |
+| Built `index.html` md5 | `5cb153179439ee56a3c992bc6936e2f6` |
 | Shipped | 2027-01-01 |
 
-> ⚠ **v6.75 SHIPPED (2027-01-01) — Social Security's limit on earnings (D-110); a wrong start date in words (D-109).** Source `eaf8a9e4…` · built `7fc432ef…`.
+> ⚠ **v6.76 SHIPPED (2027-01-01) — the Social Security cut, on every tab (D-111).** Source `b142b87d…` · built `5cb15317…`.
+> A MODELLING change, for plans with the Social Security cut switched on (`docs/SCOPE_D111_SS_CUT_EVERYWHERE.md`, Steve, 2027-01-01; FULFILLED, §7 the build record). The Withdrawal, Taxes, IRMAA, Backtest, What Breaks, Survivor, Income, Grade and Ranking tabs now make the cut the Monte Carlo made, and the top line of every page says when it is on. Nothing moves with the switch off. **D-111** filed and closed, **D-112** filed. METHODOLOGY gains *The Social Security cut, in every projection (v6.76)*.
+> New suite `t139` (both legs), `ss_cut_page.py` and `controls_v676_ss_cut.py`; `v676` registered. `TESTING.md`'s v6.73 per-suite line moved to the archive. **Rotation:** `DangerClose-v6_75.jsx` leaves the pool; `DangerClose-v6_76.jsx` arrives; the pool stays 16.
+>
+> *(**v6.75 SHIPPED (2027-01-01) — Social Security's limit on earnings (D-110); a wrong start date in words (D-109).** Source `eaf8a9e4…` · built `7fc432ef…`.
 > A MODELLING change in every projection, for plans where someone claims Social Security before 67 and still works (`docs/SCOPE_D110_EARNINGS_LIMIT.md`, FJ-1 to FJ-4 all (a), Steve, 2027-01-01; FULFILLED, §8 the build record). Part of the benefit is held back before 67 and the check is raised at 67; each tab that pays it says so when it applies. ⚠ Such a saved plan moves, most of them up a little. The example, and anyone who earns under the limit or claims at 67 or later, does not move. **D-109** and **D-110** closed. METHODOLOGY gains *Social Security's limit on earnings (v6.75)*.
-> New suite `t138` (both legs), `earnings_limit_page.py` and `controls_v675_earnings_limit.py`; `v675` registered. `TESTING.md`'s v6.72 per-suite line moved to the archive. **Rotation:** `DangerClose-v6_74.jsx` leaves the pool; `DangerClose-v6_75.jsx` arrives; the pool stays 16.
+> New suite `t138` (both legs), `earnings_limit_page.py` and `controls_v675_earnings_limit.py`; `v675` registered. `TESTING.md`'s v6.72 per-suite line moved to the archive. **Rotation:** `DangerClose-v6_74.jsx` leaves the pool; `DangerClose-v6_75.jsx` arrives; the pool stays 16.)*
 >
 > *(**v6.74 SHIPPED (2026-12-31) — the pay of a spouse who retires later counts (D-75).** Source `76c7ccbc…` · built `e19f8d7e…`.
 > A MODELLING change in every projection, for couples where spouse B works on after spouse A retires (`docs/SCOPE_D75_LATER_SPOUSE_PAY.md`, FI-1 to FI-4 all (a), Steve, 2026-12-31; FULFILLED, §8 the build record). ⚠ A saved plan with a salary for a later-retiring B moves, most of them up; one with that pay in a job row beside B's contributions moves down a little; both are told once. The example, one person and couples who stop together do not move. **D-75** closed; **D-109** and **D-110** filed. METHODOLOGY gains *The pay of a spouse who retires later (v6.74)*.
@@ -248,12 +252,12 @@ or a reason here (OPERATIONS §I).
 
 | Pool file | md5 | Repo path |
 |---|---|---|
-| `CHANGELOG.md` | `ce028891f1e566e76db563699ae9bad6` | `CHANGELOG.md` |
-| `METHODOLOGY.md` | `39378585548bd9c40deff56a82210228` | `METHODOLOGY.md` |
-| `MissingFeatures.md` | `74667ed114257c3161cf73c92e6cdbf6` | `docs/MissingFeatures.md` |
+| `CHANGELOG.md` | `6edeb49e9d9665c5edd9dfcb930e75b2` | `CHANGELOG.md` |
+| `METHODOLOGY.md` | `bfff6ac374ef98c20e3ea62324050d85` | `METHODOLOGY.md` |
+| `MissingFeatures.md` | `ba68418445af7d2c8070ad7450c1b752` | `docs/MissingFeatures.md` |
 | `OPERATIONS.md` | `186094036704c98d5ba077a826a32466` | `docs/OPERATIONS.md` — **rolled 2026-10-31 at the v6.40 ship:** §G's *fifth place* paragraph says `t45`'s §S gates are version comparisons, not lists, and why. *(Previously `7675168d93…`.)* Before that, **rolled 2026-10-27 at the v6.34 ship:** §C4's *An unedited Save & Apply* trap keeps only the as-of move (D-58 closed) and names the save's other normalisations. *(Previously `a127f4a4ff…`.)* Before that, **rolled 2026-10-27 at the v6.33 ship:** §I's *Annual data refreshes* row names the year-keyed tables (a new year's entry, nothing bumped by hand) and §C's OBBBA bullet says `TAX_CONSTANTS_YEAR` is read from `FED_TABLES`. *(Previously `0468ef1e62…`.)* Before that, **rolled 2026-09-09** at the run-folder ops package: §B gained the `mk_runfolder.sh` pointer, and §D gained **D1** (the named existence-only assertion class) and **D2** (the `t29` F-6a/F-6b defect pin). *(Previously `f33c2e0cfd…`.)* |
 | `README.md` | `c07e9d61b141534801b32e6a23a4ba48` | `README.md` |
-| `TESTING.md` | `b0237b6833bf6b4633c845e32dea51e2` | `TESTING.md` |
+| `TESTING.md` | `0b7878a49579de47217633722c949d19` | `TESTING.md` |
 | `index.html` | `247816be583271d50cf13e0a02e18cdf` | `src/index.html` — the **Vite entry template**, **restored to the pool 2026-08-20** after being found absent (see the build-scaffold row below). ⚠ **Not the built app.** The published single-file `index.html` is repo-only output and never enters the pool; its md5 is in the Current build table and is different by construction |
 | `main.jsx` | `d9eca7b469a3fb7ec1c5325fd4bf8145` | `src/main.jsx` |
 | `package.json` | `9ee8d745bc9f32d6e8fa02e623603423` | `package.json` — The pinned toolchain, and a **build input** rather than a suite file — given a row 2026-08-23 for a measured reason: `npm i <pkg>` in a run folder rewrites it with resolved versions, so it drifts as a side effect of setting the folder up. That is why OPERATIONS §N3a installs jsdom with `--no-save`, and it is the drift `package_check`'s new G-1 caught on its first real use |
@@ -263,12 +267,14 @@ or a reason here (OPERATIONS §I).
 
 | Field | Value |
 |---|---|
-| Version | **v6.74** |
-| Source file in knowledge | — **not pooled**: repo history, commit `fd7a4c0`, found by this md5 |
-| Source md5 | `76c7ccbcaec885dfe0ab9980de94df51` |
-| Built `index.html` md5 | `e19f8d7e48d226db11a20363e9fe37f1` |
+| Version | **v6.75** |
+| Source file in knowledge | — **not pooled**: repo history, commit `078854a`, found by this md5 |
+| Source md5 | `eaf8a9e41c76def845c72e3bdf1f98ed` |
+| Built `index.html` md5 | `7fc432ef27bdecc5d181a96910deb9bb` |
 
-> **Rolled 2027-01-01 at the v6.75 ship.** The pair is now **v6.74 prior / v6.75 current**; both tables rolled in one edit (K-7, which counts 675 − 1 = 674). Commit `fd7a4c0` carries the v6.74 source, its built page and its tools' executable bits (`mk_runfolder.sh` resolved it by md5 at this build).
+> **Rolled 2027-01-01 at the v6.76 ship.** The pair is now **v6.75 prior / v6.76 current**; both tables rolled in one edit (K-7, which counts 676 − 1 = 675). Commit `078854a` carries the v6.75 source, its built page and its tools' executable bits (`mk_runfolder.sh` resolved it by md5 at this build).
+>
+> *(**Rolled 2027-01-01 at the v6.75 ship.** The pair is now **v6.74 prior / v6.75 current**; both tables rolled in one edit (K-7, which counts 675 − 1 = 674). Commit `fd7a4c0` carries the v6.74 source, its built page and its tools' executable bits (`mk_runfolder.sh` resolved it by md5 at this build).)*
 >
 > *(**Rolled 2026-12-31 at the v6.74 ship.** The pair is now **v6.73 prior / v6.74 current**; both tables rolled in one edit (K-7, which counts 674 − 1 = 673). Commit `8998979` carries the v6.73 source, its built page and its tool's executable bit (`mk_runfolder.sh` resolved it by md5 at this build).)*
 >
@@ -873,6 +879,21 @@ retired and superseded. They get no row because there is no file. Checked 2026-0
 committed tree, so the next sweep does not re-open them.
 
 ## Retirement list (delete-first; nothing replaces these)
+
+### At the v6.76 ship (2027-01-01) — DELETE THESE FIRST
+
+**Rotation:** delete `DangerClose-v6_75.jsx`; `DangerClose-v6_76.jsx` arrives. **Pool stays 16** documents. Count from the Projects listing (OPERATIONS §I, no-mount note).
+
+| Delete | Because |
+|---|---|
+| `DangerClose-v6_75.jsx` | **rotated out** — v6.75 is read from the repo's history (commit `078854a`) |
+| `CHANGELOG.md` | replaced — the v6.76 entry |
+| `METHODOLOGY.md` | replaced — *The Social Security cut, in every projection (v6.76)*, and four older statements corrected |
+| `PROJECT_KNOWLEDGE_INDEX.md` | replaced — this edit; both build tables rolled; the changed documents' rows rolled (CHANGELOG last) |
+| `MissingFeatures.md` | replaced — D-111 filed and closed; D-112 filed |
+| `TESTING.md` | replaced — the v6.76 per-suite line and Current-build line, v6.73's moved to the archive; the entries for `t139`, `ss_cut_page.py` and `dom_entry_v676.jsx` |
+
+**Arriving new:** `DangerClose-v6_76.jsx`. **Not changed, stays:** `README.md`, `OPERATIONS.md`, `ARCHITECTUREIssues.md`, `UsabilityFlaws.md`, `FlawsToFix-v5_73-Phase2.md`, the four scaffold files, `SCOPE_STANDING_AUDIT.md`. **Repo-only:** `src/DangerClose.jsx`, the built `index.html`, the suite (`qa/`), `docs/SCOPE_D111_SS_CUT_EVERYWHERE.md` (new, fulfilled) and the TESTING archive. (`docs/MissingFeatures.md` ships to both, under its pool name.)
 
 ### At the v6.75 ship (2027-01-01) — DELETE THESE FIRST
 

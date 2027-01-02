@@ -37,22 +37,22 @@ console.error = () => {}; console.warn = () => {};
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const VER = process.argv[2] || "v635";
-const KNOWN_VERSIONS = ["v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673", "v674", "v675"];
+const KNOWN_VERSIONS = ["v634", "v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673", "v674", "v675", "v676"];
 if (!KNOWN_VERSIONS.includes(VER)) {
   console.log(`\n  ✗ FATAL: version tag "${VER}" is not registered in this suite.`);
   console.log("    Registered: " + KNOWN_VERSIONS.join(", "));
   process.exit(1);
 }
-const POST = ["v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673", "v674", "v675"].includes(VER);   // an array, so the next registration widens it
+const POST = ["v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673", "v674", "v675", "v676"].includes(VER);   // an array, so the next registration widens it
 // v6.43 (D-64): the buckets open with the planned contributions at face, after the one-time charge and the carry; Backtest and What Breaks
 // start from today's holdings plus them. An array, so the next registration widens it.
-const U643 = ["v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673", "v674", "v675"].includes(VER);
+const U643 = ["v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673", "v674", "v675", "v676"].includes(VER);
 const D_PRIOR = "v634";                // the differential's prior leg — a constant, so the registrar cannot widen it (t76 records why)
 const KD = "[KNOWN DEFECT 2026-10-28, D-62 — flips at v6.35]", KW = "[KNOWN DEFECT 2026-10-28, D-65 — flips at v6.35]", KO = "[KNOWN DEFECT 2026-10-28, D-44 — flips at v6.35]";
 const require = createRequire(import.meta.url);
 const M = await import(pathToFileURL(join(HERE, `app_${VER}.mjs`)).href);
 const g = M.__g, E = M.__engines, TS = M.__test || {};
-if (["v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673", "v674", "v675"].includes(VER)) g.PORTFOLIO().homeMoveCash = 0;   // v6.60 (D-39): the example's $130,000 of home-move cash now reaches these tabs; this suite's subject is not that cash, so it runs without it and every v6.59 pin must hold as it stood. t123 holds the cash. An array, so the next registration widens it
+if (["v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673", "v674", "v675", "v676"].includes(VER)) g.PORTFOLIO().homeMoveCash = 0;   // v6.60 (D-39): the example's $130,000 of home-move cash now reaches these tabs; this suite's subject is not that cash, so it runs without it and every v6.59 pin must hold as it stood. t123 holds the cash. An array, so the next registration widens it
 const X = n => (g[n] !== undefined ? g[n] : TS[n]);   // the v6.35 helpers live in the shim's __test object
 const PRIOR_PATH = join(HERE, `app_${D_PRIOR}.mjs`);
 const PM = POST && existsSync(PRIOR_PATH) ? await import(pathToFileURL(PRIOR_PATH).href) : null;
@@ -374,7 +374,7 @@ if (POST) {
     const obj = a.type === "ObjectExpression" ? a : a.type === "Identifier" ? decls.filter(d => d.id.name === a.name && d.start < call.start).sort((x, y) => y.start - x.start)[0]?.init : null;
     return !!obj && obj.properties.some(p => p.type === "Property" && ((p.key.type === "Identifier" && p.key.name === "workMagi") || p.key.value === "workMagi")); };
   // v6.36 (D-66): What Breaks' builder left with its call (it reads the Monte Carlo's schedule), so three sites from v6.36. An array, so the registrar widens it.
-  const B6_N = ["v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673", "v674", "v675"].includes(VER) ? 3 : 4;
+  const B6_N = ["v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673", "v674", "v675", "v676"].includes(VER) ? 3 : 4;
   if (POST) T(`B-6: every object passed to runRothStrategies carries workMagi — ${calls.length} call sites (${B6_N} expected; one more builder without it fails here)`, calls.length === B6_N && calls.every(carries),
     calls.filter(c => !carries(c)).map(c => `L${c.loc.start.line}`).join(", "));
   else T(`B-6 ${KW}: no object passed to runRothStrategies carries workMagi (${calls.length} call sites)`, calls.length === 4 && !calls.some(carries));
@@ -392,7 +392,7 @@ window.storage = {
 const grab = b => { window.__lastBlob = b; return "blob:t98"; };
 window.URL.createObjectURL = grab; window.URL.revokeObjectURL = () => {}; globalThis.URL.createObjectURL = grab; globalThis.URL.revokeObjectURL = () => {};
 require(`./dom_${VER}.cjs`);
-if (["v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673", "v674", "v675"].includes(VER)) window.__g.PORTFOLIO().homeMoveCash = 0;
+if (["v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673", "v674", "v675", "v676"].includes(VER)) window.__g.PORTFOLIO().homeMoveCash = 0;
 const React = require("react");
 const DG = window.__g, K = DG.STORAGE_KEYS();
 const DX = n => (DG[n] !== undefined ? DG[n] : (window.__test || {})[n]);
@@ -455,7 +455,7 @@ if (POST) {
     T("B-8: blank — the IRMAA tab keeps the v6.31 sentence and points to the field", /so those two years carry no surcharge here, in the Monte Carlo or in What Breaks — if your working income was above a tier, the model reads low for them\. Enter that income on My Data \(Household MAGI in your last working years\) to charge them\./.test(ir0)
       && /Form SSA-44/.test(ir0) && !/· your entry/.test(ir0), ir0.slice(ir0.indexOf("If you've just retired"), ir0.indexOf("If you've just retired") + 300));
     T("B-8b: blank — the Monte Carlo tab says the first two years' premiums are not charged unless entered", mc0.includes("(the first two years' premiums, which working-year income sets, are not charged unless you enter it on My Data)"));
-    T("B-8c: blank — What Breaks says the same", wb0.includes("except the first two years' premiums, which working-year income sets, unless you enter it on My Data;"));
+    T("B-8c: blank — What Breaks says the same", wb0.includes(`except the first two years' premiums, which working-year income sets, unless you enter it on My Data${["v676"].includes(VER) ? ")" : ";"}`));   // v6.76 (D-111): the clause after it said What Breaks keeps full Social Security under a cut; it does not now. An array, so the next registration widens it
     T("B-9: the example (no salaries) shows no flag", !body().querySelector("[data-dc-irmaa-work-flag]") && !/salaries on My Data add up/.test(ir0));
     await seed({ ...clone(P0), workMagi: 300000 });
     await go("irmaa"); const ir1 = txt(), rows1 = body().querySelectorAll("[data-dc-irmaa-work-row]").length;
@@ -466,7 +466,7 @@ if (POST) {
     T("B-8d: set — the IRMAA tab says they are charged, marks two rows · your entry, and keeps SSA-44", rows1 === 2 && ir1.includes("which you entered on My Data; they are charged here (the two rows marked · your entry), in the Monte Carlo and in What Breaks.")
       && /Form SSA-44/.test(ir1) && !ir1.includes("so those two years carry no surcharge here"), String(rows1));
     T("B-8e: set — the Monte Carlo tab and What Breaks say the first two years are included", mc1.includes("(the first two years' premiums included, from the working-year MAGI you entered on My Data)")
-      && wb1.includes("the first two years' premiums from the working-year MAGI you entered on My Data;"));
+      && wb1.includes(`the first two years' premiums from the working-year MAGI you entered on My Data${["v676"].includes(VER) ? ")" : ";"}`));
     T(`B-8f: set — the Income tab's IRMAA line starts in the retirement year (${RY})`, new RegExp(`plus IRMAA from ${RY}:`).test(in1), (in1.match(/plus IRMAA from \d{4}/) || [])[0]);
     // the flag: salaries above the first joint threshold ($218,000) with the field blank
     await seed({ ...clone(P0), salaryA: 200000, salaryB: 40000 });
@@ -627,7 +627,7 @@ if (POST) {
       `${wr(wb0)} → ${wr(wb2)} (want ${(wr(wb0) * st0 / st2).toFixed(2)})`);
     T("C-6g: the Withdrawal tab's first card names the $300K before retirement beside its starting balance", (await go("withdrawal"), txt().includes("; the $300K of one-time expenses dated before 2029 comes out of its after-tax money first")));
     const DOCS = String(DG.DOCS_HTML());
-    T("C-6f: the Field Manual's Withdrawal Strategy entry says so, and EXTINCTION — the old \"is not in this schedule\" is gone everywhere", DOCS.includes(["v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673", "v674", "v675"].includes(VER) ? "this schedule, Backtest and What Breaks start from today's holdings plus the contributions you plan to make before retiring and, from v6.60, the cash from a home move, less those rows" : U643
+    T("C-6f: the Field Manual's Withdrawal Strategy entry says so, and EXTINCTION — the old \"is not in this schedule\" is gone everywhere", DOCS.includes(["v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673", "v674", "v675", "v676"].includes(VER) ? "this schedule, Backtest and What Breaks start from today's holdings plus the contributions you plan to make before retiring and, from v6.60, the cash from a home move, less those rows" : U643
       ? "A one-time row dated between today and the retirement year is paid from your savings before it: this schedule, Backtest and What Breaks start from today's holdings plus the contributions you plan to make before retiring, less those rows"
       : "A one-time row dated between today and the retirement year is paid from your savings before it: this schedule, Backtest and What Breaks start from today's holdings less those rows")
       && !DOCS.includes("A one-time row dated before the retirement year is not in this schedule.") && !/is not in this schedule\./.test(w0));

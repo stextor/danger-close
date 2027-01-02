@@ -651,6 +651,10 @@ TALLY_TIMEOUT=2400 tally "t137-$CUR"   node t137_later_spouse_pay.mjs "$CUR"   #
 #   a claim at 63 with every check held back against a claim at 67 in every engine, every tab of two plans word for word against the prior build, and the built page in Chromium
 tally "t138-$PRIOR" node t138_earnings_limit.mjs "$PRIOR"
 TALLY_TIMEOUT=2400 tally "t138-$CUR"   node t138_earnings_limit.mjs "$CUR"   # every tab of two plans on both builds
+# t139 (v6.76) — the Social Security cut on every tab (D-111). The twin: a cut to 75% from a plan's first year is the plan with benefits three quarters the size, in every engine and on
+# every tab. Chromium for §P; needs ../index.html.
+tally "t139-$PRIOR" node t139_ss_cut.mjs "$PRIOR"
+TALLY_TIMEOUT=2400 tally "t139-$CUR"   node t139_ss_cut.mjs "$CUR"   # every tab of two plans
 echo "== TOOLING (not counted in APP TOTAL) =="
 tally "t21" node t21_tools.mjs
 tally "domdiff" node domdiff_withdrawal.mjs "$PRIOR" "$CUR"

@@ -35,30 +35,30 @@ console.error = () => {}; console.warn = () => {};
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const VER = process.argv[2] || "v636";
-const KNOWN_VERSIONS = ["v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673", "v674", "v675"];
+const KNOWN_VERSIONS = ["v635", "v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673", "v674", "v675", "v676"];
 if (!KNOWN_VERSIONS.includes(VER)) {
   console.log(`\n  ✗ FATAL: version tag "${VER}" is not registered in this suite.`);
   console.log("    Registered: " + KNOWN_VERSIONS.join(", "));
   process.exit(1);
 }
 // v6.43 (D-64, D-70): the figures below move; MEASURED at the v6.43 build. An array, so the next registration widens it.
-const U643 = ["v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673", "v674", "v675"].includes(VER);
+const U643 = ["v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673", "v674", "v675", "v676"].includes(VER);
 // v6.65 (D-93): the schedule charges the marketplace credit a year loses, so What Breaks' average carries it: on the example $1,816.62 and $2,014.63 (2029, 2030)
 // over its 25 years, $153 a year. `t128` C holds the credit itself. An array, so the next registration widens it.
-const U665 = ["v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673", "v674", "v675"].includes(VER);
+const U665 = ["v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673", "v674", "v675", "v676"].includes(VER);
 const P43 = (v642, v643) => U643 ? v643 : v642;
 // v6.49 (the 2027 tax figures): every year from 2027 reads 2027's tables, so What Breaks' tax estimate and its answers move — MEASURED at the
 // v6.49 build (the helper's and the engines' own output, as at v6.43): the example $7,981 (Engine A $10,437), the single example $15,177,
 // New York ×3 $31,445; the shock answer $0.65M → $0.70M (spending, return and crash years unchanged). By tag (tables_v649.mjs).
 const { holds2027: _h27_100 } = await import("./tables_v649.mjs"); const H27 = _h27_100(VER);
 const P49 = (old, v649) => H27 ? v649 : old;
-const POST = ["v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673", "v674", "v675"].includes(VER);   // an array, so the next registration widens it
+const POST = ["v636", "v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673", "v674", "v675", "v676"].includes(VER);   // an array, so the next registration widens it
 const D_PRIOR = "v635";                // §D's prior module — a constant, so the registrar cannot widen it (t76 records why)
 const KD = "[KNOWN DEFECT 2026-10-28, D-66 — flips at v6.36]";
 const require = createRequire(import.meta.url);
 const M = await import(pathToFileURL(join(HERE, `app_${VER}.mjs`)).href);
 const g = M.__g, E = M.__engines;
-if (["v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673", "v674", "v675"].includes(VER)) g.PORTFOLIO().homeMoveCash = 0;   // v6.60 (D-39): the example's $130,000 of home-move cash now reaches these tabs; this suite's subject is not that cash, so it runs without it and every v6.59 pin must hold as it stood. t123 holds the cash. An array, so the next registration widens it
+if (["v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673", "v674", "v675", "v676"].includes(VER)) g.PORTFOLIO().homeMoveCash = 0;   // v6.60 (D-39): the example's $130,000 of home-move cash now reaches these tabs; this suite's subject is not that cash, so it runs without it and every v6.59 pin must hold as it stood. t123 holds the cash. An array, so the next registration widens it
 const SRC = readFileSync(join(HERE, "..", `${VER}.jsx`), "utf8");
 const { Parser } = require("acorn"); const jsx = require("acorn-jsx");
 const AST = Parser.extend(jsx()).parse(SRC, { ecmaVersion: 2022, sourceType: "module", locations: true, ranges: true });
@@ -104,10 +104,10 @@ if (POST) {
   const wbc = callsOf(AST, "whatBreaksAnnualTax");
   const ryDecl = WB ? all(WB, n => n.type === "VariableDeclarator" && n.id.type === "Identifier" && n.id.name === "_retireYr") : [];
   T("A-3 What Breaks calls it once, from its own render, with `_retireYr`, `_horizonYr` and exactly the Monte Carlo's four inputs, shorthand",
-    wbc.length === 1 && WB && inside(wbc[0], WB) && wbc[0].n.arguments[0].name === (["v670", "v671", "v672", "v673", "v674", "v675"].includes(VER) ? "retireYear" : "_retireYr")   /* v6.70 (D-105): the year they retired; `_retireYr` is where the tab starts */
+    wbc.length === 1 && WB && inside(wbc[0], WB) && wbc[0].n.arguments[0].name === (["v670", "v671", "v672", "v673", "v674", "v675", "v676"].includes(VER) ? "retireYear" : "_retireYr")   /* v6.70 (D-105): the year they retired; `_retireYr` is where the tab starts */
     && wbc[0].n.arguments[1].name === "_horizonYr"
     && canon(objKeys(wbc[0].n.arguments[2])) === canon(MC_KEYS) && shorthandOnly(wbc[0].n.arguments[2])
-    && ryDecl.length === 1 && ryDecl[0].n.init.type === "Identifier" && ryDecl[0].n.init.name === (["v670", "v671", "v672", "v673", "v674", "v675"].includes(VER) ? "startYear" : "retireYear"), String(wbc.length));
+    && ryDecl.length === 1 && ryDecl[0].n.init.type === "Identifier" && ryDecl[0].n.init.name === (["v670", "v671", "v672", "v673", "v674", "v675", "v676"].includes(VER) ? "startYear" : "retireYear"), String(wbc.length));
   const mcc = MAIN ? callsOf(MAIN, "mcIncomeTaxSchedule") : [];
   T(`A-4 the Monte Carlo's in-component schedule calls (${mcc.length}) pass that same key set — one schedule, one set of inputs (DB-2 (a))`,
     mcc.length === 3 && mcc.every(x => canon(objKeys(x.n.arguments[1])) === canon(MC_KEYS)), mcc.map(x => x.n.loc.start.line).join(","));
@@ -120,7 +120,7 @@ if (POST) {
   // A-8 (added at the build review): the Roth comparator's description no longer says it uses the Taxes tab's engine (D-68 found it does not)
   const JTXT = all(AST, n => n.type === "JSXText").map(x => x.n.value.replace(/\s+/g, " ")).join(" ");
   // v6.61 (D-68): each strategy pays for the spending itself, so the figures come close to those tabs' and the sentence says that
-  const S100 = ["v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673", "v674", "v675"].includes(VER) ? "Its projection is its own, built to compare strategies: each one pays for your spending from its own accounts" : "Its income projection is its own, built to compare strategies: it taxes your spending from Traditional without taking it out of the balance, so its lifetime tax and IRMAA run above the Taxes and IRMAA tabs' on most plans (from v6.36 What Breaks no longer uses it).";
+  const S100 = ["v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673", "v674", "v675", "v676"].includes(VER) ? "Its projection is its own, built to compare strategies: each one pays for your spending from its own accounts" : "Its income projection is its own, built to compare strategies: it taxes your spending from Traditional without taking it out of the balance, so its lifetime tax and IRMAA run above the Taxes and IRMAA tabs' on most plans (from v6.36 What Breaks no longer uses it).";
   T("A-8 the Roth comparator says its rules are the Taxes tab's but its projection is its own; \"same tax engine as the Taxes tab\" is gone",
     JTXT.includes("(the same tax rules as the Taxes tab: brackets,") && !JTXT.includes("same tax engine as the Taxes tab")
     && JTXT.includes(S100));
@@ -152,7 +152,7 @@ const engineA = (roth, pre) => { const tl = g.PLAN_TIMELINE(), P = g.PORTFOLIO()
     taxableInit: g.taxableInitAll(), workMagi: g.workMagi ? g.workMagi() : 0, taxYieldPct: 2.0, currentConv: roth,
     ordDrawByYr: g.withdrawalPlanSeries({ retireYear: R, rothAmount: roth, scenarioPreset: pre }).ordDrawByYr };
   return g.runRothStrategies(pT).find(r => r.key === "current"); };
-const U671 = ["v671", "v672", "v673", "v674", "v675"].includes(VER);   // v6.71 (D-106): a plan's own year counts for its months left, here the example's retirement typed as the as-of year; an array
+const U671 = ["v671", "v672", "v673", "v674", "v675", "v676"].includes(VER);   // v6.71 (D-106): a plan's own year counts for its months left, here the example's retirement typed as the as-of year; an array
 const cases = []; const bad = []; const badI = []; let reachTax = 0, reachIrm = 0, aDiffI = 0, aBelow = 0, spanBad = 0;
 for (const [lab, P, qcd] of HH) for (const pre of ["base", "bull"]) for (const roth of [0, 70000, 250000]) {
   const tl = load(P); preset(pre); const R = tl.targetRetireYear;
@@ -228,14 +228,16 @@ if (POST && existsSync(PRIOR_PATH)) {
 // ── §C · what is rendered ────────────────────────────────────────────────────────────────────────────────────────────────────────────
 console.log("  C — What Breaks rendered, and the Field Manual");
 {
+  const U676 = ["v676"].includes(VER);   // v6.76 (D-111): What Breaks, its tax estimate with it, makes the Social Security cut; an array, so the next registration widens it
   const FM = String(g.DOCS_HTML()).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
   if (POST) {
     T("C-1 Field Manual, What Breaks: an annual average of the tax the Monte Carlo pays; the Roth engine's sentence and its either-direction clause gone; D-65's phrase kept (t98 B-8g)",
       FM.includes((U665 ? "an annual average of the tax the Monte Carlo pays — the Taxes tab’s income tax, Roth-conversion taxes included, any marketplace credit lost (from v6.65), and the IRMAA tab’s surcharges, at" : "an annual average of the tax the Monte Carlo pays — the Taxes tab’s income tax, Roth-conversion taxes included, and the IRMAA tab’s surcharges, at") + " the current conversion, QCD and dividend settings")
       && !FM.includes("an annual average from the Roth tab’s strategy engine") && !FM.includes("that engine projects income its own way")
       && FM.includes("the first two years’ premiums, which working-year income sets, only if you enter that income on My Data (from v6.35)")
-      && FM.includes("Social Security at its scheduled amount even with the trust-fund cut on"));
-    T("C-2 Field Manual, the Social Security cut: What Breaks keeps scheduled benefits, its tax estimate included; the exception is gone; the FAQ agrees",
+      && FM.includes(U676 ? "; worked out on the smaller checks when your Social Security cut is on (from v6.76)." : "Social Security at its scheduled amount even with the trust-fund cut on"));
+    T(`C-2 Field Manual, the Social Security cut: What Breaks ${U676 ? "makes it with every other projection (v6.76)" : "keeps scheduled benefits, its tax estimate included"}; the exception is gone; the FAQ agrees`,
+      U676 ? FM.includes("turn it on and every projection pays the smaller checks from that year") && /Backtest, What Breaks and Survivor/.test(FM) && FM.includes("every tab that pays Social Security recomputes with the smaller checks, tax and surcharges included") && !/keep(s)? (full )?scheduled benefits/.test(FM) :
       FM.includes("and so does What Breaks, its tax estimate included (from v6.36).") && !FM.includes("except for the tax estimate it takes from the Roth engine")
       && FM.includes("the Backtest, What Breaks' projection and tax estimate, and the Taxes, IRMAA, Withdrawal and Survivor tabs keep full scheduled benefits"));
     T("C-3 Field Manual, what's new: the v6.36 note names the change, the example's figures and the direction", FM.includes("What Breaks pays the Monte Carlo’s tax (v6.36).")
@@ -253,7 +255,7 @@ console.log("  C — What Breaks rendered, and the Field Manual");
       && FM.includes("that engine projects income its own way") && FM.includes("except for the tax estimate it takes from the Roth engine"));
   }
   require(`./dom_${VER}.cjs`);
-  if (["v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673", "v674", "v675"].includes(VER)) window.__g.PORTFOLIO().homeMoveCash = 0;
+  if (["v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673", "v674", "v675", "v676"].includes(VER)) window.__g.PORTFOLIO().homeMoveCash = 0;
   const React = require("react");
   const body = () => window.document.body;
   let root, act, DangerClose, el;
@@ -288,7 +290,7 @@ console.log("  C — What Breaks rendered, and the Field Manual");
     T(`C-5 the estimate printed is the helper's at the page's settings ($70,000, QCD $0, 2%), in thousands, on all three ($${["example", "single", "NY3"].map(k => Math.round(R[k].h)).join(", $")})`,
       ["example", "single", "NY3"].every(k => R[k].est === String(Math.round(R[k].h / 1000))) && Math.round(R.example.h) === (countsMonths(VER) ? 8088 : U665 ? 8134 : P49(P43(8048, 8026), 7981)) && Math.round(R.single.h) === (countsMonths(VER) ? 15124 : P49(P43(14931, 15233), 15177)) && Math.round(R.NY3.h) === (countsMonths(VER) ? 31408 /* v6.69, D-103 */ : U665 ? 31547 /* v6.65: the credit lost, $155 a year */ : +VER.slice(1) >= 657 ? 31392 : P49(31526, 31445)));   // v6.43: $8,048 / $14,931 at v6.36; v6.57: the New York plan $31,445 → $31,392, New York's five lowest rates 0.1 point lower (MEASURED)–v6.42 (the single example also moves with D-70)
     T("C-6 the basis line names the Monte Carlo's tax — the Taxes tab's income tax and the IRMAA tab's surcharges — keeps D-65's clause (t98 B-8c), and drops the Roth engine",
-      wb.includes((U665 ? "K/yr, the average of what the Monte Carlo pays at your current settings: the Taxes tab's income tax, Roth-conversion taxes included, any marketplace credit lost (from v6.65), and the IRMAA tab's surcharges" : "K/yr, the average of what the Monte Carlo pays at your current settings: the Taxes tab's income tax, Roth-conversion taxes included, and the IRMAA tab's surcharges") + " — except the first two years' premiums, which working-year income sets, unless you enter it on My Data; Social Security at its scheduled amount, even with the trust-fund cut on)")
+      wb.includes((U665 ? "K/yr, the average of what the Monte Carlo pays at your current settings: the Taxes tab's income tax, Roth-conversion taxes included, any marketplace credit lost (from v6.65), and the IRMAA tab's surcharges" : "K/yr, the average of what the Monte Carlo pays at your current settings: the Taxes tab's income tax, Roth-conversion taxes included, and the IRMAA tab's surcharges") + " — except the first two years' premiums, which working-year income sets, unless you enter it on My Data" + (["v676"].includes(VER) ? "), claim-month-accurate Social Security (with your cut, when it is on, from v6.76)" : "; Social Security at its scheduled amount, even with the trust-fund cut on)"))
       && !wb.includes("Roth tab's strategy engine") && !wb.includes("its IRMAA differs"));
     T("C-7 the footer: its taxes are the Monte Carlo's, averaged over the plan's years", wb.includes(U665 ? "Its taxes are the Monte Carlo's — the Taxes tab's tax, the IRMAA tab's surcharges and any marketplace credit lost — averaged over the plan's years" : "Its taxes are the Monte Carlo's — the Taxes tab's tax and the IRMAA tab's surcharges — averaged over the plan's years")
       && wb.includes("(the Monte Carlo pays those taxes year by year)"));
@@ -316,7 +318,9 @@ console.log("  C — What Breaks rendered, and the Field Manual");
     const after = await rd();
     await click(tabBtn("ss")); await flush(200);
     await click([...body().querySelectorAll("button")].find(x => /NO CUT/.test(x.textContent || ""))); await flush(200);
-    if (POST) T(`C-10 with the trust-fund cut on (2033 → 78%), What Breaks' estimate does not move: $${before.est}K → $${after.est}K, headroom ${before.spend}× → ${after.spend}× (it keeps scheduled benefits, as the Monte Carlo's tax does)`,
+    if (["v676"].includes(VER)) T(`C-10 with the trust-fund cut on (2033 → 78%), What Breaks pays it (v6.76, D-111): less room to spend, ${before.spend}× → ${after.spend}×, and a tax estimate no higher, $${before.est}K → $${after.est}K (the figure itself is t139's)`,
+      !!cutBtn && before.lab === "BASE" && after.lab === "BASE" && before.est === "8" && +after.est <= +before.est && +after.spend < +before.spend, `${before.est}/${after.est} ${before.spend}/${after.spend}`);
+    else if (POST) T(`C-10 with the trust-fund cut on (2033 → 78%), What Breaks' estimate does not move: $${before.est}K → $${after.est}K, headroom ${before.spend}× → ${after.spend}× (it keeps scheduled benefits, as the Monte Carlo's tax does)`,
       !!cutBtn && before.lab === "BASE" && after.lab === "BASE" && before.est === "8" && after.est === before.est && after.spend === before.spend, `${before.est}/${after.est}`);
     else T(`C-10 ${KD} with the trust-fund cut on (2033 → 78%), What Breaks' estimate falls with it — Engine A applies the cut: $${before.est}K → $${after.est}K`,
       !!cutBtn && before.est === "11" && +after.est < +before.est, `${before.est}/${after.est}`);

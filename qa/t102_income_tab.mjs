@@ -41,23 +41,23 @@ console.error = () => {}; console.warn = () => {};
 const HERE = dirname(fileURLToPath(import.meta.url));
 const VER = process.argv[2] || "v638";
 const DUMP = process.argv.includes("--dump");
-const KNOWN_VERSIONS = ["v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673", "v674", "v675"];
+const KNOWN_VERSIONS = ["v637", "v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673", "v674", "v675", "v676"];
 if (!KNOWN_VERSIONS.includes(VER)) {
   console.log(`\n  ✗ FATAL: version tag "${VER}" is not registered in this suite.`);
   console.log("    Registered: " + KNOWN_VERSIONS.join(", "));
   process.exit(1);
 }
-const POST = ["v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673", "v674", "v675"].includes(VER);   // an array, so the next registration widens it
+const POST = ["v638", "v639", "v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673", "v674", "v675", "v676"].includes(VER);   // an array, so the next registration widens it
 const F30B = Number(VER.slice(1)) >= 641;   // v6.41 (F-30 second part, F-31 — docs/SCOPE_F30B_PHONE_V641.md): nine more grids reuse each class, the stream row
                                             // wraps at every width (one rule outside the phone block), and §13's desktop item is reworded
-const F30 = ["v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673", "v674", "v675"].includes(VER);   // v6.40 (F-30 — docs/SCOPE_F30_ROTH_STRESS_PHONE_V640.md): the Roth and Stress tabs reuse two of these classes, and §13's desktop item is reworded
+const F30 = ["v640", "v641", "v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673", "v674", "v675", "v676"].includes(VER);   // v6.40 (F-30 — docs/SCOPE_F30_ROTH_STRESS_PHONE_V640.md): the Roth and Stress tabs reuse two of these classes, and §13's desktop item is reworded
 const B_PRIOR = "v637";                // §B's prior leg — a constant, so the registrar cannot widen it (t76 records why)
 const KD = "[KNOWN DEFECT 2026-10-29, F-20 — flips at v6.38]";
 // v6.52 (D-81, docs/SCOPE_D81_PENSION_TODAYS_DOLLARS.md): the tab counts the pension in today's dollars at the date each figure describes (the
 // pension ÷ (1 + the plan's inflation)^(year − the as-of year), to the dollar). The model below computes it from the plan — never from the tab.
-const D81 = ["v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673", "v674", "v675"].includes(VER);   // an array, so the next registration widens it
-const U675 = ["v675"].includes(VER);   // v6.75 (D-110): Social Security's limit on earnings; an array, so the next registration widens it
-const D82 = ["v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673", "v674", "v675"].includes(VER);   // v6.53 (D-82): a stream without a COLA in today's dollars at each line's year; an array, so the next registration widens it
+const D81 = ["v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673", "v674", "v675", "v676"].includes(VER);   // an array, so the next registration widens it
+const U675 = ["v675", "v676"].includes(VER);   // v6.75 (D-110): Social Security's limit on earnings; an array, so the next registration widens it
+const D82 = ["v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673", "v674", "v675", "v676"].includes(VER);   // v6.53 (D-82): a stream without a COLA in today's dollars at each line's year; an array, so the next registration widens it
 dom.reconfigure({ url: "https://stextor.github.io/danger-close/" }); globalThis.location = window.location;
 
 let pass = 0, fail = 0, finished = false;
@@ -79,7 +79,7 @@ const SRCOF = n => SRC.slice(n.range[0], n.range[1]);
 // v6.42 (F-32, docs/SCOPE_F32_UI_SIZE_V642.md): the phone rules moved from the window's media query to the class .dc-narrow on the app's
 // zoomed root (the layout width), and the 699 px rule to .dc-sub700w. From v6.42 PHONE reads the .dc-narrow rules with that prefix taken off and
 // SUB700 the .dc-sub700w rule, so every check below reads the same rules on every leg; t106 holds the move itself (EXTINCTION of the media query).
-const NARROWKEY = ["v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673", "v674", "v675"].includes(VER);   // an array, so the next registration widens it
+const NARROWKEY = ["v642", "v643", "v644", "v645", "v646", "v647", "v648", "v649", "v650", "v651", "v652", "v653", "v654", "v655", "v656", "v657", "v658", "v659", "v660", "v661", "v662", "v663", "v664", "v665", "v666", "v667", "v668", "v669", "v670", "v671", "v672", "v673", "v674", "v675", "v676"].includes(VER);   // an array, so the next registration widens it
 const keyed = (css, key) => css.split("\n").map(l => l.trim()).filter(l => l.startsWith(key + " "))
   .map(l => l.split(", ").map(x => x.startsWith(key + " ") ? x.slice(key.length + 1) : x).join(", ")).join("\n");
 const unkeyed = css => css.split("\n").filter(l => !l.trim().startsWith(".dc-narrow ") && !l.trim().startsWith(".dc-sub700w ")).join("\n");
@@ -123,12 +123,13 @@ if (!DUMP) {
       && all(AST, n => n.type === "VariableDeclarator" && ["_shortSteady", "_shortPost"].includes(n.id.name)).length === 2, `${SUBS.length} / ${PP.length}`);
     const ppd = all(AST, n => n.type === "VariableDeclarator" && n.id.name === "_ppInc");
     T("A-3b the after-payments income counts the streams running on the date the payments end (POST_PAYMENTS.from), not at the last Medicare month" + (D81 ? " — and the pension in today's dollars then (D-81)" : ""),
-      ppd.length === 1 && SRCOF(ppd[0].init).replace(/\s+/g, "") === (U675 ? "POST_PAYMENTS?_incBase(POST_PAYMENTS.from.year*12+POST_PAYMENTS.from.month)+_limAdj(POST_PAYMENTS.from.year*12+POST_PAYMENTS.from.month)+_stAt(POST_PAYMENTS.from.year*12+POST_PAYMENTS.from.month):0"   // v6.75: the checks as they stand that month, part held back or already raised; zero on a plan with neither
+      ppd.length === 1 && SRCOF(ppd[0].init).replace(/\s+/g, "") === (["v676"].includes(VER) ? "POST_PAYMENTS?_incBase(_ppYM,_limAdj(_ppYM))+_stAt(_ppYM):0"   // v6.76 (D-111): the same month, or the month the Social Security cut starts when that is later (`_ppYM`, held by t139 K-6)
+        : U675 ? "POST_PAYMENTS?_incBase(POST_PAYMENTS.from.year*12+POST_PAYMENTS.from.month)+_limAdj(POST_PAYMENTS.from.year*12+POST_PAYMENTS.from.month)+_stAt(POST_PAYMENTS.from.year*12+POST_PAYMENTS.from.month):0"   // v6.75: the checks as they stand that month, part held back or already raised; zero on a plan with neither
         : D81 ? "POST_PAYMENTS?_incAt(POST_PAYMENTS.from.year*12+POST_PAYMENTS.from.month)+_stAt(POST_PAYMENTS.from.year*12+POST_PAYMENTS.from.month):0"
         : "POST_PAYMENTS?totalIncome+_stAt(POST_PAYMENTS.from.year*12+POST_PAYMENTS.from.month):0"), ppd[0] && SRCOF(ppd[0].init));
     const cov = all(AST, n => n.type === "VariableDeclarator" && n.id.name === "_preAInc");
     T("A-4 the coverage metric's income is the gap card's rule: spouse B only from B's claim month, the pension, the streams at retirement",
-      cov.length === 1 && SRCOF(cov[0].init).replace(/\s+/g, "") === (U675 ? "(ssBYM<=retireYM?spouseBSS:0)+(_gapLim?_limAdj(retireYM):0)+_penAt(retireYM)+_stAt(retireYM)" : D81 ? "(ssBYM<=retireYM?spouseBSS:0)+_penAt(retireYM)+_stAt(retireYM)" : "(ssBYM<=retireYM?spouseBSS:0)+pension+_stAt(retireYM)"), cov[0] && SRCOF(cov[0].init));
+      cov.length === 1 && SRCOF(cov[0].init).replace(/\s+/g, "") === (["v676"].includes(VER) ? "(ssBYM<=retireYM?spouseBSS:0)+(_gapLim?_limAdj(retireYM):0)+_penAt(retireYM)+_stAt(retireYM)-_cutOff(retireYM,(ssBYM<=retireYM?spouseBSS:0)+(_gapLim?_limAdj(retireYM):0))" : U675 ? "(ssBYM<=retireYM?spouseBSS:0)+(_gapLim?_limAdj(retireYM):0)+_penAt(retireYM)+_stAt(retireYM)" : D81 ? "(ssBYM<=retireYM?spouseBSS:0)+_penAt(retireYM)+_stAt(retireYM)" : "(ssBYM<=retireYM?spouseBSS:0)+pension+_stAt(retireYM)"), cov[0] && SRCOF(cov[0].init));
   } else {
     T(`A-1 ${KD} no phone rule reaches the Income tab`, !/dc-stack-phone|dc-two-phone|dc-streamrow/.test(CSS));
     T(`A-3 ${KD} six expressions print spending less the steady-state income unguarded`, SUBS.length === 6, `${SUBS.length}`);

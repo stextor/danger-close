@@ -901,16 +901,15 @@ fund alone is projected to deplete in late 2032, with roughly 78% of scheduled b
 thereafter absent new legislation; combining OASI with the (solvent) DI fund would extend full
 benefits to Q3 2034 and then pay roughly 83%, but the funds are legally separate and combining
 them requires an act of Congress. The model exposes this as a user-controlled scenario:
-`SS_HAIRCUT {on, year, pct}` with a `ssDepletionFactor(calendarYear)` multiplier applied at
-every point Social Security income is computed — all three quarterly simulation paths, the
-deterministic trajectory, the Roth engine's annual benefit helpers, and the household lifetime
-totals inside the spousal claiming grid. Because the multiplier is applied to the benefit itself
-rather than to a display value, second-order effects follow automatically: reduced benefits mean
-less taxable Social Security, which changes provisional-income taxation, marginal rates on
-conversions, and IRMAA exposure. Presets cover both Trustees figures plus a custom year and
-percentage; the setting persists and invalidates cached simulations. Benefit tables and breakeven
-cards deliberately continue to display *scheduled* (pre-cut) amounts so that statutory law and
-user scenario remain visually distinguishable. This is scenario arithmetic, not a forecast:
+`SS_HAIRCUT {on, year, pct}` with a `ssDepletionFactor(calendarYear)` multiplier applied to the
+benefit itself, in every projection and every figure that pays Social Security (from v6.76; through
+v6.75 only in the Monte Carlo, the stress tests, the Roth comparison and the claiming grid — see
+*The Social Security cut, in every projection (v6.76)*, below). Second-order effects follow:
+smaller benefits mean less taxable Social Security, lower marginal rates on conversions and less
+income for IRMAA, and larger draws from savings, which push the other way. Presets cover both
+Trustees figures plus a custom year and percentage; the setting persists and invalidates cached
+simulations. The Social Security tab's benefit tables, claim cards and breakevens keep *scheduled*
+(pre-cut) amounts, so the law and the scenario stay apart. This is scenario arithmetic, not a forecast:
 Congress has historically acted before a scheduled reduction took effect, and the model takes no
 position on whether it will again.
 
@@ -2856,7 +2855,7 @@ every path: measured at the build, the three 6-year runs (10,000 paths) take 0.3
   longer under stochastic longevity pays the same tax; its filing status is the schedule's. Computing Engine B per path would be 10,000 tax
   runs per run; not proposed.
 - **The Social Security cut toggle** reaches the Monte Carlo's income but neither Engine B nor the Engine D draws it taxes, so with the toggle
-  on the tax is computed on the full scheduled benefit and on draws that assume it — direction mixed, small.
+  on the tax is computed on the full scheduled benefit and on draws that assume it — direction mixed, small. *(From v6.76 both make the cut too, so the tax is worked out on the checks that are paid.)*
 - **IRMAA is not in it** (DC-2 (a)): a Medicare premium surcharge, shown on the IRMAA tab — $0 on the example and on the ×1.6 household;
   $21,880 on the example at a $250,000 slider (BASE; measured at the build). Optimistic for high-income plans. MissingFeatures **D-51**.
   **Closed at v6.31** (*The Monte Carlo pays IRMAA*, below): the schedule now carries Engine C's surcharges in their premium years.
@@ -3616,7 +3615,8 @@ causes is a margin anyone chose. On two fixture cases (`rmd73` at $250K) the sam
 
 **Social Security cut.** Engine A applies the trust-fund cut (`ssDepletionFactor`); Engines B and C, and so the schedule, keep scheduled
 benefits. So under a cut What Breaks' estimate no longer falls with the cut. On the example with a 78% cut from 2033 it was $9,315 (Engine
-A, cut) and is $8,048 (the schedule, either way). The Field Manual's cut paragraph lost its What Breaks exception.
+A, cut) and is $8,048 (the schedule, either way). The Field Manual's cut paragraph lost its What Breaks exception. *(Superseded at
+v6.76: every engine makes the cut, What Breaks and its tax estimate with them.)*
 
 **Simplifications, stated.**
 - The average spreads the conversion years' tax across the plan. Charging each year's figure moves the break-points both ways (measured at
@@ -5031,7 +5031,7 @@ With the pay left out, *Fill 12%* was the best Roth strategy for all four. With 
 | The line | $86,560 | $86,560 |
 | Credit for the year | $0 | $18,747 |
 
-**Where it is read.** One function, `ssLimitFor`, works it out month by month in today's dollars. Engines A, B, C and D, both Monte Carlo runs, Backtest and What Breaks each add what it gives. The IRMAA tab and Backtest pay a claim's whole first year, so they hold back the same share of it. A Monte Carlo path grows the amounts with its own inflation. What is held back is worked out at the plan's inflation, as the tax a path pays is. With the Social Security cut scenario on, the Roth comparison, the Monte Carlo and the claiming grid take the same dollars out of smaller checks, so more checks are held back; the other tabs keep scheduled benefits (`ssLimitCut`, `ssLimitFor`).
+**Where it is read.** One function, `ssLimitFor`, works it out month by month in today's dollars. Engines A, B, C and D, both Monte Carlo runs, Backtest and What Breaks each add what it gives. The IRMAA tab and Backtest pay a claim's whole first year, so they hold back the same share of it. A Monte Carlo path grows the amounts with its own inflation. What is held back is worked out at the plan's inflation, as the tax a path pays is. With the Social Security cut scenario on, the Roth comparison, the Monte Carlo and the claiming grid take the same dollars out of smaller checks, so more checks are held back (`ssLimitCut`); from v6.76 every projection does.
 
 **The Social Security tab (FJ-2 (a)).** The sliders, the benefit tables, the cumulative totals, spouse A's breakeven card, the survivor figures and the claiming grid work it out at the ages they show. Spouse B's breakeven card works from the plan's ages, as it always has. For a B who earns $60,000 until 67 and lives to 90, the grid named 62 as B's best age and now names 65.
 
@@ -5059,3 +5059,45 @@ The two halves nearly cancel over a whole plan. A plan that is short of money ea
 - **A bigger benefit from working longer.** The benefit stays as entered.
 
 **Who does not move.** Anyone who earns under the limit, claims at 67 or later, or has stopped work before claiming, and the example: v6.74's to the bit. One exception: where a stress test or a Monte Carlo path has one spouse die early, a survivor under 67 who still works has part of the kept check held back, whatever age they planned to claim. `t138` holds this section. Each fall `SS_EARNINGS_LIMITS` takes the new year's pair with the wage base.
+
+## The Social Security cut, in every projection (v6.76)
+
+`docs/SCOPE_D111_SS_CUT_EVERYWHERE.md` (D-111). The Social Security tab has a switch that cuts every check from a year the user picks, for a trust fund that runs short. Through v6.75 it reached the Monte Carlo, the stress tests, the Roth comparison and the claiming grid. The Withdrawal, Taxes, IRMAA, Backtest, What Breaks and Survivor tabs kept scheduled benefits and said so. The Income, Grade and Ranking tabs kept them and did not.
+
+**What was wrong with that.** One plan gave two answers. And the Monte Carlo, which takes its tax from the Taxes and IRMAA tabs, was charged tax on checks it had not paid.
+
+**The rule.** Each year's Social Security, own and spousal, after what the limit on earnings changes, is multiplied by `ssDepletionFactor(year)`: 1 before the cut starts, the chosen share from that January on. It is the same multiplier everywhere. Engines A, B, C and D, both Monte Carlo runs, Backtest and What Breaks apply it to the benefit, before tax, the marketplace credit, IRMAA and the draw from savings are worked out.
+
+*By hand: a couple with $3,200 and $1,500 a month, both paid since 2029, and a cut to 78% from 2033. $4,700 × 0.78 = $3,666. They lose $1,034 a month, $12,408 a year, and savings pay it: the Withdrawal tab's need rises by exactly that in 2033 and every year both live.*
+
+**The limit on earnings (v6.75) works from the cut checks.** What SSA holds back for work is a dollar amount, so it uses up more of a smaller check and touches more months. For the couple in the v6.75 section with a cut from 2031, 45 checks are touched and not 41, so the raise at 67 is $467 and not $422, before the cut is taken from it.
+
+**"Once everything has started"** (`steadyYear`) is the later of the year every check is paid and the year the cut starts. The Income tab's total and steady state, Grade's Income Floor, Ranking's income replacement and Backtest's coverage line read it. It is the lower figure and the one that lasts. The Dashboard shows the floor before a later cut and, under it, the floor and the draw after it.
+
+**The Income tab** starts a card in the month the cut does, if a check is being paid by then. The gap before spouse A's claim counts spouse B's smaller check from that month. The draw after the last payment ends is dated when the cut starts, if that is later.
+
+**Survivor.** Each case is worked out on the checks as they are paid in the year of the death. If the cut starts afterwards, the case also gives the survivor's income once it has.
+
+**What still shows scheduled amounts.** The Social Security tab's benefit tables, claim cards and breakevens, and My Data. They hold what SSA's statement says. That tab's draw table, permanent gain, shortfall and claiming grid count the cut.
+
+**What it does.** A cut to 78% from 2033, the app's default scenario. Money left is at the end of the Withdrawal tab; tax is over the plan; both in today's dollars. Success is the 30-year run, 4,000 paths.
+
+| Household | Money left: no cut | With the cut, v6.75 → v6.76 | Lifetime tax, v6.75 → v6.76 | Success, v6.75 → v6.76 |
+|---|---|---|---|---|
+| The example, $70K converted a year | $1,982K | $1,982K → $1,706K | $200K → $184K | 93.1% → 93.8% |
+| The example, nothing converted | $1,995K | $1,995K → $1,706K | $188K → $166K | 93.5% → 94.0% |
+| A couple on $5,200 a month of benefits, spending $6,700 | $2,097K | $2,097K → $1,798K | $157K → $132K | 93.3% → 94.2% |
+| The same, spending $9,000 | $1,165K | $1,165K → $856K | $159K → $150K | 38.1% → 38.8% |
+| The same, spending $10,500 | $530K | $530K → $213K | $194K → $190K | 2.5% → 2.5% |
+| One person, spending $4,500 | $2,036K | $2,036K → $1,940K | $75K → $68K | 99.3% → 99.4% |
+
+**Direction: both ways, and both are the correction.** The yearly tabs read lower, because they now pay the cut. The Monte Carlo reads the same or a little higher, because it stops paying tax on money it never had.
+
+**What is approximate or not modeled.**
+- **One flat share.** The Trustees have the payable share falling slowly after the first year, to 62% by 2100 on the retirement fund alone. The switch keeps the first year's share.
+- **A whole year at a time.** The cut starts in January.
+- **The tax a Monte Carlo path pays** is the plan's own, worked out once, as it always has been.
+
+**Who does not move.** Every plan with the switch off: its figures are v6.75's to the bit. So are they with a cut dated after the plan ends, or one that pays 100%; the Social Security tab now says that such a cut changes nothing.
+
+`t139` holds this section. Its main test is a twin: a cut to 75% from a plan's first year comes to what the same plan reads with benefits three quarters the size, in every engine and on every tab.

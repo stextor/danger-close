@@ -1,5 +1,75 @@
 # Changelog
 
+## v6.76 — the Social Security cut, on every tab (D-111)
+
+**A modelling change, for plans with the Social Security cut switched on.** `docs/SCOPE_D111_SS_CUT_EVERYWHERE.md`; Steve, 2027-01-01: *"fix it by applying the cut on every tab"*. Built on v6.75 (source `eaf8a9e4…`).
+
+**What was wrong.** The Social Security tab has a switch that cuts every check from a year you choose, in case the trust fund runs short. It reached about half the app.
+- **Made the cut:** Monte Carlo, Stress, the Roth comparison, the claiming grid.
+- **Kept full benefits and said so:** Withdrawal, Taxes, IRMAA, Backtest, What Breaks, Survivor.
+- **Kept full benefits and said nothing:** Income, and the income parts of Grade and Ranking.
+
+So one plan gave two answers. And the Monte Carlo takes its tax from the Taxes and IRMAA tabs, so it was charged tax on checks it had not paid.
+
+*The example, with the "2033 → 78%" choice, a month from 2033:*
+
+| Income tab | v6.75 | v6.76 |
+|---|---|---|
+| Social Security, both checks | $4,600 | $3,588 |
+| Shortfall from savings | $3,067 | $4,096 |
+
+*(The cut is $1,012. The other $17 is the pension, which the steady state now reads in 2033, when the last change comes, and not in 2031.)*
+
+**What changed.**
+- **Every projection pays the smaller checks** from the year of the cut, and works out tax, IRMAA, the marketplace credit and the draw from savings on them.
+- **Income** has a card that starts with the cut, a line in the timeline, and a row in the list that takes the cut off in plain sight. Coverage, shortfall, the gap and the draw after the last payment ends all count it.
+- **Grade, Ranking and Backtest** count it in the figures for when everything has started. A grade can move: the example's Income Floor goes from B to B-.
+- **Dashboard** gives the floor and the draw the cut leaves. **Survivor** works each case on the checks paid in that year and says what a later cut leaves. **Stress** does the same in its survivor sentence.
+- **The Social Security tab's** draw table, permanent gain and shortfall count it. Its benefit tables, claim cards and breakevens keep the scheduled amounts, as before, so the law can be seen beside the scenario.
+- **The top line of every page says when the cut is on,** and so does each tab that pays the checks. The switch is remembered between visits. Ask AI is told too.
+- **A year after the plan ends** (3033 typed for 2033) changes nothing, and the tab now says so.
+
+**What it does.** A cut to 78% from 2033, in the app's default scenario. Money left is at the end of the Withdrawal tab; tax is over the plan; both in today's dollars. Success is the 30-year run, 4,000 paths.
+
+| Household | Money left: no cut | With the cut, v6.75 → v6.76 | Lifetime tax, v6.75 → v6.76 | Success, v6.75 → v6.76 |
+|---|---|---|---|---|
+| The example, $70K converted a year | $1,982K | $1,982K → $1,706K | $200K → $184K | 93.1% → 93.8% |
+| The example, nothing converted | $1,995K | $1,995K → $1,706K | $188K → $166K | 93.5% → 94.0% |
+| A couple on $5,200 a month of benefits, spending $6,700 | $2,097K | $2,097K → $1,798K | $157K → $132K | 93.3% → 94.2% |
+| The same, spending $9,000 | $1,165K | $1,165K → $856K | $159K → $150K | 38.1% → 38.8% |
+| The same, spending $10,500 | $530K | $530K → $213K | $194K → $190K | 2.5% → 2.5% |
+| One person, spending $4,500 | $2,036K | $2,036K → $1,940K | $75K → $68K | 99.3% → 99.4% |
+
+- **The yearly tabs read lower,** because they now pay the cut.
+- **The Monte Carlo reads the same or up to a point higher,** because it stops paying tax on money it never had.
+
+**Who does not move.** Every plan with the switch off. Every engine is v6.75's to the bit on 27 plans, and so is a cut dated after the plan ends.
+
+METHODOLOGY gains *The Social Security cut, in every projection (v6.76)*, and four older statements are corrected. **D-112** is filed: on the Income tab, the figure after the payments end counts a check that has not started yet. It is older than this release. The four version sites read v6.76.
+
+**MC parity:** ten of ten identical.
+
+**Tests.**
+- **`t139_ss_cut.mjs` (new, both legs;** the v6.75 leg pins the fault). **§A:** by hand, on the Withdrawal, Taxes and IRMAA tabs: the cut, one in force already, one that never comes, one beside the limit on earnings, a survivor, a marketplace year. **§C:** EXTINCTION — a cut to 75% from the first year is the same plan with benefits three quarters the size, in 259 results of ten kinds on seven plans. **§F:** EXTINCTION — every function that reads a benefit is on a list with how often it makes the cut, and no text says a tab keeps full benefits. **§G:** nothing moves with the switch off. **§H, §K, §U:** the rendered pages. **§W:** the twin on every tab, word for word. **§R:** what is worked out again. **§I:** the Field Manual and METHODOLOGY. **§P:** the built page in Chromium at four widths.
+- **Re-gated:** eight suites, none for a figure that was wrong. `t6`, `t102`, `t111`, `t119` and `t138` F-2 and K-2 read the source of functions that changed. `t98` B-8 and `t100` C-1, C-2, C-6 and C-10 expected What Breaks to keep full Social Security under the cut, and `t138` B-12 expected it of the Withdrawal tab. `t33` has a row for the new build in its pinned table, with the same figures. The v6.75 leg of each asks what it did before.
+- **Registered.** `v676` by an AST registration, and by hand in the suites that pin a build pair. `runsuite.sh` lists `t139`; `qa-baseline/dom_entry_v676.jsx` is new; the test shim exposes the new helpers.
+
+**Counts**, from the full suite run from the packaged copies:
+- **15,102 app checks across 138 app suites, 0 failed, 0 DIED**: 8,147 current-leg, 6,470 prior-leg (v6.75), 236 and 239 in the two attribution runs, MC parity 10/10 identical.
+- Tooling: `t21` 64, `domdiff` 32, `sets` 12 + 12. GRAND **15,222**, 0 failed.
+- Against v6.75, the current leg (+37): `t139` +40 (new) and `t138` −3 (its comparisons with v6.74 run only beside that build). The prior leg (+58): `t139` +14 (new) and `t138` +44 (v6.75 is now the prior build, and answers all of it but the comparisons and the built page; v6.74 had 10 checks).
+
+**Controls.** `qa/tools/controls_v676_ss_cut.py`, run on a copy of the run folder: **38 of 38 as expected**, files restored. One missed at first: it changed something nobody can see (§7.6 of the scope). It was replaced by one that shows, and that one and the unmutated build were run again.
+
+**Disclosed.**
+- **One flat share.** The Trustees have the payable share falling slowly after the first year, to 62% by 2100 on the retirement fund alone. The switch keeps the first year's.
+- **The cut starts in January** of the year chosen.
+- **A Monte Carlo path** pays the plan's own tax, worked out once, as it always has.
+
+**Not tested:** Safari, Firefox and a real phone.
+
+**Provenance.** Source `b142b87d491702a5fd50dc57437ef392` · built `index.html` `5cb153179439ee56a3c992bc6936e2f6` (vite 5.4.21, `npm ci`) · `smoke_built` 22 of 22 on the packaged page.
+
 ## v6.75 — Social Security's limit on earnings (D-110), and a wrong start date in words (D-109)
 
 **A modelling change, for plans where someone claims Social Security before 67 and still works.** `docs/SCOPE_D110_EARNINGS_LIMIT.md`: FJ-1 to FJ-4, all (a), as Steve decided on 2027-01-01. Built on v6.74 (source `76c7ccbc…`).

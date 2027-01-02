@@ -17,10 +17,10 @@ import { spawnSync } from "child_process";
 import { dirname, join } from "path";
 import { fileURLToPath } from "url";
 console.error = () => {}; console.warn = () => {};
-const HERE = dirname(fileURLToPath(import.meta.url)), VER = process.argv[2] || "v675", require = createRequire(import.meta.url);
-const KNOWN_VERSIONS = ["v674", "v675"];
+const HERE = dirname(fileURLToPath(import.meta.url)), VER = process.argv[2] || "v676", require = createRequire(import.meta.url);
+const KNOWN_VERSIONS = ["v674", "v675", "v676"];
 if (!KNOWN_VERSIONS.includes(VER)) { console.log(`\n  ✗ FATAL: version tag "${VER}" is not registered in this suite. Registered: ${KNOWN_VERSIONS.join(", ")}`); process.exit(1); }
-const POST = ["v675"].includes(VER);   // an array, so the next registration widens it
+const POST = ["v675", "v676"].includes(VER);   // an array, so the next registration widens it
 const C_PRIOR = "v" + "674";           // the prior build — spelled so the registrar cannot widen it
 const KD = "[KNOWN DEFECT 2027-01-01, D-110 — flips at v6.75]", KD9 = "[KNOWN DEFECT 2027-01-01, D-109 — flips at v6.75]";
 const DUMP = process.argv[3] === "--dump" ? process.argv[4] : null;
@@ -131,11 +131,11 @@ if (ON("B") && POST) {
   const pr = PAIR(YOUNG, PAY(0), WHEN(2029, 2029), p => { p.salaryA = 120000; }), v = AB(pr, 2029), P = L(2029), full = Math.round(3200 * (1 - 36 / 180)) - 2240;
   T("B-11 [FJ-4 (a)] checks held back before A retires raise A's at 67: 24 months of 60, $320 a month", P.A.months === 24 && P.A.raise === full && full === 320 && near(v[0][2029], 26880) && near(v[0][2032], 2560 * 12), J([P.A.months, P.A.raise, cents(v[0])]));
   // the Social Security cut scenario: 78% from 2031
-  // the Social Security cut from 2031: the Roth comparison, the Monte Carlo and the grid make it, the Withdrawal tab does not
+  // the Social Security cut from 2031: the Roth comparison, the Monte Carlo and the grid make it; the Withdrawal tab from v6.76
   const cut = y => y >= 2031 ? .78 : 1, hc = hand({ ...BO, cut }), CUT = f => { g.setSSCut({ on: true, year: 2031, pct: .78 }); const v = f(); g.setSSCut({ on: false }); return v; };
   const w = CUT(() => AB(PAIR())), lc = (load(PAIR()), SAFE(CUT(() => g.ssLimitCut(2027)))), kept = Object.fromEntries([2030, 2031, 2032].map(y => [y, 18000 * cut(y) - hc.held[y]])), got = Object.fromEntries([2030, 2031, 2032].map(y => [y, (18000 + g.ssLimitYear(lc, "B", y)) * cut(y)]));
   const need = (p, on) => { load(p, LIVE(12000)); const f = () => g.runRothStrategies(planP({ horizonYr: 2034, ssLim: g.ssLimitCut(2027) }), FIX(0))[0].spendByYr; return on ? CUT(f) : f(); }, n1 = need(PAIR(), 1), n2 = need(PAIR(CLAIM(0, SS(2000, 67))), 1);
-  T("B-12 where the Social Security cut applies, the same dollars come out of smaller checks, so more of them: 45, and a check raised as if claimed 3 months early; a tab that keeps scheduled benefits is as before", hc.credit === 45 && lc.B.months === 45 && lc.B.raise === hc.raise && hc.raise === 467 && same(got, kept) && [2030, 2031, 2032].every(y => near((n2[y].need - n1[y].need) / F(y), kept[y], .05)) && same(w[1], hand(BO).out), J([hc.credit, hc.raise, lc.B.months, cents(got), cents(kept), cents(w[1])]));
+  T("B-12 where the Social Security cut applies, the same dollars come out of smaller checks, so more of them: 45, and a check raised as if claimed 3 months early; " + (["v676"].includes(VER) ? "from v6.76 (D-111) the Withdrawal tab makes the cut too" : "a tab that keeps scheduled benefits is as before"), hc.credit === 45 && lc.B.months === 45 && lc.B.raise === hc.raise && hc.raise === 467 && same(got, kept) && [2030, 2031, 2032].every(y => near((n2[y].need - n1[y].need) / F(y), kept[y], .05)) && same(w[1], ["v676"].includes(VER) ? hc.out : hand(BO).out), J([hc.credit, hc.raise, lc.B.months, cents(got), cents(kept), cents(w[1])]));
   // dated July 10 of 2029, A retired since 2027: $40,000 holds back $7,220 less the limit's growth, which the checks from March pay first
   const late = PAIR(PAY(40000), WHEN(2027, 2033, "2029-07-10")), ov = (40000 - 25560 * F(2029)) / 2, lt = AB(late, 2027);
   T("B-13 dated July 10 of 2029: the checks from March cover it first, so only the last of it comes out of July's", ov > 6000 && ov < 7500 && near(lt[1][2029], 9000 - (ov - 6000), .05), J([ov, cents(lt[1])]));
@@ -184,7 +184,7 @@ if (ON("F")) {
     T(`F-2 [EXTINCTION] every reader of a Social Security benefit is one of these ${Object.keys(WANT).length}, and how often each reads the benefits and the limit is known`, J(Object.entries(got).sort()) === J(Object.entries(WANT).sort()), J(got));
   }
 }
-function F2WANT() { return { allChecksYear: [0, 1], runMonteCarlo: [4, 2], runExtendedMC: [4, 2], runRothStrategies: [0, 1], computeIrmaaPlan: [2, 2], computeWithdrawalPlan: [2, 2], computeTaxPlan: [2, 2], DangerCloseMain: [32, 38], spousalTopUp: [2, 0], ssLimitFor: [2, 0], ssLimitCut: [0, 1], ssLimitWholeYear: [0, 2], ssRaiseOwn: [0, 1], ssRaiseSteady: [0, 1], ssRaiseYear: [0, 1], ssLimitSay: [0, 1], MyDataEditor: [2, 0] }; }
+function F2WANT() { return { allChecksYear: [0, 1], runMonteCarlo: [4, 2], runExtendedMC: [4, 2], runRothStrategies: [0, 1], computeIrmaaPlan: [2, 2], computeWithdrawalPlan: [2, 2], computeTaxPlan: [2, 2], DangerCloseMain: [32, 38], spousalTopUp: [2, 0], ssLimitFor: [2, 0], ssLimitCut: [0, 1], ssLimitWholeYear: [0, 2], ssRaiseOwn: [0, 1], ssRaiseSteady: [0, 1], ssRaiseYear: [0, 1], ssLimitSay: [0, 1], MyDataEditor: [2, 0], ...(["v676"].includes(VER) ? { DangerCloseMain: [24, 33], ssSteady: [2, 1] } : {}) }; }   // v6.76 (D-111): Grade, Ranking and the Dashboard read one helper for the checks once everything has started; an array, so the next registration widens it
 
 if (ON("G") && POST) {
   console.log("  G — nothing else moves");
@@ -247,7 +247,7 @@ if (["H", "K", "S", "U", "W"].some(ON) || DUMP) {
     T(`K-1 Income, spouse B's row in the list: ${POST ? "the month and the planned age, as spouse A's" : KD9 + " “At retirement”, whatever date B claims"}`, /Ann Social SecurityJun 2029 \(planned age 67\)/.test(list) && (POST ? /Bo Social SecurityMar 2029 \(planned age 63\); \$1,500\/mo until Mar 2033\$1,922\/mo/.test(list) : /Bo Social SecurityAt retirement\$1,500\/mo/.test(list)), list);
     if (POST) {
       const rows = []; (function w(x) { if (!x || typeof x !== "object") return; if (Array.isArray(x)) return x.forEach(w); if (x.type === "ObjectExpression") { const q = Object.fromEntries(x.properties.filter(v => v.key).map(v => [v.key.name, SRC.slice(v.value.start, v.value.end)])); if (q.label && q.start && /Social Security/.test(q.label)) rows.push(q.start); } for (const q of Object.keys(x)) if (!["loc", "start", "end"].includes(q)) w(x[q]); })(AST(SRC));
-      T("K-2 [EXTINCTION] both Social Security rows take their start from one function of the claim date, and neither is a fixed phrase", J(rows.sort()) === J(['_ssStart("A")', '_ssStart("B")']), J(rows));
+      T("K-2 [EXTINCTION] both Social Security rows take their start from one function of the claim date, and neither is a fixed phrase", J(rows.filter(v => !/_cutYM/.test(v)).sort()) === J(['_ssStart("A")', '_ssStart("B")']) && rows.length <= 2 + ["v676"].includes(VER), J(rows));   // v6.76: and the row that takes the Social Security cut off, which starts when the cut does
       T("K-3 …the timeline gives what is held back, and the month B's check rises", /Mar 2029Bo Social Security\$1,500\/mo \(planned age 63\); \$58,101 held back for work in 2029–2032/.test(t) && /Mar 2033Bo SS rises \(age 67\)\$422\/mo more, for the months held back/.test(t), near2(t, /Mar 2029Bo.{0,160}/) + " … " + near2(t, /Mar 2033Bo.{0,100}/));
       const cards = [...t.matchAll(/PHASE — ([A-Z ,—]+?)([A-Z][a-z]{2} \d{4})( – [A-Z][a-z]{2} \d{4}| onward).*?INCOME \$([\d,]+)/g)].map(m => [m[2] + m[3], +m[4].replace(/,/g, "")]);
       T("K-4 …each card counts what is paid: $1,500 a month less what is held back, and $1,922 from March 2033", cards.length === 6 && cards[5][0] === "Mar 2033 onward" && cards[5][1] - cards[4][1] === 422 && /Social Security holds back \$1,500 a month of this on average, for work before 67/.test(t), J(cards));
